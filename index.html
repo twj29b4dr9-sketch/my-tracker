@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vQ+xrRIIyJ5DZjmJWRKHhX31UZwmqgHm+mAHq77MKo8='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
@@ -144,6 +144,7 @@ button:disabled{cursor:default}
 .lockov{z-index:40}
 body.veil #app,body.veil nav{visibility:hidden}
 body.veil::after{content:"";position:fixed;inset:0;background:var(--bg);z-index:100}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .vx{padding:10px 0;border-top:1px solid var(--line)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 14px 34px -18px var(--shd)}
