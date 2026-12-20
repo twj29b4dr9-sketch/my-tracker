@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TSWmrMxdLQxqq0lKvqWBQytIDY0iudw9GEsEhdb9Cyk='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>My tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#587A66">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#F3EFE3;--card:#FFFDF7;--ink:#23342B;--acc:#4F7A66;--acc2:#8DB89C;--gold:#B38B45;--g1:#BFD8C3;--g2:#F1DFAE;--g3:#CFE3D8;--on:#fff;--fs:1;--muted:color-mix(in srgb,var(--ink) 58%,var(--bg));--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--soft:color-mix(in srgb,var(--acc) 9%,var(--card));--shd:color-mix(in srgb,var(--acc) 55%,#000);--sage-d:var(--acc);--sage:var(--acc2);--warn:#B5684A}
+:root{--r:18px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Crect x='20' y='20' width='44' height='44'/%3E%3Crect x='20' y='20' width='44' height='44' transform='rotate(45 42 42)'/%3E%3Ccircle cx='42' cy='42' r='7'/%3E%3C/g%3E%3C/svg%3E")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:calc(16px*var(--fs,1));-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:transparent;color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,sans-serif;line-height:1.42;overflow-x:hidden;padding-bottom:116px;background:transparent}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.8;will-change:transform}
+.bg i:nth-child(1){width:70vmax;height:70vmax;left:-25vmax;top:-30vmax;background:var(--g1);animation:d1 26s ease-in-out infinite alternate}
+.bg i:nth-child(2){width:60vmax;height:60vmax;right:-25vmax;top:20vh;background:var(--g2);animation:d2 32s ease-in-out infinite alternate}
+.bg i:nth-child(3){width:65vmax;height:65vmax;left:-10vmax;bottom:-35vmax;background:var(--g3);animation:d3 38s ease-in-out infinite alternate}
+.bg::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:.055;-webkit-mask:var(--star) 0 0/84px 84px;mask:var(--star) 0 0/84px 84px}
+body[data-pattern=off] .bg::after{display:none}
+@keyframes d1{to{transform:translate(18vmax,14vmax) scale(1.15)}}
+@keyframes d2{to{transform:translate(-20vmax,-10vmax) scale(.9)}}
+@keyframes d3{to{transform:translate(16vmax,-14vmax) scale(1.2)}}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px}
+h1{font-family:ui-serif,"Noto Serif",Georgia,serif;font-size:1.8rem;margin:0 0 2px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+h2{display:flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 12px;font-weight:700}
+h2::before{content:"";width:7px;height:7px;background:var(--gold);transform:rotate(45deg);border-radius:2px;flex:none}
+h3{font-size:1rem;margin:16px 0 6px}
+.muted{color:var(--muted);font-size:.875rem}
+.grad{background:linear-gradient(90deg,var(--acc),var(--gold),var(--acc));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 9s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.card{position:relative;background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-radius:var(--r);padding:16px;margin:14px 0;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 14px 34px -18px var(--shd)}
+body[data-glass=off] .card,body[data-glass=off] nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.wrapflex{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;transition:transform .25s var(--spring),background .25s,box-shadow .25s,opacity .2s}
+button:active{transform:scale(.94)}
+.btn{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 62%,var(--gold)));color:var(--on);border:0;border-radius:calc(var(--r) - 6px);padding:10px 16px;font-weight:600;box-shadow:0 8px 18px -10px var(--acc)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:none;font-weight:500}
+.btn.small{padding:6px 12px;font-size:.875rem;border-radius:12px}
+.chip{border:1px solid var(--line);background:color-mix(in srgb,var(--soft) 80%,transparent);border-radius:999px;padding:7px 14px;font-size:.875rem}
+.chip.on{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 62%,var(--gold)));color:var(--on);border-color:transparent;font-weight:600}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=month],textarea,select{width:100%;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--bg) 70%,var(--card));border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:border-color .2s,box-shadow .2s;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+input[type=color]{width:48px;height:36px;padding:0;border:1px solid var(--line);border-radius:10px;background:none}
+textarea{min-height:90px;resize:vertical}
+.tick{width:32px;height:32px;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);background:transparent;flex:none;position:relative;transition:background .25s,border-color .25s,transform .3s var(--spring)}
+.tick::before{content:"";position:absolute;inset:-8px}
+.tick.on{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 60%,var(--gold)));border-color:transparent;box-shadow:0 8px 16px -8px var(--acc)}
+.tick.on::after{content:"";position:absolute;left:10px;top:5px;width:8px;height:14px;border:solid var(--on);border-width:0 3px 3px 0;transform:rotate(45deg);animation:chk .35s var(--spring)}
+@keyframes chk{from{opacity:0;transform:rotate(45deg) scale(.3)}}
+.pop{animation:pop .5s var(--spring)}
+@keyframes pop{0%{transform:scale(.72)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
+.line{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.line:first-of-type{border-top:0}
+.done{text-decoration:line-through;color:var(--muted)}
+.next{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:12px;padding:8px 10px;margin:0 -10px}
+.glass{position:relative;width:36px;height:46px;border-radius:7px 7px 13px 13px;border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--soft) 60%,transparent);overflow:hidden;padding:0}
+.glass i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(var(--acc2),var(--acc));transition:height .7s var(--ease)}
+.glass i::before{content:"";position:absolute;left:-20%;right:-20%;top:-6px;height:10px;background:var(--acc2);border-radius:50%;animation:wave 3s ease-in-out infinite alternate}
+@keyframes wave{to{transform:translateX(8%)}}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:36px;height:36px;border-radius:50%;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--soft) 80%,transparent);font-size:1.1rem;line-height:1;color:var(--acc)}
+.big{font-family:ui-serif,"Noto Serif",Georgia,serif;font-size:1.9rem;font-weight:600}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:520px;z-index:5;border-radius:26px;padding:6px;display:flex;background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);box-shadow:0 18px 40px -14px var(--shd)}
+nav .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/var(--n,6));border-radius:20px;background:color-mix(in srgb,var(--acc) 18%,transparent);transform:translateX(calc(var(--i,0)*100%));transition:transform .5s var(--spring)}
+nav button{position:relative;flex:1;border:0;background:none;padding:8px 2px 6px;color:var(--muted);font-size:.7rem;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:20px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--spring)}
+nav button.on{color:var(--acc);font-weight:700}
+nav button.on svg{transform:translateY(-1px) scale(1.12)}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th,td{padding:8px 2px;text-align:center;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+th{color:var(--muted);font-weight:500;border-top:0}
+td:first-child,th:first-child{text-align:left;padding-left:2px}
+.mini{width:22px;height:22px;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);display:inline-block;background:transparent}
+.mini.on{background:var(--acc);border-color:var(--acc)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);gap:3px;overflow-x:auto;padding-bottom:6px}
+.heat i{width:12px;height:12px;border-radius:4px;background:var(--line);display:block}
+.bar{height:10px;border-radius:8px;background:color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden}
+.bar b{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .9s var(--ease)}
+.arabic{font-family:"Traditional Arabic","Amiri","Noto Naskh Arabic","Segoe UI",serif;font-size:2rem;direction:rtl}
+.ring{position:relative;width:170px;height:170px;border-radius:50%;border:0;margin:10px auto;display:block;padding:0;background:conic-gradient(var(--acc) calc(var(--p)*1%),color-mix(in srgb,var(--line) 70%,transparent) 0);box-shadow:0 16px 32px -16px var(--acc)}
+.ring span{position:absolute;inset:10px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-family:ui-serif,"Noto Serif",Georgia,serif;font-size:2.6rem}
+.banner{background:linear-gradient(135deg,var(--gold),color-mix(in srgb,var(--gold) 55%,var(--acc)));color:#fff;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:.875rem;font-weight:600}
+.overlay{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:20;overflow:auto}
+.hide{display:none}
+.star{border:0;background:none;font-size:1.75rem;line-height:1;color:var(--line);padding:0 3px}
+.star.on{color:var(--gold)}
+.photo{width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:8px;background:var(--soft);min-height:60px}
+a.btn{text-decoration:none;display:inline-block}
+label.small{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+.hero{padding:18px}
+.heroTop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hring{position:relative;width:84px;height:84px;flex:none}
+.hring svg{transform:rotate(-90deg)}
+.hring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:ui-serif,"Noto Serif",Georgia,serif;font-size:1.25rem;font-weight:600}
+.rg{transition:stroke-dashoffset 1.1s var(--ease)}
+.sun{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+.sun .path{fill:none;stroke:color-mix(in srgb,var(--ink) 20%,transparent);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
+.sun .sd{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;transition:stroke-dasharray 1s var(--ease)}
+.sun .hz{stroke:color-mix(in srgb,var(--ink) 20%,transparent);stroke-width:1}
+.sun .tk{fill:var(--acc)}
+.sun .orb{fill:var(--gold);filter:drop-shadow(0 0 8px var(--gold));transition:cx 1s var(--ease),cy 1s var(--ease)}
+.sun .orb.night{fill:var(--acc2);filter:drop-shadow(0 0 6px var(--acc2))}
+.sun text{font-size:10px;fill:var(--muted)}
+.cd{font-size:.9rem}
+.seg{display:flex;background:color-mix(in srgb,var(--soft) 80%,transparent);border-radius:999px;padding:4px;margin:12px 0 4px;border:1px solid var(--line)}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:999px;color:var(--muted)}
+.seg button.on{background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--acc);font-weight:700;box-shadow:0 6px 12px -8px var(--shd)}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw.on{border-color:var(--ink);transform:scale(1.12)}
+.quote{border-left:3px solid var(--gold)}
+.enter>*{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}}
+.enter .heat i{animation:pop .5s both;animation-delay:calc(var(--n,0)*3ms)}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+body[data-anim=calm] .bg i,body[data-anim=calm] .grad,body[data-anim=calm] .glass i::before{animation:none}
+body[data-anim=off] *,body[data-anim=off] *::before,body[data-anim=off] *::after{animation:none!important;transition:none!important}
+
+.enter .bar b{animation:grow .9s var(--ease) both}
+@keyframes grow{from{width:0}}
+.glass.pop i{animation:fillup .8s var(--ease)}
+@keyframes fillup{from{height:0}}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 18px;z-index:60;box-shadow:0 18px 40px -14px var(--shd);opacity:0;pointer-events:none}
+.toast.show{animation:toast 2.6s var(--ease) both}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-140%)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-140%)}}
+button:disabled{cursor:default}
+.dots{display:flex;justify-content:center;gap:14px;margin:16px 0 4px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);display:block;transition:background .2s,transform .3s var(--spring)}
+.dots i.on{background:var(--acc);transform:scale(1.15)}
+.dots.shake{animation:shk .45s}
+@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.kmsg{min-height:1.2em;color:var(--warn);font-size:.85rem;text-align:center;margin:6px 0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:280px;margin:8px auto}
+.pad button{height:62px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);font-size:1.4rem}
+.lockov{z-index:40}
+body.veil #app,body.veil nav{visibility:hidden}
+body.veil::after{content:"";position:fixed;inset:0;background:var(--bg);z-index:100}
+.vx{padding:10px 0;border-top:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 14px 34px -18px var(--shd)}
+.tile svg{width:28px;height:28px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.tile span{font-size:.8rem;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal b{font-size:.7rem;color:var(--muted);font-weight:500}
+.cal button{aspect-ratio:1;border-radius:12px;border:1px solid transparent;background:transparent;padding:0;position:relative}
+.cal button.today{border-color:var(--gold)}
+.cal button.sel{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.cal button.dot::after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc)}
+.cal button.per{background:var(--acc);color:var(--on)}
+.cal button.prd{border:1px dashed var(--acc)}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div id="app"></div>
+<nav id="nav"></nav>
+<input type="file" id="phf" accept="image/*" class="hide">
+<script>
+/* ---------- helpers ---------- */
+const KEY='planner2027_v1';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr=()=>ymd(new Date());
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const clean=(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;
+/* ---------- state ---------- */
+function defaults(){return{
+  v:1,name:'',baby:{name:'',dob:'',appts:[]},vision:{done:false,text:'',areas:{}},
+  goals:[],create:{dishGoal:12,dishes:[],art:[],supplies:[]},chefs:[],reasons:[],kind:'',weeks:{},
+  habits:[{id:'h1',name:'Stretch or walk, 10 min'},{id:'h2',name:'15 minutes just for me'},{id:'h3',name:'Phone down by 10 pm'},{id:'h4',name:'Vitamins'}],
+  days:{},months:{},milestones:[],shop:{items:[],hist:[]},trips:[],meals:{},ram:{charity:[]},duas:[],
+  makeup:{owed:0},vax:{},vaxg:{},exp:{items:[],budget:'',cats:[]},
+  quran:{goalPages:604,startPages:0},
+  set:{dark:false,waterGoal:8,place:'chennai',lat:13.0827,lng:80.2707,tz:5.5,method:'karachi',asr:2,verses:true,
+       adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijriAdj:0,sunnah:false,
+       sec:{on:false,lockApp:false,auto:60},share:{prayers:true,quran:true,water:true,create:true,habits:false,fasts:false,name:false,intent:false},
+       ui:{pal:'sage',accent:'',mode:'auto',fs:1,radius:'soft',anim:'full',glass:true,pattern:true,confetti:true,haptics:true,h24:false,gentle:false,ws:1,glassMl:250,tabs:{faith:true,create:true},order:[],hide:{}}}
+}}
+let S=load();
+function mergeState(o){const d=defaults();const os=o.set||{};const ui=Object.assign({},d.set.ui,os.ui||{});if(!os.ui&&os.dark)ui.mode='dark';ui.tabs=Object.assign({},d.set.ui.tabs,(os.ui||{}).tabs||{});return Object.assign(d,o,{set:Object.assign(d.set,os,{ui,adj:Object.assign(d.set.adj,os.adj||{}),sec:Object.assign({},defaults().set.sec,os.sec||{}),share:Object.assign({},defaults().set.share,os.share||{})})})}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return mergeState(JSON.parse(r,clean))}catch(e){try{const r=localStorage.getItem(KEY);if(r)localStorage.setItem(KEY+'_rescue',r)}catch(x){}}return defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedPriv()}
+function day(s){return S.days[s]||(S.days[s]={})}
+function dget(s){return S.days[s]||{}}
+let UI={tab:'today',date:todayStr(),heat:'overall',tasbihOpen:false,month:todayStr().slice(0,7),enter:true,prevRing:0};
+
+/* ---------- look and feel (all own code, no libraries) ---------- */
+const PALS={
+  sage:{n:'Sage',L:['#F3EFE3','#FFFDF7','#23342B','#4F7A66','#8DB89C','#B38B45','#BFD8C3','#F1DFAE','#CFE3D8'],D:['#0F1613','#19231E','#E8E5D8','#8DB59B','#4E7A63','#D2AE68','#1F4A3A','#4A3B1A','#173A33']},
+  rose:{n:'Rose',L:['#FAF0EE','#FFFBFA','#3A2528','#B5586A','#E6A1AE','#B8893F','#F3C6CF','#F7DDB5','#EBC8E0'],D:['#1A1114','#261A1E','#F1E3E4','#E48A9C','#9B4658','#DDB070','#5A2234','#4A3418','#432241']},
+  ocean:{n:'Ocean',L:['#EEF4F5','#FAFEFE','#1F3238','#2F7F8C','#7EC3CC','#B08A3E','#B5E0E6','#F0E1B5','#C4D8F0'],D:['#0D161A','#16242A','#E3EEF0','#67BCC8','#2D6F7B','#D6B26A','#134A57','#3F3517','#1A3257']},
+  sand:{n:'Sand',L:['#F6EFE2','#FFFCF5','#3A2F20','#9C6B2E','#E0B96A','#B8863A','#F1D9A8','#E8C2A0','#F3E8C8'],D:['#17120C','#231C13','#F1E7D3','#E0AE62','#8A6023','#E7C37E','#5B3F14','#4A2A1A','#3E3416']},
+  plum:{n:'Plum',L:['#F4EFF6','#FFFCFF','#2D2437','#7A5A9E','#BBA2DA','#B38B45','#D9C8EC','#F1DDB5','#EBC9DD'],D:['#140F1A','#1F1828','#ECE5F3','#B596DB','#6B4A93','#D8B672','#3E2760','#46361A','#4A2447']}
+};
+const PAL_KEYS=['bg','card','ink','acc','acc2','gold','g1','g2','g3'];
+const mm=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false};
+function isDark(){const m=S.set.ui.mode;return m==='dark'||(m==='auto'&&mm.matches)}
+function animLevel(){const a=S.set.ui.anim;if(a==='full'&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return 'calm';return a}
+function applyTheme(){
+  const u=S.set.ui,dk=isDark(),p=PALS[u.pal]||PALS.sage,arr=dk?p.D:p.L,r=document.documentElement,b=document.body;
+  PAL_KEYS.forEach((k,i)=>r.style.setProperty('--'+k,arr[i]));
+  if(u.accent&&/^#[0-9a-f]{6}$/i.test(u.accent)){r.style.setProperty('--acc',u.accent);r.style.setProperty('--acc2','color-mix(in srgb,'+u.accent+' 60%,'+(dk?'#000':'#fff')+')')}
+  r.style.setProperty('--on',dk?'#10150f':'#ffffff');
+  r.style.setProperty('--fs',u.fs);
+  r.style.setProperty('--r',({sharp:'10px',soft:'18px',round:'28px'})[u.radius]||'18px');
+  b.classList.toggle('dark',dk);
+  b.dataset.anim=animLevel();b.dataset.glass=u.glass?'on':'off';b.dataset.pattern=u.pattern?'on':'off';
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=arr[0];
+}
+if(mm.addEventListener)mm.addEventListener('change',()=>{if(S.set.ui.mode==='auto')applyTheme()});
+function buzz(n){if(S.set.ui.haptics&&navigator.vibrate)try{navigator.vibrate(n||10)}catch(e){}}
+/* tiny canvas confetti */
+function confetti(){
+  if(!S.set.ui.confetti||animLevel()==='off')return;
+  const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
+  const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+  const cs=['--acc','--acc2','--gold','--g2'].map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()).filter(Boolean);
+  const ps=[...Array(90)].map(()=>({x:W/2+(Math.random()-.5)*80,y:H*.62,vx:(Math.random()-.5)*11,vy:-Math.random()*13-4,s:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cs[Math.floor(Math.random()*cs.length)]||'#c9a','sh':Math.random()<.5}));
+  const t0=performance.now();
+  (function f(t){const e=t-t0;x.clearRect(0,0,W,H);
+    for(const p of ps){p.vy+=.32;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-e/2200);x.fillStyle=p.c;
+      if(p.sh)x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);else{x.beginPath();x.arc(0,0,p.s/2.2,0,7);x.fill()}x.restore()}
+    if(e<2200)requestAnimationFrame(f);else c.remove()})(t0);
+}
+function toast(t){let e=document.querySelector('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e)}e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+function celebrate(act){
+  const d=dget(UI.date);if(!d||!Object.keys(d).length)return;const cf=d.cf||(d.cf={});let msg='';
+  if(act==='prayer'&&prayersDone(d)===5&&!cf.p){cf.p=1;msg='All five prayers done today'}
+  else if(act==='water'&&(d.water||0)>=S.set.waterGoal&&!cf.w){cf.w=1;msg='Water goal done'}
+  else if(act==='habit'&&S.habits.length&&S.habits.every(h=>d.habits&&d.habits[h.id])&&!cf.h){cf.h=1;msg='All habits done today'}
+  if(msg){confetti();toast(msg);buzz([20,40,20]);save()}
+}
+function countUp(el){const to=+el.dataset.count,t0=performance.now(),run=animLevel()!=='off';if(!run){el.textContent=to;return}
+  (function f(t){const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const ICONS={
+  today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  week:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  faith:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  create:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/>',
+  year:'<path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4z"/>',
+  me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'
+};
+Object.assign(ICONS,{
+  journal:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/>',
+  lists:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  baby:'<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r=".7"/><circle cx="15" cy="10" r=".7"/>',
+  share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7h14v-7"/>',
+  ramadan:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M17 4v3M15.5 5.5h3"/>'});
+const TABS=[['today','Today'],['journal','Journal'],['faith','Faith'],['create','Create'],['lists','Lists'],['more','More']];
+const MORE_PAGES=['week','year','baby','vax','expenses','zakat','share','ramadan','me'];
+const navTab=()=>MORE_PAGES.includes(UI.tab)?'more':UI.tab;
+function visTabs(){const t=S.set.ui.tabs;return TABS.filter(x=>x[0]==='today'||x[0]==='more'||t[x[0]]!==false)}
+function buildNav(){
+  const tabs=visTabs(),sig=tabs.map(t=>t[0]).join(),n=$('#nav');
+  if(n.dataset.sig!==sig){n.dataset.sig=sig;n.innerHTML='<i class="ind"></i>'+tabs.map(t=>`<button data-a="tab" data-x="${t[0]}"><svg viewBox="0 0 24 24">${ICONS[t[0]]}</svg><span>${t[1]}</span></button>`).join('')}
+  n.style.setProperty('--n',tabs.length);
+  let i=tabs.findIndex(t=>t[0]===navTab());if(i<0)i=0;n.style.setProperty('--i',i);
+  [...n.querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',j===i));
+}
+const TODAY_CARDS=[['mot','Daily line'],['focus','Focus'],['prayers','Prayers'],['water','Water'],['body','Sleep and mood'],['habits','Habits'],['faith','Faith quick'],['baby','Little one'],['tasks','Three things']];
+function todayOrder(){const o=(S.set.ui.order||[]).filter(k=>TODAY_CARDS.some(c=>c[0]===k));TODAY_CARDS.forEach(c=>{if(!o.includes(c[0]))o.push(c[0])});return o}
+function fmt(h){if(isNaN(h))return '--';let m=Math.round(h*60);m=((m%1440)+1440)%1440;let H=Math.floor(m/60),M=m%60;if(S.set.ui.h24)return pad(H)+':'+pad(M);const ap=H>=12?'pm':'am';H=H%12||12;return H+':'+pad(M)+' '+ap}
+function dur(h){let m=Math.max(0,Math.round(h*60));const H=Math.floor(m/60),M=m%60;return H?H+'h '+M+'m':M+' min'}
+
+
+/* ---------- prayer times (own implementation of the usual sun-angle method) ---------- */
+const PT=(()=>{
+  const R=Math.PI/180,sin=a=>Math.sin(a*R),cos=a=>Math.cos(a*R),tan=a=>Math.tan(a*R);
+  const asin=x=>Math.asin(x)/R,acos=x=>Math.acos(x)/R,atan2=(y,x)=>Math.atan2(y,x)/R,acot=x=>Math.atan(1/x)/R;
+  const fa=a=>{a=a-360*Math.floor(a/360);return a},fh=h=>{h=h-24*Math.floor(h/24);return h};
+  const METHODS={karachi:{n:'Karachi (18 / 18)',f:18,i:18},mwl:{n:'Muslim World League (18 / 17)',f:18,i:17},isna:{n:'ISNA (15 / 15)',f:15,i:15},egypt:{n:'Egyptian (19.5 / 17.5)',f:19.5,i:17.5}};
+  function julian(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+  function sunPos(jd){const D=jd-2451545.0,g=fa(357.529+0.98560028*D),q=fa(280.459+0.98564736*D),L=fa(q+1.915*sin(g)+0.020*sin(2*g)),e=23.439-0.00000036*D;
+    const RA=atan2(cos(e)*sin(L),cos(L))/15,eqt=q/15-fh(RA);return{decl:asin(sin(e)*sin(L)),eqt}}
+  function compute(date,lat,lng,tz,method,asrF){
+    const jd=julian(date.getFullYear(),date.getMonth()+1,date.getDate())-lng/(15*24);
+    const mid=t=>fh(12-sunPos(jd+t).eqt);
+    const ang=(a,t,ccw)=>{const dc=sunPos(jd+t).decl,noon=mid(t);const x=(-sin(a)-sin(dc)*sin(lat))/(cos(dc)*cos(lat));if(x>1||x<-1)return NaN;const n=acos(x)/15;return noon+(ccw?-n:n)};
+    const asr=(f,t)=>{const dc=sunPos(jd+t).decl;return ang(-acot(f+tan(Math.abs(lat-dc))),t,false)};
+    const m=METHODS[method]||METHODS.karachi;
+    const raw={fajr:ang(m.f,5/24,true),sunrise:ang(0.833,6/24,true),dhuhr:mid(12/24),asr:asr(asrF,13/24),maghrib:ang(0.833,18/24,false),isha:ang(m.i,18/24,false)};
+    const out={};for(const k in raw){out[k]=fh(raw[k]+tz-lng/15)}return out; // hours
+  }
+  return{compute,METHODS};
+})();
+const PRAYERS=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha']];
+function placeInfo(){const s=S.set;if(s.place==='chennai')return{lat:13.0827,lng:80.2707,tz:5.5};if(s.place==='dubai')return{lat:25.2048,lng:55.2708,tz:4};return{lat:+s.lat,lng:+s.lng,tz:+s.tz}}
+function timesFor(dateStr){
+  const p=placeInfo(),t=PT.compute(parse(dateStr),p.lat,p.lng,p.tz,S.set.method,+S.set.asr),o={};
+  for(const k in t){o[k]=isNaN(t[k])?NaN:t[k]+(S.set.adj[k]||0)/60}return o;
+}
+
+/* ---------- hijri (Umm al-Qura via browser, can differ by a day from local moon sighting) ---------- */
+function hijri(dateStr){
+  const d=parse(dateStr);d.setDate(d.getDate()+(+S.set.hijriAdj||0));
+  try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);
+    const g=t=>+f.find(p=>p.type===t).value;const names=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Thani','Rajab','Shaban','Ramadan','Shawwal','Dhul Qadah','Dhul Hijjah'];
+    return{d:g('day'),m:g('month'),y:g('year'),text:g('day')+' '+names[g('month')-1]+' '+g('year')+' AH'}}catch(e){return null}
+}
+
+/* ---------- scoring ---------- */
+function prayersDone(d){return PRAYERS.filter(p=>d.prayers&&d.prayers[p[0]]).length}
+function score(s,mode){
+  const d=dget(s);
+  if(mode==='prayers'){if(d.rest)return null;return prayersDone(d)/5}
+  if(mode==='quran')return Math.min((d.quran||0)/4,1);
+  if(mode==='water')return Math.min((d.water||0)/S.set.waterGoal,1);
+  if(mode==='create')return d.create?1:0;
+  if(mode.startsWith('h:')){return d.habits&&d.habits[mode.slice(2)]?1:0}
+  const parts=[];
+  if(!d.rest)parts.push(prayersDone(d)/5);
+  parts.push(Math.min((d.water||0)/S.set.waterGoal,1));
+  if(S.habits.length)parts.push(S.habits.filter(h=>d.habits&&d.habits[h.id]).length/S.habits.length);
+  if(!Object.keys(d).length)return 0;
+  return parts.reduce((a,b)=>a+b,0)/parts.length;
+}
+function streak(){
+  let s=todayStr(),n=0;
+  const ok=x=>{const d=dget(x);return d.rest||prayersDone(d)===5};
+  if(!ok(s))s=addDays(s,-1);
+  while(ok(s)){n++;s=addDays(s,-1);if(n>3000)break}
+  return n;
+}
+function quranTotal(){let t=+S.quran.startPages||0;for(const k in S.days)t+=(+S.days[k].quran||0);return t}
+
+/* ---------- photos (stored on the phone in IndexedDB, shrunk first) ---------- */
+const PH=(()=>{let db;
+  const open=()=>db?Promise.resolve(db):new Promise((res,rej)=>{const r=indexedDB.open('planner2027_photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)});
+  const tx=(mode,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('p',mode);const rq=fn(t.objectStore('p'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)}));
+  return{put:(id,b)=>tx('readwrite',s=>s.put(b,id)),get:id=>tx('readonly',s=>s.get(id)),del:id=>tx('readwrite',s=>s.delete(id)),all:()=>tx('readonly',s=>s.getAllKeys())};
+})();
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',0.8)};
+  img.onerror=rej;img.src=u})}
+function findItem(k,id){if(k==='jr')return P?P.journal.find(i=>i.id===id):null;return(k==='dish'?S.create.dishes:S.create.art).find(i=>i.id===id)}
+function loadPhotos(){revokePhotos();document.querySelectorAll('img[data-ph]').forEach(im=>{const id=im.dataset.ph,enc=String(id)[0]==='e';(enc?getEncPhoto(id):PH.get(id)).then(b=>{if(b){const u=URL.createObjectURL(b);if(enc)photoUrls.push(u);im.src=u}}).catch(()=>{})})}
+function nextAppt(){const t=todayStr();const a=(S.baby.appts||[]).filter(x=>x.d>=t).sort((p,q)=>p.d<q.d?-1:1)[0];if(!a)return vaxTodayLine();
+  const n=Math.round((parse(a.d)-parse(t))/86400000);return `<div class="muted" style="margin-bottom:6px">Next check-up: ${esc(a.t)}, ${n===0?'today':n===1?'tomorrow':'in '+n+' days'} (${a.d})</div>`+vaxTodayLine()}
+function createStats(){const C=S.create,yr='2027';return{tried:C.dishes.filter(x=>x.status==='tried'&&(x.date||'').startsWith(yr)).length,want:C.dishes.filter(x=>x.status==='want').length,
+  done:C.art.filter(x=>x.status==='done'&&(x.end||'').startsWith(yr)).length,wip:C.art.filter(x=>x.status==='wip').length}}
+
+/* ---------- motivation ---------- */
+const DEFAULT_KIND='This is a hard day, not a hard life.\nDo the basics: water, something to eat, one prayer if you can, a few minutes of quiet.\nAsk for help. The rest can wait until tomorrow.';
+const MOT_PLAIN=['You are doing a hard job on little sleep. That counts.','A calm ten minutes is enough for today.','Rest is part of the work.','Small steps still move the year forward.','Your baby needs a rested mother more than a perfect house.','Some days only the basics happen. That is a good day too.','Drink some water, sit down, breathe. Then the next thing.','Progress is not a straight line. Start again tomorrow.','Try the new recipe. A burnt dish is still a story.','Paint badly today. The practice is the point.','You do not have to be everything to everyone today.','Asking for help is not failing.'];
+/* Sahih International wording, checked 2026-12-20 against alquran.cloud, quran.com and the fawazahmed0 Quran API (see Me > About the religious content) */
+const MOT_VERSES=[['For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.','Quran 94:5-6','https://quran.com/94:5'],['Allah does not charge a soul except [with that within] its capacity.','Quran 2:286 (part)','https://quran.com/2:286'],['Unquestionably, by the remembrance of Allah hearts are assured.','Quran 13:28 (part)','https://quran.com/13:28'],['And whoever relies upon Allah - then He is sufficient for him.','Quran 65:3 (part)','https://quran.com/65:3'],['So remember Me; I will remember you.','Quran 2:152 (part)','https://quran.com/2:152']];
+function motLine(){
+  const pool=[];S.reasons.forEach(r=>{pool.push({t:r.t,src:'My reason'});pool.push({t:r.t,src:'My reason'})});
+  S.goals.forEach(g=>{if(g.why)pool.push({t:g.why,src:'Why: '+g.text})});
+  MOT_PLAIN.forEach(t=>pool.push({t,src:''}));
+  if(S.set.verses)MOT_VERSES.forEach(v=>pool.push({t:v[0],src:v[1],url:v[2]}));
+  let h=0;for(const c of UI.date)h=(h*31+c.charCodeAt(0))>>>0;
+  return pool[(h+(UI.mot||0))%pool.length];
+}
+/* ---------- recipe finding: opens YouTube / Google searches, nothing is sent from the page ---------- */
+function ytBase(u){u=(u||'').trim();if(!u)return '';if(/^@/.test(u))return 'https://www.youtube.com/'+u;if(!/^https?:\/\//i.test(u))u='https://'+u;
+  const m=u.match(/youtube\.com\/(@[\w.\-]+|channel\/[\w\-]+|c\/[\w\-]+|user\/[\w\-]+)/i);return m?'https://www.youtube.com/'+m[1]:''}
+function findLinks(name){const q=encodeURIComponent(name);let h='';const a=(href,t)=>`<a class="btn ghost small" target="_blank" rel="noopener" href="${href}">${esc(t)}</a>`;
+  for(const c of S.chefs){const b=ytBase(c.url);h+=a(b?b+'/search?query='+q:'https://www.youtube.com/results?search_query='+encodeURIComponent(name+' '+c.name),c.name)}
+  return h+a('https://www.youtube.com/results?search_query='+encodeURIComponent(name+' recipe'),'YouTube')+a('https://www.google.com/search?q='+encodeURIComponent(name+' recipe'),'Google')}
+function recipeBlock(x){const ok=x.link&&/^https?:\/\//i.test(x.link);
+  return `<div style="margin-top:10px"><div class="muted">Find a recipe</div><div class="wrapflex" style="margin-top:6px">${findLinks(x.name)}</div>
+  <label class="small">Recipe link</label><div class="row"><input type="text" data-f="cr.dish.${x.id}.link" value="${esc(x.link)}" placeholder="Paste a YouTube or website link">${ok?`<a class="btn small" target="_blank" rel="noopener" href="${esc(x.link)}">Open</a>`:''}</div>
+  <label class="small">Ingredients (one per line, used by the meal plan)</label><textarea data-f="cr.dish.${x.id}.ing" style="min-height:70px">${esc(x.ing)}</textarea>
+  <label class="small">My recipe (steps)</label><textarea data-f="cr.dish.${x.id}.recipe">${esc(x.recipe)}</textarea></div>`}
+function goalCards(a){const gs=S.goals.filter(g=>g.area===a);if(!gs.length)return '';
+  return `<h3>${a}</h3>`+gs.map(g=>{const st=g.steps||[],dn=st.filter(s=>s.d).length,pct=st.length?Math.round(dn/st.length*100):(g.done?100:0);
+    return `<div class="line"><div class="row">${tick(g.done,'goal',g.id)}<div class="grow ${g.done?'done':''}"><b>${esc(g.text)}</b></div><button class="btn ghost small" data-a="goalDel" data-x="${g.id}">x</button></div>
+    <div class="bar" style="margin:8px 0 4px"><b style="width:${pct}%"></b></div><div class="muted">${st.length?dn+' of '+st.length+' steps':'No steps yet'}${g.month?' &middot; target '+MONTHS[+g.month.slice(5)-1]+' '+g.month.slice(0,4):''}</div>
+    ${st.map((s,i)=>`<div class="row" style="margin-top:6px">${tick(s.d,'stepTick',g.id+':'+i)}<div class="grow ${s.d?'done':''}">${esc(s.t)}</div><button class="btn ghost small" data-a="stepDel" data-x="${g.id}:${i}">x</button></div>`).join('')}
+    <div class="row" style="margin-top:8px"><input type="text" id="gs_${g.id}" placeholder="Add a small step"><button class="btn small" data-a="stepAdd" data-x="${g.id}">Add</button></div>
+    <label class="small">Why this matters to me</label><input type="text" data-f="gl.${g.id}.why" value="${esc(g.why)}">
+    <label class="small">Target month</label><input type="month" data-f="gl.${g.id}.month" value="${esc(g.month)}"></div>`}).join('')}
+
+
+/* ---------- private vault: AES-256-GCM, key wrapped by a PIN or passphrase (PBKDF2-SHA256, 600k rounds) ----------
+   Holds journal, letters, cycle log and their photos. A random data key encrypts the data. The data key is wrapped
+   twice: once by the PIN, once by a recovery code shown a single time. Nothing here is sent anywhere. */
+const VKEY='planner2027_vault',FKEY='planner2027_fail',ITER=600000;
+const _enc=new TextEncoder(),_dec=new TextDecoder();
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+let VK=null,P=null,vaultMem=null,privTimer=null,hiddenAt=0,idleTimer=null;
+const hasVault=()=>{try{return !!localStorage.getItem(VKEY)}catch(e){return false}};
+const getVault=()=>{try{return JSON.parse(localStorage.getItem(VKEY))}catch(e){return null}};
+const subtleOk=!!(window.crypto&&crypto.subtle);
+async function kek(secret,salt,it){const m=await crypto.subtle.importKey('raw',_enc.encode(secret.normalize('NFKC')),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},m,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey'])}
+async function wrapWith(dek,secret,salt,it){const iv=rnd(12),k=await kek(secret,salt,it);return{iv:b64(iv),k:b64(await crypto.subtle.wrapKey('raw',dek,k,{name:'AES-GCM',iv}))}}
+async function unwrapWith(w,secret,salt,it){const k=await kek(secret,salt,it);return crypto.subtle.unwrapKey('raw',unb64(w.k),k,{name:'AES-GCM',iv:unb64(w.iv)},{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+const B32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newRecovery(){const r=rnd(20);let s='';for(const b of r)s+=B32[b%32];return s.match(/.{5}/g).join('-')}
+const normRec=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function encryptP(){const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},VK,_enc.encode(JSON.stringify(P)));return{iv:b64(iv),d:b64(ct)}}
+async function createVault(secret,len){
+  const dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+  const salt=rnd(16),rsalt=rnd(16),rec=newRecovery();
+  const v={v:1,it:ITER,len,salt:b64(salt),rsalt:b64(rsalt),wp:await wrapWith(dek,secret,salt,ITER),wr:await wrapWith(dek,normRec(rec),rsalt,ITER)};
+  VK=dek;P={v:1,journal:[],letters:[],cycle:{periods:[],log:{}},zakat:zdef()};
+  const e=await encryptP();v.iv=e.iv;v.d=e.d;localStorage.setItem(VKEY,JSON.stringify(v));return rec;
+}
+async function openVault(secret,viaRecovery){
+  const v=getVault();if(!v)return false;
+  try{const dek=viaRecovery?await unwrapWith(v.wr,normRec(secret),unb64(v.rsalt),v.it):await unwrapWith(v.wp,secret,unb64(v.salt),v.it);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},dek,unb64(v.d));
+    P=JSON.parse(_dec.decode(pt),clean);VK=dek;
+    P.journal=(Array.isArray(P.journal)?P.journal:[]).filter(e=>e&&typeof e==='object').map(e=>Object.assign({},e,{id:String(e.id||'j'+Math.random().toString(36).slice(2)),d:String(e.d||todayStr()),t:String(e.t==null?'':e.t)}));
+    P.letters=(Array.isArray(P.letters)?P.letters:[]).filter(e=>e&&typeof e==='object').map(e=>Object.assign({},e,{id:String(e.id||'l'+Math.random().toString(36).slice(2)),d:String(e.d||todayStr()),t:String(e.t==null?'':e.t),title:String(e.title==null?'':e.title)}));
+    P.cycle=(P.cycle&&typeof P.cycle==='object')?P.cycle:{};P.cycle.periods=Array.isArray(P.cycle.periods)?P.cycle.periods.filter(x=>x&&typeof x.s==='string'):[];P.cycle.log=(P.cycle.log&&typeof P.cycle.log==='object')?P.cycle.log:{};P.zakat=Object.assign(zdef(),(P.zakat&&typeof P.zakat==='object')?P.zakat:{});P.zakat.log=(Array.isArray(P.zakat.log)?P.zakat.log:[]).filter(x=>x&&typeof x.d==='string').map(x=>({id:String(x.id||'z'+Math.random().toString(36).slice(2)),d:x.d,a:+x.a||0,n:String(x.n||'')}));P.zakat.basis=P.zakat.basis==='gold'?'gold':'silver';return true}
+  catch(e){return false}
+}
+let vq=Promise.resolve();const vqRun=f=>{vq=vq.then(f,f);return vq};
+const photoUrls=[];function revokePhotos(){photoUrls.splice(0).forEach(u=>URL.revokeObjectURL(u))}
+function schedPriv(){if(!VK||!P)return;clearTimeout(privTimer);privTimer=setTimeout(flushPriv,300)}
+function flushPriv(){clearTimeout(privTimer);if(!VK||!P)return Promise.resolve(true);
+  return vqRun(async()=>{try{if(!VK||!P)return true;const v=getVault(),e=await encryptP();v.iv=e.iv;v.d=e.d;localStorage.setItem(VKEY,JSON.stringify(v));return true}catch(x){toast('Could not save private data. Free some space on the phone.');return false}})}
+async function lockNow(){const ok=await flushPriv();if(!ok)return;revokePhotos();VK=null;P=null;UI.pin='';UI.recovery=null;if(S.set.sec&&S.set.sec.lockApp&&hasVault())UI.locked=true;render()}
+/* wrong-attempt delay: none for 4 tries, then 30 s doubling up to 1 hour */
+function failInfo(){try{return JSON.parse(localStorage.getItem(FKEY))||{n:0,until:0}}catch(e){return{n:0,until:0}}}
+function waitLeft(){return Math.max(0,Math.ceil((failInfo().until-Date.now())/1000))}
+function noteFail(){const f=failInfo();f.n++;if(f.n>=5)f.until=Date.now()+Math.min(3600,30*Math.pow(2,f.n-5))*1000;localStorage.setItem(FKEY,JSON.stringify(f))}
+function noteOk(){localStorage.removeItem(FKEY)}
+async function tryUnlock(secret,rec){
+  if(waitLeft()>0){UI.lockMsg='Too many tries. Wait '+waitLeft()+' seconds.';render();return}
+  UI.busy=true;UI.lockMsg='';render();
+  const ok=await openVault(secret,rec);UI.busy=false;
+  if(ok){noteOk();resetIdle();UI.locked=false;UI.pin='';UI.lockMsg='';UI.rec=false;UI.shake=false}
+  else{noteFail();UI.pin='';UI.shake=true;const w=waitLeft();UI.lockMsg=w?'Wrong. Wait '+w+' seconds before trying again.':'That did not match. Try again.'}
+  render();
+}
+const BT={name:'string',habits:'array',goals:'array',chefs:'array',reasons:'array',milestones:'array',trips:'array',duas:'array',days:'object',months:'object',weeks:'object',create:'object',shop:'object',meals:'object',ram:'object',baby:'object',vision:'object',quran:'object',makeup:'object',vax:'object',vaxg:'object',exp:'object',set:'object'};
+function validBackup(o){for(const [k,t] of Object.entries(BT)){const v=o[k];if(v===undefined)continue;if(t==='array'?!Array.isArray(v):t==='object'?(!v||typeof v!=='object'||Array.isArray(v)):typeof v!==t)return false}return true}
+const B64=/^[A-Za-z0-9+/]+={0,2}$/;
+function validVault(t){try{if(typeof t!=='string')return false;const v=JSON.parse(t,clean);return !!v&&v.v===1&&(v.len===0||v.len===6)&&Number.isInteger(v.it)&&v.it>=100000&&v.it<=2000000&&['salt','rsalt','iv','d'].every(k=>typeof v[k]==='string'&&B64.test(v[k]))&&['wp','wr'].every(k=>v[k]&&typeof v[k].iv==='string'&&typeof v[k].k==='string'&&B64.test(v[k].iv)&&B64.test(v[k].k))}catch(e){return false}}
+function wipeEnc(){return PH.all().then(ks=>Promise.all(ks.filter(k=>String(k).startsWith('e')).map(k=>PH.del(k))))}
+/* private photos: bytes are encrypted before they go into IndexedDB */
+async function putEncPhoto(id,blob){const iv=rnd(12),buf=await blob.arrayBuffer(),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},VK,buf));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return PH.put(id,new Blob([o]))}
+async function getEncPhoto(id){const b=await PH.get(id);if(!b||!VK)return null;const u=new Uint8Array(await b.arrayBuffer());
+  try{return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},VK,u.slice(12))],{type:'image/jpeg'})}catch(e){return null}}
+/* auto-lock: when she leaves the app, and after idle time */
+function secDelay(){const s=S.set.sec||{};return s.auto==null?60:+s.auto}
+function resetIdle(){clearTimeout(idleTimer);if(VK)idleTimer=setTimeout(lockNow,(secDelay()||300)*1000)}
+document.addEventListener('visibilitychange',()=>{
+  document.body.classList.toggle('veil',document.hidden&&(hasVault()));
+  if(document.hidden){hiddenAt=Date.now();flushPriv();if(VK&&secDelay()===0)lockNow()}
+  else if(VK&&secDelay()>0&&Date.now()-hiddenAt>secDelay()*1000)lockNow();
+});
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
+window.addEventListener('pagehide',()=>{flushPriv()});
+/* ---------- lock screen pieces ---------- */
+function keypad(len){
+  const dots=[...Array(len)].map((_,i)=>`<i class="${i<(UI.pin||'').length?'on':''}"></i>`).join('');
+  const k=n=>`<button data-a="pinKey" data-x="${n}">${n}</button>`;
+  return `<div class="dots ${UI.shake?'shake':''}">${dots}</div><div class="kmsg">${esc(UI.lockMsg||'')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(k).join('')}<span></span>${k(0)}<button data-a="pinKey" data-x="del" aria-label="delete">&#9003;</button></div>`;
+}
+function unlockBox(){
+  const v=getVault();if(!v)return '';
+  if(UI.busy)return `<div class="muted" style="text-align:center;padding:24px 0">Unlocking...</div>`;
+  if(UI.rec)return `<div class="muted">Type the recovery code you saved when you set this up.</div><input type="text" id="rc" autocomplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" style="margin-top:8px;text-transform:uppercase"><div class="kmsg">${esc(UI.lockMsg||'')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-a="recUnlock">Unlock</button><button class="btn ghost" data-a="recToggle">Back</button></div>`;
+  const body=v.len?keypad(v.len):`<input type="password" id="pp" autocomplete="off" placeholder="Passphrase" style="margin-top:8px"><div class="kmsg">${esc(UI.lockMsg||'')}</div><div style="margin-top:8px"><button class="btn" data-a="passUnlock">Unlock</button></div>`;
+  return body+`<div style="text-align:center;margin-top:10px"><button class="btn ghost small" data-a="recToggle">Forgot it? Use recovery code</button></div>`;
+}
+function lockOverlay(){return `<div class="overlay lockov"><div class="wrap" style="text-align:center;padding-top:9vh"><div style="font-size:2.4rem;color:var(--gold)">&#9790;</div><h1>My tracker</h1><div class="muted" style="margin-bottom:16px">Locked</div><div style="max-width:320px;margin:0 auto">${unlockBox()}</div></div></div>`}
+function setupBox(){
+  if(UI.recovery)return `<div class="card"><h2>Save your recovery code</h2><div class="muted">If you forget the PIN, this code is the only way back in. It is shown once. Write it on paper and keep it somewhere safe. Do not keep a photo of it on this phone.</div>
+    <div class="big" style="letter-spacing:.08em;font-size:1.3rem;text-align:center;margin:14px 0;word-break:break-all">${esc(UI.recovery)}</div>
+    <button class="btn" data-a="recSaved" style="width:100%">I have written it down</button></div>`;
+  const m=UI.setupMode||'pin';
+  return `<div class="card"><h2>Set up your private space</h2><div class="muted">Journal, letters, cycle log and their photos are locked with a PIN. They are scrambled (AES-256) on this phone, so even someone who opens the app files cannot read them without it.</div>
+  <div class="seg"><button class="${m==='pin'?'on':''}" data-a="setupMode" data-x="pin">6-digit PIN</button><button class="${m==='pass'?'on':''}" data-a="setupMode" data-x="pass">Passphrase</button></div>
+  <label class="small">${m==='pin'?'Choose a 6-digit PIN':'Choose a passphrase (at least 10 characters, much stronger than a PIN)'}</label><input type="password" id="s1" ${m==='pin'?'inputmode="numeric" maxlength="6"':''} autocomplete="new-password">
+  <label class="small">Type it again</label><input type="password" id="s2" ${m==='pin'?'inputmode="numeric" maxlength="6"':''} autocomplete="new-password">
+  <div class="kmsg">${esc(UI.lockMsg||'')}</div>
+  <div style="margin-top:10px"><button class="btn" data-a="doSetup" ${UI.busy?'disabled':''}>${UI.busy?'Setting up...':'Create'}</button></div>
+  <div class="muted" style="margin-top:8px">There is no reset by email, because nothing is online. Choose something you will remember. A passphrase is far harder to break than a 6-digit PIN, so pick it if the journal is very private.</div></div>`;
+}
+function privGate(title){
+  if(!subtleOk)return `<h1>${title}</h1><div class="card"><div class="muted">This page must be opened from its https link or installed as an app to use the private lock. It cannot start from a plain file.</div></div>`;
+  if(!hasVault())return `<h1>${title}</h1>`+setupBox();
+  return `<h1>${title}</h1><div class="card" style="text-align:center"><div style="font-size:2rem;color:var(--gold)">&#9790;</div><h2 style="justify-content:center">Private</h2>${unlockBox()}</div>`;
+}
+
+/* ---------- ui bits ---------- */
+const tick=(on,act,arg,extra)=>`<button class="tick ${on?'on':''}" data-a="${act}" data-x="${esc(arg||'')}" ${extra||''} aria-label="tick"></button>`;
+function stepper(val,act,arg,unit){return `<div class="step"><button data-a="${act}" data-x="${arg}" data-dir="-1">-</button><b style="min-width:46px;text-align:center">${val}${unit||''}</b><button data-a="${act}" data-x="${arg}" data-dir="1">+</button></div>`}
+
+/* ---------- views ---------- */
+function srcLine(m){return m.src?`<div class="muted" style="margin-top:6px">${m.url?`<a href="${m.url}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(m.src)}</a>`:esc(m.src)}</div>`:''}
+function nextPrayer(){
+  const now=new Date(),nowH=now.getHours()+now.getMinutes()/60,t=timesFor(todayStr());
+  for(const p of PRAYERS){if(t[p[0]]>nowH)return{k:p[0],n:p[1],in:t[p[0]]-nowH}}
+  const tm=timesFor(addDays(todayStr(),1));return{k:'fajr',n:'Fajr',in:24-nowH+tm.fajr,tomorrow:true};
+}
+function cdText(){const n=nextPrayer();return n.n+(n.tomorrow?' tomorrow':'')+' in '+dur(n.in)}
+function sunArc(times,isToday){
+  const P=(t)=>{const u=1-t;return[u*u*20+2*u*t*150+t*t*280,u*u*95+2*u*t*(-35)+t*t*95]};
+  const sr=times.sunrise,ss=times.maghrib;let marks='';
+  const pos=(h)=>{if(isNaN(h))return null;const t=(h-sr)/(ss-sr);return t};
+  for(const [k,n] of PRAYERS){const t=pos(times[k]);let x,y;
+    if(k==='fajr'){x=8;y=95}else if(k==='isha'){x=292;y=95}else{[x,y]=P(Math.min(1,Math.max(0,t)))}
+    marks+=`<circle class="tk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/><text x="${(k==='isha'?296:k==='maghrib'?276:x).toFixed(1)}" y="${(k==='isha'?84:k==='fajr'||k==='maghrib'?112:y-9).toFixed(1)}" text-anchor="${k==='isha'?'end':'middle'}">${n}</text>`}
+  let orb='';
+  if(isToday){const now=new Date(),h=now.getHours()+now.getMinutes()/60,t=(h-sr)/(ss-sr);
+    if(t>=0&&t<=1){const [x,y]=P(t);orb=`<circle class="orb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/>`}
+    else{const x=t<0?8:292;orb=`<circle class="orb night" cx="${x}" cy="95" r="7"/>`}}
+  const L=Math.round(Math.hypot(260,130)*1.1);
+  return `<svg class="sun" viewBox="0 0 300 120"><line class="hz" x1="0" y1="95" x2="300" y2="95"/><path class="path" d="M20 95 Q150 -35 280 95"/>${marks}${orb}</svg>`;
+}
+const RC=2*Math.PI*36;
+function vToday(){
+  const s=UI.date,d=dget(s),h=hijri(s),isToday=s===todayStr(),u=S.set.ui;
+  const hr=new Date().getHours(),greet=hr<5?'Still up':hr<12?'Good morning':hr<17?'Good afternoon':hr<21?'Good evening':'Good night';
+  const dt=parse(s),times=timesFor(s),now=new Date(),nowH=now.getHours()+now.getMinutes()/60;
+  let nextKey=null;if(isToday){for(const p of PRAYERS){if(times[p[0]]>nowH){nextKey=p[0];break}}}
+  const sc=Math.round((score(s,'overall')||0)*100),prev=UI.prevRing==null?0:UI.prevRing;UI.ringTo=sc;
+  const C={};
+  C.mot=()=>{const m=motLine();return `<div class="card quote"><div style="font-size:1.06rem;font-family:ui-serif,'Noto Serif',Georgia,serif">${esc(m.t)}</div>${srcLine(m)}
+  <div class="row" style="margin-top:10px"><button class="btn ghost small" data-a="motNext">Another</button><button class="btn ghost small" data-a="hard">${UI.hard?'Close':'Hard day?'}</button></div>
+  ${UI.hard?`<div style="margin-top:10px;background:var(--soft);border-radius:12px;padding:10px;white-space:pre-wrap">${esc(S.kind||DEFAULT_KIND)}</div>`:''}</div>`};
+  C.focus=()=>{const mk=todayStr().slice(0,7),ws=weekStart(todayStr());
+    return `<div class="card"><h2>Focus</h2>${S.vision.text?`<div class="muted" style="margin-bottom:8px">${esc(S.vision.text.slice(0,160))}${S.vision.text.length>160?'...':''}</div>`:''}
+  <label class="small" style="margin-top:0">This month</label><input type="text" data-f="mo2.focus" value="${esc((S.months[mk]||{}).focus)}" placeholder="One thing to focus on">
+  <label class="small">This week</label><input type="text" data-f="wk.intent" value="${esc((S.weeks[ws]||{}).intent)}" placeholder="My intention for the week"></div>`};
+  C.prayers=()=>{const st=streak();
+    let o=`<div class="card"><div class="row sp"><h2>Prayers</h2><span class="muted">${u.gentle?prayersDone(d)+' of 5':'Streak: '+st+' day'+(st===1?'':'s')}</span></div>`;
+    if(d.rest)o+=`<div class="muted" style="margin-bottom:8px">Rest day. Prayers are paused and your streak is kept.</div>`;
+    for(const [k,n] of PRAYERS)o+=`<div class="line row ${nextKey===k?'next':''}">${tick(d.prayers&&d.prayers[k],'prayer',k,d.rest?'disabled style="opacity:.35"':'')}<div class="grow"><b>${n}</b>${nextKey===k?' <span class="muted">next</span>':''}</div><span>${fmt(times[k])}</span></div>`;
+    return o+`<div class="row sp" style="margin-top:8px"><span class="muted">Sunrise ${fmt(times.sunrise)}</span><button class="chip ${d.rest?'on':''}" data-a="rest">Rest day</button></div></div>`};
+  C.water=()=>{const g=S.set.waterGoal,w=d.water||0,ml=+u.glassMl||250;let gl='';for(let i=1;i<=g;i++)gl+=`<button class="glass" data-a="water" data-x="${i}" aria-label="glass ${i}"><i style="height:${i<=w?100:0}%"></i></button>`;
+    return `<div class="card"><div class="row sp"><h2>Water</h2><span class="muted">${w} of ${g} glasses &middot; ${(w*ml/1000).toFixed(2)} L</span></div><div class="wrapflex">${gl}</div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost small" data-a="water" data-x="${Math.max(0,w-1)}">-1</button><button class="btn small" data-a="water" data-x="${w+1}">+1 glass</button></div></div>`};
+  C.body=()=>{const moods=['Tired','Low','Okay','Good','Great'];
+    return `<div class="card"><h2>Body and mood</h2><div class="row sp"><div><div>Sleep last night</div><div class="muted">Broken sleep counts. Add it all up.</div></div>${stepper((d.sleep==null?0:d.sleep),'sleep','',' h')}</div>
+  <div style="margin-top:12px">Mood today</div><div class="wrapflex" style="margin-top:6px">${moods.map((m,i)=>`<button class="chip ${d.mood===i+1?'on':''}" data-a="mood" data-x="${i+1}">${m}</button>`).join('')}</div></div>`};
+  C.habits=()=>`<div class="card"><h2>Habits</h2>`+S.habits.map(hb=>`<div class="line row">${tick(d.habits&&d.habits[hb.id],'habit',hb.id)}<div class="grow ${d.habits&&d.habits[hb.id]?'done':''}">${esc(hb.name)}</div></div>`).join('')+(S.habits.length?'':'<div class="muted">No habits yet. Add some in the Me tab.</div>')+
+    `<div class="line row">${tick(d.create,'create')}<div class="grow ${d.create?'done':''}">Cooked or made something new</div></div></div>`;
+  C.faith=()=>`<div class="card"><h2>Faith</h2>
+  <div class="line row"><div class="grow">Quran today<div class="muted">${quranTotal()} of ${S.quran.goalPages} pages this year</div></div>${stepper(d.quran||0,'quran','',' p')}</div>
+  <div class="line row">${tick(d.adM,'ad','adM')}<div class="grow">Morning adhkar</div></div>
+  <div class="line row">${tick(d.adE,'ad','adE')}<div class="grow">Evening adhkar</div></div>
+  ${u.tabs.faith===false?'':'<div style="margin-top:8px"><button class="btn ghost small" data-a="tab" data-x="faith">More in Faith</button></div>'}</div>`;
+  C.baby=()=>{const bn=S.baby.name||'Baby';let age='';
+    if(S.baby.dob){const b=parse(S.baby.dob),mo=(dt.getFullYear()-b.getFullYear())*12+dt.getMonth()-b.getMonth()-(dt.getDate()<b.getDate()?1:0);if(mo>=0)age=mo+' months old'}
+    const cnt=(k,l)=>`<div class="row sp line"><span>${l}</span>${stepper(d[k]||0,'cnt',k)}</div>`;
+    return `<div class="card"><div class="row sp"><h2>${esc(bn)}</h2><span class="muted">${age}</span></div>${nextAppt()}${cnt('feeds','Feeds')}${cnt('naps','Naps')}${cnt('diapers','Diapers')}
+  <label class="small">A little moment from today</label><input type="text" data-f="day.babyNote" value="${esc(d.babyNote)}" placeholder="First laugh, new word, anything"></div>`};
+  C.tasks=()=>{const tk=d.tasks||[{},{},{}];
+    return `<div class="card"><h2>Today, three things</h2>`+[0,1,2].map(i=>`<div class="line row">${tick(tk[i]&&tk[i].d,'task',i)}<input type="text" data-f="task.${i}" value="${esc(tk[i]&&tk[i].t)}" placeholder="Task ${i+1}"></div>`).join('')+
+    `<label class="small">One thing I am thankful for</label><input type="text" data-f="day.thanks" value="${esc(d.thanks)}"></div>`};
+
+  /* hero */
+  let out=`<div class="card hero"><div class="heroTop"><div class="grow"><h1>${isToday?greet:'Another day'}${S.name?', <span class="grad">'+esc(S.name)+'</span>':''}</h1>
+  <div class="muted">${DOW[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]} ${dt.getFullYear()}${h?'<br>'+h.text:''}</div></div>
+  <div class="hring" title="Today so far"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="rg" id="rg" cx="42" cy="42" r="36" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="${(RC*(1-prev/100)).toFixed(2)}"/></svg><div class="t"><span data-count="${sc}">${sc}</span><small style="font-size:.6rem;margin-top:6px">%</small></div></div></div>
+  ${sunArc(times,isToday)}
+  <div class="row sp" style="margin-top:6px"><span class="cd" id="cd">${isToday?cdText():''}</span><div class="row"><button class="btn ghost small" data-a="dayshift" data-x="-1">&lt;</button>${isToday?'':'<button class="btn small" data-a="daytoday">Today</button>'}<button class="btn ghost small" data-a="dayshift" data-x="1">&gt;</button></div></div></div>`;
+  if(h&&h.m===9)out+=`<div class="banner">Ramadan, day ${h.d}. Mark your fast below.</div>`;
+  else if(h&&[13,14,15].includes(h.d))out+=`<div class="banner">White day (${h.d}th). A sunnah fast day.</div>`;
+  else if(dt.getDay()===1||dt.getDay()===4)out+=`<div class="muted" style="margin:6px 0">Monday and Thursday are sunnah fast days.</div>`;
+  out+=ramadanTodayCard();
+  for(const k of todayOrder()){if((u.hide||{})[k])continue;out+=C[k]()}
+  return out;
+}
+
+function weekStart(s){const d=parse(s);const off=(d.getDay()-(+S.set.ui.ws)+7)%7;d.setDate(d.getDate()-off);return ymd(d)}
+function vWeek(){
+  const ws=weekStart(UI.date),days=[...Array(7)].map((_,i)=>addDays(ws,i));
+  const head=days.map(x=>`<th>${DOW[parse(x).getDay()]}<br><span class="muted">${parse(x).getDate()}</span></th>`).join('');
+  const cell=(x,fn)=>`<td>${fn(dget(x),x)}</td>`;
+  const dot=on=>`<span class="mini ${on?'on':''}"></span>`;
+  let rows=`<tr><td>Prayers</td>${days.map(x=>cell(x,d=>d.rest?'rest':prayersDone(d)+'/5')).join('')}</tr>`;
+  rows+=`<tr><td>Water</td>${days.map(x=>cell(x,d=>(d.water||0))).join('')}</tr>`;
+  rows+=`<tr><td>Quran pages</td>${days.map(x=>cell(x,d=>d.quran||0)).join('')}</tr>`;
+  rows+=`<tr><td>Sleep h</td>${days.map(x=>cell(x,d=>d.sleep||'-')).join('')}</tr>`;
+  rows+=`<tr><td>Mood</td>${days.map(x=>cell(x,d=>d.mood?['T','L','O','G','Gr'][d.mood-1]:'-')).join('')}</tr>`;
+  rows+=S.habits.map(h=>`<tr><td>${esc(h.name)}</td>${days.map(x=>cell(x,d=>dot(d.habits&&d.habits[h.id]))).join('')}</tr>`).join('');
+  const tot=days.reduce((a,x)=>a+(score(x,'overall')||0),0)/7;
+  return `<div class="row sp"><h1>This week</h1><div class="row"><button class="btn ghost small" data-a="weekshift" data-x="-7">&lt;</button><button class="btn ghost small" data-a="weekshift" data-x="7">&gt;</button></div></div>
+  <div class="muted">${parse(days[0]).getDate()} ${MONTHS[parse(days[0]).getMonth()]} to ${parse(days[6]).getDate()} ${MONTHS[parse(days[6]).getMonth()]}</div>
+  <div class="card"><table><tr><th></th>${head}</tr>${rows}</table><div class="muted" style="margin-top:8px">Mood: T tired, L low, O okay, G good, Gr great</div></div>
+  <div class="card"><h2>Week at a glance</h2><div class="bar"><b style="width:${Math.round(tot*100)}%"></b></div><div class="muted" style="margin-top:6px">${Math.round(tot*100)}% of your own targets. A full week is not the aim. Showing up is.</div></div>`;
+}
+
+function vFaith(){
+  const s=UI.date,d=dget(s),dt=parse(s),h=hijri(s);
+  let out=`<h1>Faith</h1><div class="muted">${h?h.text:''}</div>`;
+  /* prayer stats */
+  const yr=dt.getFullYear();let full=0,all=0;for(const k in S.days){if(k.startsWith(yr+'')){const x=S.days[k];if(!x.rest){all+=prayersDone(x);if(prayersDone(x)===5)full++}}}
+  out+=`<div class="card"><h2>Prayer</h2><div class="row sp">${S.set.ui.gentle?'':`<div><div class="big">${streak()}</div><div class="muted">day streak</div></div>`}<div><div class="big">${full}</div><div class="muted">full days in ${yr}</div></div><div><div class="big">${all}</div><div class="muted">prayers logged</div></div></div>
+  <div class="muted" style="margin-top:8px">Tick the five prayers on the Today tab. Use Rest day there when prayers are paused.</div>
+  <div class="line row"><div class="grow">Show extra prayers</div><button class="chip ${S.set.sunnah?'on':''}" data-a="sunnahToggle">${S.set.sunnah?'On':'Off'}</button></div>`;
+  if(S.set.sunnah){const ex=[['duha','Duha'],['rawatib','Sunnah (rawatib)'],['witr','Witr'],['tahajjud','Tahajjud']];
+    out+=ex.map(([k,n])=>`<div class="line row">${tick(d.extra&&d.extra[k],'extra',k)}<div class="grow">${n}</div></div>`).join('')}
+  out+=`</div>`;
+
+  /* quran */
+  const tot=quranTotal(),goal=+S.quran.goalPages||604;
+  const end=new Date(yr,11,31),left=Math.max(1,Math.round((end-dt)/86400000)+1),need=Math.max(0,goal-tot)/left;
+  out+=`<div class="card"><h2>Quran</h2><div class="row sp"><span>Today</span>${stepper(d.quran||0,'quran','',' pages')}</div>
+  <div style="margin-top:10px" class="bar"><b style="width:${Math.min(100,Math.round(tot/goal*100))}%"></b></div>
+  <div class="muted" style="margin-top:6px">${tot} of ${goal} pages (about ${(tot/20).toFixed(1)} of 30 juz). To finish by 31 Dec you need about ${need.toFixed(1)} pages a day.</div>
+  <label class="small">Pages already read this year before starting this page</label><input type="number" min="0" data-f="s.quran.startPages" value="${S.quran.startPages}">
+  <label class="small">Pages in the book (604 is the common Madani mushaf)</label><input type="number" min="1" data-f="s.quran.goalPages" value="${S.quran.goalPages}">
+  <label class="small">Where I stopped (bookmark)</label><input type="text" data-f="month.bookmark" value="${esc((S.months.bookmark)||'')}" placeholder="Surah and ayah or page"></div>`;
+
+  /* adhkar + tasbih */
+  const c=d.tasbih||0,phase=c<33?['Subhanallah','سبحان الله']:c<66?['Alhamdulillah','الحمد لله']:['Allahu Akbar','الله أكبر'];
+  out+=`<div class="card"><h2>Dhikr</h2><div class="line row">${tick(d.adM,'ad','adM')}<div class="grow">Morning adhkar</div></div><div class="line row">${tick(d.adE,'ad','adE')}<div class="grow">Evening adhkar</div></div>
+  <div class="line row">${tick(d.kursi,'ad','kursi')}<div class="grow">Ayat al-Kursi after prayers</div></div>
+  <div style="text-align:center;margin-top:12px"><div class="arabic">${c>=99?'':phase[1]}</div><div class="muted">${c>=99?'Done for today':phase[0]+' ('+(c%33)+' of '+(c>=66?34:33)+')'}</div>
+  <button class="ring" data-a="tasbih" style="margin:10px 0">${c}</button><div><button class="btn ghost small" data-a="tasbihReset">Reset</button></div></div></div>`;
+
+  /* fasting */
+  const f=d.fast||'';const opts=[['','None'],['ramadan','Ramadan'],['sunnah','Sunnah'],['makeup','Make-up'],['other','Other']];
+  const mk=Object.values(S.days).filter(x=>x.fast==='makeup').length,owed=Math.max(0,(+S.makeup.owed||0)-mk);
+  const fastDays=Object.values(S.days).filter(x=>x.fast&&x.fast!=='').length;
+  out+=`<div class="card"><h2>Fasting</h2><div class="muted">${DOW[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}: what did you do today?</div>
+  <div class="wrapflex" style="margin-top:8px">${opts.map(o=>`<button class="chip ${f===o[0]?'on':''}" data-a="fast" data-x="${o[0]}">${o[1]}</button>`).join('')}</div>
+  <div class="line row sp" style="margin-top:12px"><div>Make-up fasts still owed<div class="muted">Set the number you owe. Each day marked Make-up brings it down.</div></div><div class="big">${owed}</div></div>
+  <label class="small">Total owed to start with</label><input type="number" min="0" data-f="s.makeup.owed" value="${S.makeup.owed}">
+  <div class="muted" style="margin-top:8px">${fastDays} fast day${fastDays===1?'':'s'} logged so far.</div></div>`;
+  out+=duaCard();
+  return out;
+}
+
+function heatColor(v){if(v==null)return 'var(--line)';if(v<=0)return 'var(--line)';const a=.25+v*.75;return `color-mix(in srgb, var(--acc) ${Math.round(a*100)}%, transparent)`}
+function vYear(){
+  const yr=2027,first=new Date(yr,0,1),pad0=(first.getDay()-(+S.set.ui.ws)+7)%7;
+  const modes=[['overall','Overall'],['prayers','Prayers'],['quran','Quran'],['water','Water'],['create','Creative'],...S.habits.map(h=>['h:'+h.id,h.name])];
+  let cells='',cn=0;for(let i=0;i<pad0;i++)cells+='<i style="background:transparent"></i>';
+  const end=new Date(yr,11,31);
+  for(let d=new Date(first);d<=end;d.setDate(d.getDate()+1)){const k=ymd(d);const has=S.days[k]&&Object.keys(S.days[k]).length;const v=has?score(k,UI.heat):0;cells+=`<i title="${k}" style="background:${heatColor(v)};--n:${cn++}"></i>`}
+  const mons=MONTHS.map((m,i)=>{let n=0,sum=0;const dim=new Date(yr,i+1,0).getDate();for(let j=1;j<=dim;j++){const k=yr+'-'+pad(i+1)+'-'+pad(j);if(S.days[k]&&Object.keys(S.days[k]).length){n++;sum+=score(k,UI.heat)||0}}
+    return `<div class="line row sp"><span>${m}</span><span class="muted">${n?Math.round(sum/n*100)+'% over '+n+' days':'-'}</span></div>`}).join('');
+  const gl=S.goals;const gdone=gl.filter(g=>g.done).length;
+  return `<h1>2027 at a glance</h1><div class="muted">Each square is a day. Darker means more done.</div>
+  <div class="card"><div class="wrapflex" style="margin-bottom:10px">${modes.map(m=>`<button class="chip ${UI.heat===m[0]?'on':''}" data-a="heat" data-x="${esc(m[0])}">${esc(m[1])}</button>`).join('')}</div><div class="heat">${cells}</div></div>
+  <div class="card"><h2>Goals</h2><div class="bar"><b style="width:${gl.length?Math.round(gdone/gl.length*100):0}%"></b></div><div class="muted" style="margin-top:6px">${gdone} of ${gl.length} done</div></div>
+  <div class="card"><h2>Create</h2><div class="muted">${createStats().tried} of ${S.create.dishGoal} new dishes &middot; ${createStats().done} paintings finished &middot; ${createStats().wip} in progress</div></div>
+  <div class="card"><h2>By month</h2>${mons}</div>`;
+}
+
+const AREAS=['Faith','Family and baby','Health','Home','Learning','Just for me'];
+function vMe(){
+  const mk=UI.month,mo=S.months[mk]||(S.months[mk]={});
+  let out=`<h1>Me</h1>`;
+  out+=`<div class="card"><h2>My 2027</h2><div style="white-space:pre-wrap">${esc(S.vision.text)||'<span class="muted">Not written yet.</span>'}</div><div style="margin-top:10px"><button class="btn ghost small" data-a="editVision">Write it again</button></div></div>`;
+  /* goals */
+  out+=`<div class="card"><h2>Goals</h2>`;
+  for(const a of AREAS)out+=goalCards(a);
+  if(!S.goals.length)out+=`<div class="muted">No goals yet.</div>`;
+  out+=`<div class="row" style="margin-top:12px"><select id="ga" style="width:40%">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><input type="text" id="gt" placeholder="A goal for 2027"><button class="btn small" data-a="goalAdd">Add</button></div></div>`;
+  /* habits */
+  out+=`<div class="card"><h2>My habits</h2>`+S.habits.map((h,i)=>`<div class="line row"><input type="text" data-f="s.habits.${i}.name" value="${esc(h.name)}"><button class="btn ghost small" data-a="habitDel" data-x="${h.id}">x</button></div>`).join('')+
+  `<div class="row" style="margin-top:12px"><input type="text" id="ht" placeholder="New habit"><button class="btn small" data-a="habitAdd">Add</button></div></div>`;
+  /* reasons */
+  out+=`<div class="card"><h2>My reasons</h2><div class="muted">Why I do all this. They come up as daily reminders on Today.</div>`+
+  S.reasons.map(r=>`<div class="line row"><div class="grow">${esc(r.t)}</div><button class="btn ghost small" data-a="reasonDel" data-x="${r.id}">x</button></div>`).join('')+
+  `<div class="row" style="margin-top:12px"><input type="text" id="rt" placeholder="Write a reason"><button class="btn small" data-a="reasonAdd">Add</button></div>
+  <label class="small">A note to myself for hard days</label><textarea data-f="s.kind" placeholder="Write something kind, as you would to a friend">${esc(S.kind)}</textarea></div>`;
+  /* monthly review */
+  const [y,m]=mk.split('-').map(Number);let full=0,wsum=0,wn=0,q=0,fasts=0,mood=0,mn=0;
+  const dim=new Date(y,m,0).getDate();for(let j=1;j<=dim;j++){const k=mk+'-'+pad(j);const x=S.days[k];if(!x)continue;if(prayersDone(x)===5)full++;if(x.water){wsum+=x.water;wn++}q+=x.quran||0;if(x.fast)fasts++;if(x.mood){mood+=x.mood;mn++}}
+  out+=`<div class="card"><div class="row sp"><h2>Monthly review</h2><div class="row"><button class="btn ghost small" data-a="monthshift" data-x="-1">&lt;</button><button class="btn ghost small" data-a="monthshift" data-x="1">&gt;</button></div></div>
+  <div><b>${MONTHS[m-1]} ${y}</b></div><div class="muted">${full} full prayer days &middot; ${wn?(wsum/wn).toFixed(1):0} glasses a day on average &middot; ${q} Quran pages &middot; ${fasts} fast days${mn?' &middot; mood '+(mood/mn).toFixed(1)+' of 5':''}</div>
+  <label class="small">Focus for this month</label><input type="text" data-f="mo.focus" value="${esc(mo.focus)}">
+  <label class="small">What went well</label><textarea data-f="mo.well">${esc(mo.well)}</textarea>
+  <label class="small">What was hard</label><textarea data-f="mo.hard">${esc(mo.hard)}</textarea>
+  <label class="small">One thing for next month</label><textarea data-f="mo.next">${esc(mo.next)}</textarea></div>`;
+  out+=privacyCard();
+  /* look and feel */
+  {const u=S.set.ui,seg=(key,opts)=>`<div class="seg">${opts.map(o=>`<button class="${String(u[key])===String(o[0])?'on':''}" data-a="uiset" data-x="${key}:${o[0]}">${o[1]}</button>`).join('')}</div>`;
+   const tg=(key,l,sub)=>`<div class="line row sp"><div>${l}${sub?`<div class="muted">${sub}</div>`:''}</div><button class="chip ${u[key]?'on':''}" data-a="uitoggle" data-x="${key}">${u[key]?'On':'Off'}</button></div>`;
+   out+=`<div class="card"><h2>Look and feel</h2>
+   <div class="muted">Colour theme</div><div class="wrapflex" style="margin:8px 0">${Object.entries(PALS).map(([k,p])=>`<button class="sw ${u.pal===k&&!u.accent?'on':''}" data-a="uiset" data-x="pal:${k}" title="${p.n}" style="background:linear-gradient(135deg,${p.L[3]} 50%,${p.L[5]} 50%)"></button>`).join('')}</div>
+   <div class="row" style="margin:8px 0"><input type="color" data-f="s.set.ui.accent" value="${esc(u.accent||PALS[u.pal].L[3])}"><div class="grow muted">Or pick your own accent colour</div>${u.accent?'<button class="btn ghost small" data-a="accentClear">Reset</button>':''}</div>
+   <div class="muted">Mode</div>${seg('mode',[['auto','Auto'],['light','Light'],['dark','Dark']])}
+   <div class="muted" style="margin-top:10px">Text size</div>${seg('fs',[[0.9,'Small'],[1,'Medium'],[1.12,'Large'],[1.25,'Extra']])}
+   <div class="muted" style="margin-top:10px">Corners</div>${seg('radius',[['sharp','Sharp'],['soft','Soft'],['round','Round']])}
+   <div class="muted" style="margin-top:10px">Motion</div>${seg('anim',[['full','Full'],['calm','Calm'],['off','Off']])}
+   ${tg('glass','Frosted glass cards','Looks softer. Turn off if the phone feels slow.')}${tg('pattern','Geometric pattern background')}${tg('confetti','Small celebration when a goal is done')}${tg('haptics','Gentle vibration on tap')}${tg('h24','24-hour clock')}${tg('gentle','Gentle mode','Hides streak counts so nothing feels like pressure.')}
+   <div class="muted" style="margin-top:10px">Week starts on</div>${seg('ws',[[1,'Monday'],[0,'Sunday'],[6,'Saturday']])}
+   <label class="small">One glass of water is (ml)</label><input type="number" min="100" max="1000" step="50" data-f="s.set.ui.glassMl" value="${u.glassMl}">
+   <h3>Tabs to show</h3><div class="wrapflex">${[['faith','Faith'],['create','Create']].map(([k,n])=>`<button class="chip ${u.tabs[k]!==false?'on':''}" data-a="tabToggle" data-x="${k}">${n}</button>`).join('')}</div></div>
+   <div class="card"><h2>Today screen</h2><div class="muted">Hide cards you do not use and move the rest up or down.</div>`+
+   todayOrder().map((k,i,a)=>`<div class="line row"><div class="grow ${(u.hide||{})[k]?'done':''}">${TODAY_CARDS.find(c=>c[0]===k)[1]}</div><button class="btn ghost small" data-a="todayMove" data-x="${k}:-1" ${i===0?'disabled style="opacity:.3"':''}>Up</button><button class="btn ghost small" data-a="todayMove" data-x="${k}:1" ${i===a.length-1?'disabled style="opacity:.3"':''}>Down</button><button class="chip ${(u.hide||{})[k]?'':'on'}" data-a="todayHide" data-x="${k}">${(u.hide||{})[k]?'Hidden':'Shown'}</button></div>`).join('')+`</div>`;}
+  /* settings */
+  const st=S.set,p=st.place==='custom';
+  out+=`<div class="card"><h2>Settings</h2>
+  <label class="small">Her name</label><input type="text" data-f="s.name" value="${esc(S.name)}">
+  <label class="small">Baby's name</label><input type="text" data-f="s.baby.name" value="${esc(S.baby.name)}">
+  <label class="small">Baby's date of birth</label><input type="date" data-f="s.baby.dob" value="${esc(S.baby.dob)}">
+  <div class="line row sp"><span>Quran lines in daily reminders</span><button class="chip ${st.verses?'on':''}" data-a="verses">${st.verses?'On':'Off'}</button></div>
+  <label class="small">Glasses of water a day</label><input type="number" min="1" max="20" data-f="s.set.waterGoal" value="${st.waterGoal}">
+  <h3>Prayer times</h3><div class="muted">Worked out on the phone from the sun, nothing is sent online. Compare with your local mosque timetable once and adjust the minutes below if needed.</div>
+  <label class="small">Place</label><select data-f="s.set.place"><option value="chennai" ${st.place==='chennai'?'selected':''}>Chennai</option><option value="dubai" ${st.place==='dubai'?'selected':''}>Dubai</option><option value="custom" ${p?'selected':''}>Other (type below)</option></select>
+  ${p?`<div class="row"><input type="number" step="0.0001" data-f="s.set.lat" value="${st.lat}" placeholder="Latitude"><input type="number" step="0.0001" data-f="s.set.lng" value="${st.lng}" placeholder="Longitude"><input type="number" step="0.5" data-f="s.set.tz" value="${st.tz}" placeholder="UTC hours"></div>`:''}
+  <label class="small">Method (Fajr and Isha angles)</label><select data-f="s.set.method">${Object.entries(PT.METHODS).map(([k,v])=>`<option value="${k}" ${st.method===k?'selected':''}>${v.n}</option>`).join('')}</select>
+  <label class="small">Asr</label><select data-f="s.set.asr"><option value="1" ${+st.asr===1?'selected':''}>Standard (Shafi, Maliki, Hanbali)</option><option value="2" ${+st.asr===2?'selected':''}>Hanafi</option></select>
+  <h3>Match my mosque</h3><div class="muted">Type the five times from your mosque timetable for any one day. The page then sets the minute adjustments to match it.</div>
+  <label class="small">Date of that timetable</label><input type="date" id="mq_date" value="${todayStr()}">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${['fajr','dhuhr','asr','maghrib','isha'].map(k=>`<div><div class="muted">${k}</div><input type="time" id="mq_${k}"></div>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button class="btn small" data-a="mosqueMatch">Match</button><button class="btn ghost small" data-a="mosqueReset">Clear adjustments</button></div>
+  <label class="small">Adjust minutes (plus or minus)</label><div class="row">${['fajr','dhuhr','asr','maghrib','isha'].map(k=>`<div><div class="muted">${k}</div><input type="number" data-f="s.set.adj.${k}" value="${st.adj[k]}"></div>`).join('')}</div>
+  <label class="small">Hijri date shift (moon sighting can differ by a day)</label><select data-f="s.set.hijriAdj">${[-1,0,1].map(v=>`<option value="${v}" ${+st.hijriAdj===v?'selected':''}>${v>0?'+':''}${v} day</option>`).join('')}</select>
+  <h3>Backup</h3><div class="muted">Everything, photos included, is stored only on this phone. Save a backup file now and then. If the app data is cleared or the phone is replaced, the backup brings it all back.</div>
+  <div class="row" style="margin-top:8px"><button class="btn small" data-a="export">Save backup</button><button class="btn ghost small" data-a="import">Restore backup</button><input type="file" id="imp" accept=".json" class="hide"></div></div>`;
+  out+=`<div class="card"><h2>About the religious content</h2>
+  <div class="muted">Quran lines are in Saheeh International English. Each was compared word for word with at least two of these: alquran.cloud (en.sahih), quran.com (translation 20) and the fawazahmed0 Quran API. Some lines are one sentence of a longer verse and say "part". Tap the source under a line to read the whole verse.</div>
+  <h3>Other things the page says</h3>
+  <div class="muted">Tasbih 33, 33 and 34 after prayer: Sahih Muslim 596. Fasting Monday and Thursday: Tirmidhi 747. White days (13th, 14th, 15th): Nasai. Ayat al-Kursi after each prayer: Nasai, Amal al-Yawm wal-Layla 100. Please check any of these with a teacher you trust.</div>
+  <h3>Zakat figures</h3>
+  <div class="muted">Silver nisab 612.36 g, gold nisab 87.48 g, zakat 2.5%, wealth held for a full lunar year, and silver as the usual measure in the Hanafi school. Checked 2026-12-21 against these pages: <a href="https://islamqa.org/hanafi/qibla-hanafi/34746/the-minimum-zakatable-amount-nisab/">islamqa.org (Hanafi), the minimum zakatable amount</a>, <a href="https://islamqa.org/hanafi/muftionline/45676/calculation-of-nisaab-of-silver/">islamqa.org (Hanafi), calculation of nisaab of silver</a> and <a href="https://nzf.org.uk/?p=7530">National Zakat Foundation, nisab in grams</a>. Some pages round the figures slightly (for example 612.35 g). Whether worn jewellery counts, and how debts and money owed are treated, differ between teachers and are not decided by this page.</div>
+  <h3>Dates and times</h3>
+  <div class="muted">Prayer times are worked out from the sun and matched the free Aladhan service within one minute for every day of 2027 (Chennai, Karachi method). Your mosque timetable is the final word, so use Match my mosque above. The Hijri date follows the Umm al-Qura calendar and can differ by a day from local moon sighting.</div></div>`;
+  return out;
+}
+
+function stars(id,n){let s='';for(let i=1;i<=5;i++)s+=`<button class="star ${i<=n?'on':''}" data-a="rate" data-x="${id}:${i}" aria-label="${i} stars">&#9733;</button>`;return s}
+function photoBlock(kind,it){return it.photo
+  ?`<img class="photo" data-ph="${esc(it.photo)}" alt=""><div class="row" style="margin-top:6px"><button class="btn ghost small" data-a="photo" data-x="${kind}:${it.id}">Change photo</button><button class="btn ghost small" data-a="photoDel" data-x="${kind}:${it.id}">Remove photo</button></div>`
+  :`<div style="margin-top:8px"><button class="btn ghost small" data-a="photo" data-x="${kind}:${it.id}">Add photo</button></div>`}
+function vCreate(){
+  const C=S.create,st=createStats(),show=UI.cshow||'tried',ash=UI.ashow||'wip';
+  let out=`<h1>Create</h1><div class="muted">New dishes and things she paints.</div>`;
+  /* dishes */
+  const triedAll=C.dishes.filter(x=>x.status==='tried').length;
+  out+=`<div class="card"><div class="row sp"><h2>New dishes</h2><span class="muted">${st.tried} of ${C.dishGoal} in 2027</span></div>
+  <div class="bar"><b style="width:${Math.min(100,Math.round(st.tried/Math.max(1,C.dishGoal)*100))}%"></b></div>
+  <div class="wrapflex" style="margin-top:12px"><button class="chip ${show==='tried'?'on':''}" data-a="cshow" data-x="tried">Tried (${triedAll})</button><button class="chip ${show==='want'?'on':''}" data-a="cshow" data-x="want">Want to try (${st.want})</button></div>`;
+  const dl=C.dishes.filter(x=>x.status===show).slice().reverse();
+  if(!dl.length)out+=`<div class="muted" style="margin-top:10px">${show==='tried'?'Nothing logged yet. Add the first dish below.':'Nothing on the list yet.'}</div>`;
+  for(const x of dl){
+    if(show==='want'){out+=`<div class="line"><b>${esc(x.name)}</b><input type="text" data-f="cr.dish.${x.id}.note" value="${esc(x.note)}" placeholder="Where I saw it, or an idea" style="margin-top:6px">
+      ${recipeBlock(x)}<div class="row" style="margin-top:12px"><button class="btn small" data-a="dishMade" data-x="${x.id}">I made it</button><button class="btn ghost small" data-a="dishDel" data-x="${x.id}">Remove</button></div></div>`}
+    else{out+=`<div class="line"><div class="row sp"><b>${esc(x.name)}</b><span class="muted">${x.date||''}</span></div>
+      <div style="margin:4px 0">${stars(x.id,x.rating||0)}</div>
+      <label class="small">What worked</label><input type="text" data-f="cr.dish.${x.id}.worked" value="${esc(x.worked)}">
+      <label class="small">What to change next time</label><input type="text" data-f="cr.dish.${x.id}.change" value="${esc(x.change)}">
+      <div class="row sp" style="margin-top:10px"><span>Make it again?</span><div class="wrapflex"><button class="chip ${x.again==='y'?'on':''}" data-a="again" data-x="${x.id}:y">Yes</button><button class="chip ${x.again==='n'?'on':''}" data-a="again" data-x="${x.id}:n">No</button></div></div>
+      ${recipeBlock(x)}${photoBlock('dish',x)}<div style="margin-top:10px"><button class="btn ghost small" data-a="dishDel" data-x="${x.id}">Remove dish</button></div></div>`}
+  }
+  out+=`<div style="margin-top:14px"><input type="text" id="dn" placeholder="Dish name"><div class="row" style="margin-top:8px"><button class="btn small" data-a="dishAdd" data-x="want">Add to want to try</button><button class="btn small" data-a="dishAdd" data-x="tried">I made it</button></div></div>
+  <label class="small">Goal for 2027 (number of new dishes)</label><input type="number" min="1" data-f="s.create.dishGoal" value="${C.dishGoal}"></div>`;
+  /* art */
+  out+=`<div class="card"><div class="row sp"><h2>Art</h2><span class="muted">${st.done} finished in 2027</span></div>
+  <div class="wrapflex"><button class="chip ${ash==='idea'?'on':''}" data-a="ashow" data-x="idea">Ideas (${C.art.filter(x=>x.status==='idea').length})</button><button class="chip ${ash==='wip'?'on':''}" data-a="ashow" data-x="wip">In progress (${st.wip})</button><button class="chip ${ash==='done'?'on':''}" data-a="ashow" data-x="done">Done (${C.art.filter(x=>x.status==='done').length})</button></div>`;
+  const al=C.art.filter(x=>x.status===ash).slice().reverse();
+  if(!al.length)out+=`<div class="muted" style="margin-top:10px">Nothing here yet.</div>`;
+  for(const x of al){
+    out+=`<div class="line"><div class="row sp"><b>${esc(x.title)}</b><span class="muted">${esc(x.medium)}${x.size?', '+esc(x.size):''}</span></div>
+    <div class="muted">${x.start?'Started '+x.start:''}${x.end?' &middot; Finished '+x.end:''}</div>
+    <div class="wrapflex" style="margin-top:8px">${[['idea','Idea'],['wip','In progress'],['done','Done']].map(s=>`<button class="chip ${x.status===s[0]?'on':''}" data-a="artStatus" data-x="${x.id}:${s[0]}">${s[1]}</button>`).join('')}</div>
+    <label class="small">Colours, ideas, what to fix</label><textarea data-f="cr.art.${x.id}.notes">${esc(x.notes)}</textarea>
+    ${photoBlock('art',x)}<div style="margin-top:10px"><button class="btn ghost small" data-a="artDel" data-x="${x.id}">Remove</button></div></div>`}
+  out+=`<div style="margin-top:14px"><input type="text" id="at2" placeholder="Title or idea">
+  <div class="row" style="margin-top:8px"><select id="am"><option>Acrylic on canvas</option><option>Watercolour</option><option>Oil</option><option>Pencil or charcoal</option><option>Mixed media</option><option>Other</option></select><input type="text" id="as" placeholder="Size, e.g. 12x16 in"></div>
+  <div style="margin-top:8px"><button class="btn small" data-a="artAdd">Add</button></div></div></div>`;
+  /* chefs */
+  out+=`<div class="card"><h2>Favourite chefs</h2><div class="muted">Add a chef once. Every dish then gets a button that searches that chef's YouTube channel.</div>`+
+  S.chefs.map(c=>`<div class="line row"><div class="grow"><b>${esc(c.name)}</b><div class="muted">${esc(c.url)||'searched by name'}</div></div><button class="btn ghost small" data-a="chefDel" data-x="${c.id}">x</button></div>`).join('')+
+  `<div style="margin-top:12px"><input type="text" id="cn" placeholder="Chef name"><input type="text" id="cu" placeholder="Channel link or @handle (optional)" style="margin-top:8px"><div style="margin-top:8px"><button class="btn small" data-a="chefAdd">Add chef</button></div></div></div>`;
+  /* supplies */
+  out+=`<div class="card"><h2>Supplies to buy</h2>`+C.supplies.map(x=>`<div class="line row">${tick(x.got,'supTick',x.id)}<div class="grow ${x.got?'done':''}">${esc(x.t)}</div><button class="btn ghost small" data-a="supDel" data-x="${x.id}">x</button></div>`).join('')+
+  (C.supplies.length?'':'<div class="muted">Paints, brushes, canvases, ingredients. Tick when bought.</div>')+
+  `<div class="row" style="margin-top:12px"><input type="text" id="st2" placeholder="Add a supply"><button class="btn small" data-a="supAdd">Add</button></div></div>`;
+  return out;
+}
+
+function vIntro(){
+  return `<div class="overlay"><div class="wrap"><h1>Welcome</h1><div class="muted">A calm place for the year ahead. Everything stays on this phone.</div>
+  <div class="card"><label class="small">Your name</label><input type="text" id="in_name" value="${esc(S.name)}">
+  <label class="small">Baby's name</label><input type="text" id="in_baby" value="${esc(S.baby.name)}">
+  <label class="small">Baby's date of birth</label><input type="date" id="in_dob" value="${esc(S.baby.dob)}"></div>
+  <div class="card"><h2>One question</h2><div style="font-size:18px;margin-bottom:8px">What do you want 2027 to look like?</div>
+  <div class="muted" style="margin-bottom:8px">Write it your own way, short or long. Not a to-do list, the whole year.</div>
+  <textarea id="in_vision" style="min-height:130px">${esc(S.vision.text)}</textarea></div>
+  <div class="card"><h2>Optional: a line for each area</h2><div class="muted">Each line becomes a goal you can tick off later. Leave any blank.</div>
+  ${AREAS.map((a,i)=>`<label class="small">${a}</label><input type="text" class="in_area" data-area="${a}">`).join('')}</div>
+  <button class="btn" data-a="introDone" style="width:100%;padding:14px">Start my year</button></div></div>`;
+}
+
+
+/* ---------- shared bits for the new pages ---------- */
+const MOODS=['Tired','Low','Okay','Good','Great'];
+const fmtDate=s=>{const t=parse(s);return DOW[t.getDay()]+' '+t.getDate()+' '+MONTHS[t.getMonth()].slice(0,3)+' '+t.getFullYear()};
+function calGrid(mk,cls,act,sel){
+  const [y,m]=mk.split('-').map(Number),first=new Date(y,m-1,1),dim=new Date(y,m,0).getDate(),ws=+S.set.ui.ws,pad0=(first.getDay()-ws+7)%7;
+  let h='<div class="cal">'+[...Array(7)].map((_,i)=>`<b>${DOW[(ws+i)%7][0]}</b>`).join('');
+  for(let i=0;i<pad0;i++)h+='<span></span>';
+  for(let d=1;d<=dim;d++){const k=mk+'-'+pad(d);h+=`<button class="${cls(k)} ${k===todayStr()?'today':''} ${k===sel?'sel':''}" data-a="${act}" data-x="${k}">${d}</button>`}
+  return h+'</div>';
+}
+const monthShift=(mk,n)=>{const [y,m]=mk.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const subSeg=(cur,opts,act)=>`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?'on':''}" data-a="${act}" data-x="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+function copyText(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg||'Copied')).catch(()=>toast('Could not copy'))}else toast('Copy is not available here')}
+function downloadText(name,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=name;a.click()}
+
+/* ---------- journal, letters, cycle (private, behind the lock) ---------- */
+const J_PROMPTS=['One thing the baby did today that was new.','What made you laugh today?','What was hard today, and what helped?','Three small things that went well.','What does the baby\'s face do when happy?','What do you want to remember about this age?','Who helped you this week?','What did you do just for yourself today?','A sound or smell you want to remember.','What are you proud of this week?','What is the baby\'s favourite thing right now?','What worry can you let go of tonight?','Write one line to your baby for later.','What did you eat, and did you rest enough?','What would you tell yourself on day one?'];
+const J_TAGS=['baby','me','family','faith','cooking','art','travel'];
+function jPrompt(){let h=0;for(const c of todayStr())h=(h*31+c.charCodeAt(0))>>>0;return J_PROMPTS[(h+(UI.jp||0))%J_PROMPTS.length]}
+function jrEntry(e){const ed=UI.jedit===e.id;
+  return `<div class="line"><div class="row sp"><b>${fmtDate(e.d)}</b><button class="star ${e.star?'on':''}" data-a="jstar" data-x="${e.id}" aria-label="favourite">&#9733;</button></div>
+  <div class="wrapflex">${e.m?`<span class="chip" style="padding:2px 10px">${MOODS[e.m-1]}</span>`:''}${(e.tags||[]).map(t=>`<span class="muted">#${esc(t)}</span>`).join(' ')}</div>
+  ${e.q?`<div class="muted" style="font-style:italic;margin-top:4px">${esc(e.q)}</div>`:''}
+  ${ed?`<textarea data-f="pj.${e.id}.t" style="margin-top:6px">${esc(e.t)}</textarea>`:`<div style="white-space:pre-wrap;margin-top:6px">${esc(e.t)}</div>`}
+  ${photoBlock('jr',e)}
+  <div class="row" style="margin-top:8px"><button class="btn ghost small" data-a="jedit" data-x="${e.id}">${ed?'Done':'Edit'}</button><button class="btn ghost small" data-a="jdel" data-x="${e.id}">Delete</button></div></div>`}
+function jrList(){
+  let es=P.journal.slice().sort((a,b)=>a.d===b.d?(a.id<b.id?1:-1):(a.d<b.d?1:-1));
+  const q=(UI.jq||'').trim().toLowerCase();
+  if(q)es=es.filter(e=>(e.t+' '+(e.tags||[]).join(' ')+' '+(e.q||'')).toLowerCase().includes(q));
+  else{es=es.filter(e=>e.d.startsWith(UI.jm));if(UI.jday)es=es.filter(e=>e.d===UI.jday)}
+  return es.length?es.map(jrEntry).join(''):`<div class="muted" style="margin-top:10px">${q?'Nothing found.':'No entries here yet.'}</div>`;
+}
+function yearReview(){
+  const es=P.journal.filter(e=>e.d.startsWith('2027')),mc=Array(12).fill(0),mood=[0,0,0,0,0,0];es.forEach(e=>{mc[+e.d.slice(5,7)-1]++;mood[e.m||0]++});
+  const mx=Math.max(1,...mc),fav=es.filter(e=>e.star).slice(0,5),ph=es.filter(e=>e.photo).length;
+  return `<div class="card"><h2>2027 in review</h2><div class="muted">${es.length} entries, ${ph} with photos, ${fav.length?fav.length+' favourites':'no favourites yet'}.</div>
+  <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:70px;margin:12px 0 4px">${mc.map(n=>`<div style="background:linear-gradient(var(--acc2),var(--acc));border-radius:4px;height:${Math.max(4,Math.round(n/mx*100))}%;opacity:${n?1:.25}" title="${n}"></div>`).join('')}</div>
+  <div class="muted" style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;text-align:center;font-size:.65rem">${MONTHS.map(m=>`<span>${m[0]}</span>`).join('')}</div>
+  <div class="muted" style="margin-top:10px">Moods: ${MOODS.map((m,i)=>m+' '+mood[i+1]).join(', ')}</div>
+  ${fav.map(e=>`<div class="line"><b>${fmtDate(e.d)}</b><div style="white-space:pre-wrap">${esc(e.t.slice(0,240))}${e.t.length>240?'...':''}</div></div>`).join('')}</div>`;
+}
+function vJournalPage(){
+  const mk=UI.jm||(UI.jm=todayStr().slice(0,7));
+  const has=new Set(P.journal.map(e=>e.d)),cnt=P.journal.filter(e=>e.d.startsWith(mk)).length;
+  const dm=UI.jmood==null?(dget(todayStr()).mood||0):UI.jmood;
+  let out=`<div class="card"><h2>Today's page</h2><div class="muted" style="font-style:italic">${esc(jPrompt())}</div><div class="row" style="margin:6px 0"><button class="btn ghost small" data-a="jswap">Another prompt</button></div>
+  <textarea id="jt" placeholder="Write what you want. Short is fine." style="min-height:120px"></textarea>
+  <div class="wrapflex" style="margin-top:8px">${MOODS.map((m,i)=>`<button class="chip ${dm===i+1?'on':''}" data-a="jmood" data-x="${i+1}">${m}</button>`).join('')}</div>
+  <div class="wrapflex" style="margin-top:8px">${J_TAGS.map(t=>`<button class="chip ${(UI.jtags||[]).includes(t)?'on':''}" data-a="jtag" data-x="${t}">#${t}</button>`).join('')}</div>
+  <div style="margin-top:10px"><button class="btn" data-a="jrAdd">Save entry</button></div></div>`;
+  out+=`<div class="card"><div class="row sp"><h2>${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)}</h2><div class="row"><button class="btn ghost small" data-a="jmonth" data-x="-1">&lt;</button><button class="btn ghost small" data-a="jmonth" data-x="1">&gt;</button></div></div>
+  <div class="muted" style="margin-bottom:8px">${cnt} entr${cnt===1?'y':'ies'} this month</div>${calGrid(mk,k=>has.has(k)?'dot':'','jday',UI.jday)}
+  <input type="text" id="jqi" placeholder="Search all entries" value="${esc(UI.jq||'')}" style="margin-top:12px">
+  <div id="jlist">${jrList()}</div></div>
+  <div class="row"><button class="btn ghost small" data-a="jrev">${UI.jrev?'Hide':'Show'} year in review</button></div>${UI.jrev?yearReview():''}`;
+  return out;
+}
+function babyAgeText(d){if(!S.baby.dob)return '';const b=parse(S.baby.dob),t=parse(d),mo=(t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth()-(t.getDate()<b.getDate()?1:0);return mo>=0?mo+' months old':''}
+function vLetters(){
+  let out=`<div class="card"><h2>Letters to ${esc(S.baby.name||'my baby')}</h2><div class="muted">Write now, read years later. Only you can read them while the lock is on.</div>
+  <input type="text" id="lt" placeholder="Title, for example: Your first Eid" style="margin-top:10px"><textarea id="lx" placeholder="Dear ..." style="min-height:130px;margin-top:8px"></textarea>
+  <div style="margin-top:8px"><button class="btn" data-a="lrAdd">Save letter</button></div></div>`;
+  const ls=P.letters.slice().reverse();
+  out+=ls.map(l=>{const op=UI.lopen===l.id;return `<div class="card"><div class="row sp"><div><b>${esc(l.title||'Untitled')}</b><div class="muted">${fmtDate(l.d)}${babyAgeText(l.d)?' &middot; '+babyAgeText(l.d):''}</div></div><button class="btn ghost small" data-a="lopen" data-x="${l.id}">${op?'Close':'Open'}</button></div>
+  ${op?`<input type="text" data-f="pl.${l.id}.title" value="${esc(l.title)}" style="margin-top:8px"><textarea data-f="pl.${l.id}.t" style="min-height:160px;margin-top:8px">${esc(l.t)}</textarea><div style="margin-top:8px"><button class="btn ghost small" data-a="ldel" data-x="${l.id}">Delete</button></div>`:`<div class="muted" style="margin-top:6px">${esc(l.t.slice(0,90))}${l.t.length>90?'...':''}</div>`}</div>`}).join('');
+  if(ls.length)out+=`<div class="row"><button class="btn ghost small" data-a="lexport">Save all letters as a text file</button></div><div class="muted" style="margin-top:4px">The file is not locked. Keep it somewhere safe.</div>`;
+  return out;
+}
+/* cycle */
+const C_SYM=['Cramps','Headache','Tired','Bloating','Mood swings','Back pain','Spotting','Nausea'];
+const C_FLOW=['None','Light','Medium','Heavy'];
+const isPeriodDay=k=>{const lg=P.cycle.log[k];if(lg&&lg.flow>0)return true;return P.cycle.periods.some(p=>k>=p.s&&k<=(p.e||(todayStr()<addDays(p.s,10)?todayStr():addDays(p.s,10))))};
+function cycleLens(){const ps=P.cycle.periods.slice().sort((a,b)=>a.s<b.s?-1:1),o=[];for(let i=1;i<ps.length;i++)o.push(Math.round((parse(ps[i].s)-parse(ps[i-1].s))/864e5));return o}
+function predictNext(){const c=cycleLens().filter(x=>x>=15&&x<=90);if(c.length<3)return{need:3-c.length};
+  const last=c.slice(-6),avg=Math.round(last.reduce((a,b)=>a+b,0)/last.length),ps=P.cycle.periods.slice().sort((a,b)=>a.s<b.s?-1:1),st=ps[ps.length-1].s;
+  return{avg,from:addDays(st,Math.min(...last)),to:addDays(st,Math.max(...last)),mid:addDays(st,avg),n:last.length}}
+function vCycle(){
+  const C=P.cycle,mk=UI.cm||(UI.cm=todayStr().slice(0,7)),sel=UI.cdate||(UI.cdate=todayStr()),lg=C.log[sel]||{},pr=predictNext();
+  const inPred=k=>!pr.need&&k>=pr.from&&k<=pr.to&&k>todayStr();
+  let out=`<div class="card"><h2>Cycle</h2>`;
+  if(pr.need)out+=`<div>Not enough data yet.</div><div class="muted">Log the first day of each period. After 3 full cycles the page can suggest a range (${pr.need} more to go).</div>`;
+  else out+=`<div>Next period may start between <b>${fmtDate(pr.from)}</b> and <b>${fmtDate(pr.to)}</b>.</div><div class="muted">Based on your last ${pr.n} cycle${pr.n>1?'s':''}, average ${pr.avg} days. This is a rough guide, not a date.</div>`;
+  if(C.pp!==false)out+=`<div class="muted" style="margin-top:8px">After a birth, and while breastfeeding, periods can be irregular for a long time. Predictions may be off. That is normal.</div>`;
+  out+=`<div class="row" style="margin-top:8px"><button class="chip ${C.pp!==false?'on':''}" data-a="cpp">Postpartum note ${C.pp!==false?'on':'off'}</button></div></div>`;
+  out+=`<div class="card"><div class="row sp"><h2>${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)}</h2><div class="row"><button class="btn ghost small" data-a="cmonth" data-x="-1">&lt;</button><button class="btn ghost small" data-a="cmonth" data-x="1">&gt;</button></div></div>
+  ${calGrid(mk,k=>(isPeriodDay(k)?'per ':'')+(inPred(k)?'prd':''),'cday',sel)}
+  <div class="muted" style="margin-top:8px">Filled = period days. Outlined = possible start window.</div></div>`;
+  out+=`<div class="card"><h2>${fmtDate(sel)}</h2><div class="row"><button class="btn small" data-a="pStart">Period started</button><button class="btn ghost small" data-a="pEnd">Period ended</button></div>
+  <label class="small">Flow</label><div class="wrapflex">${C_FLOW.map((f,i)=>`<button class="chip ${(lg.flow||0)===i?'on':''}" data-a="cflow" data-x="${i}">${f}</button>`).join('')}</div>
+  <label class="small">How I feel</label><div class="wrapflex">${C_SYM.map(s=>`<button class="chip ${(lg.sym||[]).includes(s)?'on':''}" data-a="csym" data-x="${s}">${s}</button>`).join('')}</div>
+  <label class="small">Note</label><input type="text" data-f="pc.note" value="${esc(lg.note)}"></div>`;
+  const ps=C.periods.slice().sort((a,b)=>a.s<b.s?-1:1).reverse(),lens=cycleLens().filter(x=>x>=15&&x<=90);
+  out+=`<div class="card"><h2>History</h2>${lens.length?`<div class="muted">Average cycle ${Math.round(lens.reduce((a,b)=>a+b,0)/lens.length)} days over ${lens.length} cycle${lens.length>1?'s':''}.</div>`:''}`
+   +(ps.length?ps.map(p=>`<div class="line row sp"><div><b>${fmtDate(p.s)}</b><div class="muted">${p.e?'to '+fmtDate(p.e)+' ('+(Math.round((parse(p.e)-parse(p.s))/864e5)+1)+' days)':'still going'}</div></div><div class="row"><button class="btn ghost small" data-a="pRest" data-x="${p.id}">Mark prayer rest days</button><button class="btn ghost small" data-a="pDel" data-x="${p.id}">x</button></div></div>`).join(''):`<div class="muted">No periods logged yet.</div>`)
+   +`<div class="muted" style="margin-top:10px">"Mark prayer rest days" sets the Rest day button on Today for those dates, and offers to add any Ramadan days to your make-up fasts. You decide what counts, the app applies no rulings. Rest day is stored outside the lock.</div>
+   <div style="margin-top:10px"><button class="btn ghost small" data-a="cycleErase">Delete all cycle data</button></div></div>`;
+  return out;
+}
+function vJournal(){
+  if(UI.recovery)return '<h1>Journal</h1>'+setupBox();
+  if(!VK)return privGate('Journal');
+  const sub=UI.jsub||'journal';
+  return `<h1>Journal</h1>${subSeg(sub,[['journal','Journal'],['letters','Letters'],['cycle','Cycle']],'jsub')}`+({journal:vJournalPage,letters:vLetters,cycle:vCycle}[sub])()+
+  `<div class="row" style="margin-top:14px"><button class="btn ghost small" data-a="lock">Lock now</button></div>`;
+}
+
+/* ---------- lists: shopping, meal plan, travel ---------- */
+const SHOP_CATS=['Veg and fruit','Dairy and eggs','Grains and pulses','Spices and oils','Meat and fish','Baby','Household','Art supplies','Other'];
+const SHOP_WORDS=[['Baby','diaper wipes formula cerelac baby'],['Art supplies','paint canvas brush acrylic palette easel sketch'],['Household','soap detergent tissue cleaner dishwash garbage bag foil'],
+  ['Dairy and eggs','milk curd yogurt paneer butter ghee cheese egg cream buttermilk'],['Meat and fish','chicken mutton fish prawn beef'],
+  ['Grains and pulses','rice dal atta flour wheat rava sooji oats bread poha millet lentil chickpea rajma besan maida pasta noodles'],
+  ['Spices and oils','salt sugar oil masala turmeric cumin pepper powder mustard cardamom clove cinnamon spice jaggery tea coffee'],
+  ['Veg and fruit','tomato onion potato carrot spinach coriander mint chilli lemon ginger garlic banana apple mango grape beans cabbage cauliflower brinjal okra pumpkin gourd capsicum cucumber vegetable fruit curry leaves']];
+function shopCat(n){n=n.toLowerCase();for(const [c,w] of SHOP_WORDS)if(w.split(' ').some(x=>n.includes(x)))return c;return 'Other'}
+function addShop(name,q){name=(name||'').trim();if(!name)return false;const sh=S.shop;if(sh.items.some(i=>!i.done&&i.t.toLowerCase()===name.toLowerCase()))return false;sh.items.push({id:'i'+Date.now()+Math.random().toString(36).slice(2,5),t:name,q:(q||'').trim(),c:shopCat(name),done:false});return true}
+function shopRow(i){return `<div class="line row">${tick(i.done,'shopTick',i.id)}<div class="grow ${i.done?'done':''}">${esc(i.t)}${i.q?` <span class="muted">${esc(i.q)}</span>`:''}</div><button class="chip" style="font-size:.7rem;padding:3px 8px" data-a="shopCat" data-x="${i.id}">${esc(i.c)}</button><button class="btn ghost small" data-a="shopDel" data-x="${i.id}">x</button></div>`}
+function vShop(){
+  const sh=S.shop,items=sh.items,open=items.filter(i=>!i.done),done=items.filter(i=>i.done);
+  const quick=sh.hist.filter(n=>!open.some(i=>i.t.toLowerCase()===n.toLowerCase())).slice(0,12);
+  let out=`<div class="card"><h2>Shopping list</h2><div class="row"><input type="text" id="shn" placeholder="Add an item"><input type="text" id="shq" placeholder="Qty" style="width:90px"><button class="btn small" data-a="shopAdd">Add</button></div>
+  ${quick.length?`<div class="wrapflex" style="margin-top:10px">${quick.map(n=>`<button class="chip" data-a="shopQuick" data-x="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}</div>`;
+  for(const c of SHOP_CATS){const g=open.filter(i=>i.c===c);if(g.length)out+=`<div class="card"><h2>${c}</h2>${g.map(shopRow).join('')}</div>`}
+  if(!open.length)out+=`<div class="muted" style="margin:12px 0">Nothing to buy. Add items above, or from the meal plan.</div>`;
+  if(done.length)out+=`<div class="card"><div class="row sp"><h2>Got it (${done.length})</h2><button class="btn ghost small" data-a="shopClear">Clear</button></div>${done.map(shopRow).join('')}</div>`;
+  return out+`<div class="row"><button class="btn ghost small" data-a="shopCopy">Copy as text for WhatsApp</button></div><div class="muted" style="margin-top:6px">Tap the small category label on an item to move it to the next category.</div>`;
+}
+function vMeals(){
+  const ws=weekStart(UI.mdate||todayStr()),days=[...Array(7)].map((_,i)=>addDays(ws,i));
+  return `<datalist id="dl">${S.create.dishes.map(d=>`<option value="${esc(d.name)}">`).join('')}</datalist>
+  <div class="card"><div class="row sp"><h2>Meal plan</h2><div class="row"><button class="btn ghost small" data-a="mealshift" data-x="-7">&lt;</button><button class="btn ghost small" data-a="mealshift" data-x="7">&gt;</button></div></div>
+  <div class="muted">${parse(days[0]).getDate()} ${MONTHS[parse(days[0]).getMonth()]} to ${parse(days[6]).getDate()} ${MONTHS[parse(days[6]).getMonth()]}</div>`+
+  days.map(k=>{const m=S.meals[k]||{};return `<div class="line"><b>${DOW[parse(k).getDay()]} ${parse(k).getDate()}</b><div class="row" style="margin-top:6px"><input type="text" list="dl" placeholder="Lunch" data-f="ml.${k}.l" value="${esc(m.l)}"><input type="text" list="dl" placeholder="Dinner" data-f="ml.${k}.d" value="${esc(m.d)}"></div></div>`}).join('')+
+  `<div style="margin-top:12px"><button class="btn" data-a="mealToList">Add this week's ingredients to the shopping list</button></div><div class="muted" style="margin-top:6px">Works for dishes saved in Create that have an ingredients list. Repeated items are added once.</div></div>`;
+}
+const TRIP_TPL={
+ 'With baby':[['Documents','Baby birth certificate copy'],['Documents','ID and passport copies'],['Documents','Vaccination card'],['Documents','Insurance card'],['Documents','Doctor phone number'],
+  ['Baby carry-on','Diapers (a few extra)'],['Baby carry-on','Wipes'],['Baby carry-on','Changing pad'],['Baby carry-on','Bags for used diapers'],['Baby carry-on','2 spare outfits for baby'],['Baby carry-on','Spare top for me'],['Baby carry-on','Burp cloths'],['Baby carry-on','Blanket'],['Baby carry-on','Favourite toy'],['Baby carry-on','Snacks for me'],
+  ['Feeding','Bottles and brush'],['Feeding','Formula portions or sterilised water'],['Feeding','Bibs and spoons'],['Feeding','Baby food'],
+  ['Medicines','Baby fever medicine and syringe'],['Medicines','Thermometer'],['Medicines','Diaper rash cream'],['Medicines','Saline drops'],['Medicines','ORS'],['Medicines','My own medicines'],
+  ['Sleep and gear','Stroller or carrier'],['Sleep and gear','Swaddles'],['Sleep and gear','Sheet for the cot'],['Sleep and gear','Night light'],
+  ['Hygiene','Baby soap and lotion'],['Hygiene','Nail clipper'],['Hygiene','Mosquito protection for babies'],
+  ['For me','Nursing wear'],['For me','Phone charger and power bank'],['For me','Prayer mat']],
+ 'Weekend away':[['Clothes','Outfits'],['Clothes','Night clothes'],['Clothes','Prayer clothes and mat'],['Toiletries','Toothbrush and paste'],['Toiletries','Skin care'],['Other','Phone charger'],['Other','Medicines'],['Other','Water bottle'],['Other','Snacks']],
+ 'Flight':[['Documents','Tickets'],['Documents','ID or passport'],['Documents','Visa or permits if needed'],['Carry-on','Phone charger and power bank'],['Carry-on','Headphones'],['Carry-on','Medicines'],['Carry-on','Neck pillow'],['Carry-on','Snacks and empty water bottle'],['Carry-on','Small toiletries']],
+ 'Blank':[]};
+function tripProgress(t){const d=t.items.filter(i=>i.done).length;return{d,n:t.items.length,p:t.items.length?Math.round(d/t.items.length*100):0}}
+function tripText(t){const cats=[...new Set(t.items.map(i=>i.c))];return t.name+'\n'+cats.map(c=>'\n'+c+'\n'+t.items.filter(i=>i.c===c).map(i=>(i.done?'[x] ':'[ ] ')+i.t).join('\n')).join('\n')}
+function vTrips(){
+  const t=S.trips.find(x=>x.id===UI.trip);
+  if(!t)return `<div class="card"><h2>Trips</h2>`+(S.trips.length?S.trips.map(x=>{const p=tripProgress(x);return `<div class="line"><div class="row sp"><b>${esc(x.name)}</b><button class="btn ghost small" data-a="tripOpen" data-x="${x.id}">Open</button></div><div class="bar" style="margin:8px 0 4px"><b style="width:${p.p}%"></b></div><div class="muted">${p.d} of ${p.n} packed</div></div>`}).join(''):`<div class="muted">No trips yet.</div>`)+
+   `<label class="small">New trip</label><input type="text" id="tn" placeholder="Where to, for example: Hyderabad"><div class="row" style="margin-top:8px"><select id="tt">${Object.keys(TRIP_TPL).map(k=>`<option>${k}</option>`).join('')}</select><button class="btn small" data-a="tripAdd">Create</button></div></div>`;
+  const p=tripProgress(t),cats=[...new Set(t.items.map(i=>i.c))];
+  return `<div class="row sp"><button class="btn ghost small" data-a="tripOpen" data-x="">&lt; All trips</button></div>
+  <div class="card"><div class="row sp"><h2>${esc(t.name)}</h2><span class="muted">${p.d} of ${p.n} packed</span></div><div class="bar"><b style="width:${p.p}%"></b></div></div>`+
+  cats.map(c=>`<div class="card"><h2>${esc(c)}</h2>${t.items.map((i,ix)=>i.c===c?`<div class="line row">${tick(i.done,'tripTick',t.id+':'+ix)}<div class="grow ${i.done?'done':''}">${esc(i.t)}</div><button class="btn ghost small" data-a="tripItemDel" data-x="${t.id}:${ix}">x</button></div>`:'').join('')}</div>`).join('')+
+  `<div class="card"><h2>Add an item</h2><div class="row"><input type="text" id="ti" placeholder="Item"><input type="text" id="tc" list="tcl" placeholder="Group" style="width:42%"><datalist id="tcl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div><div style="margin-top:8px"><button class="btn small" data-a="tripItemAdd" data-x="${t.id}">Add</button></div></div>
+  <div class="wrapflex"><button class="btn ghost small" data-a="tripReset" data-x="${t.id}">Uncheck all</button><button class="btn ghost small" data-a="tripCopy" data-x="${t.id}">Copy as text</button><button class="btn ghost small" data-a="tripDup" data-x="${t.id}">Use as new trip</button><button class="btn ghost small" data-a="tripDel" data-x="${t.id}">Delete trip</button></div>
+  <div class="muted" style="margin-top:8px">Rules for baby documents differ by airline and country. Check with the airline before you fly.</div>`;
+}
+function vLists(){const sub=UI.lsub||'shop';return `<h1>Lists</h1>${subSeg(sub,[['shop','Shopping'],['meals','Meals'],['trips','Travel']],'lsub')}`+({shop:vShop,meals:vMeals,trips:vTrips}[sub])()}
+
+/* ---------- baby: growth, firsts, check-ups ---------- */
+function lineChart(pts,unit){
+  if(pts.length<2)return `<div class="muted">Add at least two entries to see a line.</div>`;
+  const W=300,H=110,pl=34,pr=8,pt=10,pb=18,vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),span=(mx-mn)||1,t0=parse(pts[0].d).getTime(),t1=parse(pts[pts.length-1].d).getTime()||t0+1;
+  const X=p=>pl+(t1===t0?0:(parse(p.d).getTime()-t0)/(t1-t0))*(W-pl-pr),Y=p=>pt+(1-(p.v-mn)/span)*(H-pt-pb);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><path d="${pts.map((p,i)=>(i?'L':'M')+X(p).toFixed(1)+' '+Y(p).toFixed(1)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  ${pts.map(p=>`<circle cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="3.5" fill="var(--gold)"/>`).join('')}
+  <text x="2" y="${pt+4}" font-size="10" fill="var(--muted)">${mx}</text><text x="2" y="${H-pb}" font-size="10" fill="var(--muted)">${mn}</text>
+  <text x="${pl}" y="${H-3}" font-size="9" fill="var(--muted)">${pts[0].d.slice(2)}</text><text x="${W-pr}" y="${H-3}" font-size="9" text-anchor="end" fill="var(--muted)">${pts[pts.length-1].d.slice(2)}</text></svg>`;
+}
+function vBaby(){
+  const bn=S.baby.name||'Baby',g=(S.baby.growth=S.baby.growth||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+  const series=(k)=>g.filter(x=>x[k]!==''&&x[k]!=null&&!isNaN(+x[k])).map(x=>({d:x.d,v:+x[k]}));
+  let out=`<h1>${esc(bn)}</h1><div class="muted">${S.baby.dob?babyAgeText(todayStr()):''}</div>`;
+  out+=`<div class="card"><h2>Growth</h2><div class="muted">Type the numbers from the doctor's visit or your scale.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input type="date" id="gd" value="${todayStr()}"><input type="number" step="0.01" id="gw" placeholder="Weight, kg"><input type="number" step="0.1" id="gl" placeholder="Length, cm"><input type="number" step="0.1" id="gh" placeholder="Head, cm"></div>
+  <input type="text" id="gn" placeholder="Note, for example: 6 month check-up" style="margin-top:8px"><div style="margin-top:8px"><button class="btn small" data-a="growthAdd">Save</button></div>`;
+  for(const [k,l,u] of [['w','Weight','kg'],['l','Length','cm'],['h','Head','cm']]){const s=series(k);if(s.length)out+=`<h3>${l} (${u})${s.length?' &middot; latest '+s[s.length-1].v:''}</h3>${lineChart(s,u)}`}
+  out+=g.slice().reverse().map(x=>`<div class="line row sp"><div><b>${fmtDate(x.d)}</b><div class="muted">${[x.w?x.w+' kg':'',x.l?x.l+' cm':'',x.h?'head '+x.h+' cm':''].filter(Boolean).join(' &middot; ')}${x.n?' &middot; '+esc(x.n):''}</div></div><button class="btn ghost small" data-a="growthDel" data-x="${x.id}">x</button></div>`).join('');
+  out+=`<div class="muted" style="margin-top:10px">These lines show how ${esc(bn)} is growing over time. Growth charts with percentiles are not included. Please ask your doctor how to read the numbers.</div></div>`;
+  out+=`<div class="card"><h2>${esc(bn)}: firsts</h2>`+S.milestones.slice().reverse().map(m=>`<div class="line row"><div class="grow"><b>${esc(m.t)}</b><div class="muted">${m.d}</div></div><button class="btn ghost small" data-a="msDel" data-x="${m.id}">x</button></div>`).join('')+
+  `<div class="row" style="margin-top:12px"><input type="text" id="mt" placeholder="First crawl, first tooth, first word"><button class="btn small" data-a="msAdd">Save</button></div></div>`;
+  const ap=(S.baby.appts||[]).slice().sort((p,q)=>p.d<q.d?-1:1);
+  out+=`<div class="card"><h2>${esc(bn)}: check-ups</h2><div class="muted">Type the dates your doctor gives. The next one shows on Today.</div><div style="margin:8px 0"><button class="btn small" data-a="tab" data-x="vax">Open the vaccine card</button></div>`+
+  ap.map(a=>`<div class="line row"><div class="grow"><b>${esc(a.t)}</b><div class="muted">${a.d}</div></div><button class="btn ghost small" data-a="apptDel" data-x="${a.id}">x</button></div>`).join('')+
+  `<div style="margin-top:12px"><input type="text" id="at" placeholder="Check-up or vaccine"><div class="row" style="margin-top:8px"><input type="date" id="ad"><button class="btn small" data-a="apptAdd">Add</button></div></div></div>`;
+  return out;
+}
+
+/* ---------- Ramadan ---------- */
+let _ri={};
+function ramadanInfo(){const t=todayStr(),key=t+'|'+S.set.hijriAdj;if(_ri.k===key)return _ri.v;const v=ramadanInfo0();_ri={k:key,v};return v}
+function ramadanInfo0(){
+  const t=todayStr(),h=hijri(t);if(!h)return null;
+  if(h.m===9){let s=t;for(let i=0;i<30;i++){const p=addDays(s,-1),hh=hijri(p);if(hh&&hh.m===9)s=p;else break}let e=t;for(let i=0;i<31;i++){const n=addDays(e,1),hh=hijri(n);if(hh&&hh.m===9)e=n;else break}
+    return{on:true,day:h.d,start:s,end:e,len:Math.round((parse(e)-parse(s))/864e5)+1}}
+  for(let i=1;i<=400;i++){const x=addDays(t,i),hh=hijri(x);if(hh&&hh.m===9&&hh.d===1)return{on:false,start:x,in:i}}return null;
+}
+function fastCountdown(){const now=new Date(),nowH=now.getHours()+now.getMinutes()/60,t=timesFor(todayStr());
+  if(nowH<t.fajr)return 'Suhoor ends at Fajr in '+dur(t.fajr-nowH);
+  if(nowH<t.maghrib)return 'Iftar at Maghrib in '+dur(t.maghrib-nowH);
+  return 'Iftar time has passed. Suhoor ends at Fajr in '+dur(24-nowH+timesFor(addDays(todayStr(),1)).fajr)}
+function ramQuran(ri){let sum=0;for(let k=ri.start;k<=ri.end;k=addDays(k,1))sum+=+(dget(k).quran||0);return sum}
+function vRamadan(){
+  const ri=ramadanInfo(),d=dget(todayStr()),times=timesFor(todayStr());
+  let out=`<h1>Ramadan</h1>`;
+  if(!ri)return out+`<div class="card"><div class="muted">Could not work out the Ramadan dates on this phone.</div></div>`;
+  if(!ri.on){const sd=parse(ri.start);
+    out+=`<div class="card"><h2>Coming up</h2><div class="big">${ri.in} days</div><div class="muted">Ramadan is expected around ${fmtDate(ri.start)}. This comes from the Umm al-Qura calendar and can be a day off from local moon sighting.</div></div>`;
+    out+=`<div class="card"><h2>Getting ready</h2><div class="muted">When Ramadan starts, this page shows suhoor and iftar countdowns, a 30-day Quran plan, a Taraweeh tick and a charity log. Fasts and Taraweeh are ticked here and on Today.</div></div>`}
+  else{const need=Math.ceil(ri.day*604/ri.len),got=ramQuran(ri);
+    out+=`<div class="card"><h2>Day ${ri.day} of ${ri.len}</h2><div id="cd2">${fastCountdown()}</div><div class="muted" style="margin-top:6px">Fajr ${fmt(times.fajr)} &middot; Maghrib ${fmt(times.maghrib)}</div>
+    <div class="line row">${tick(d.fast==='ramadan','fastToggle','ramadan')}<div class="grow">Fasting today</div></div><div class="line row">${tick(d.tar,'ad','tar')}<div class="grow">Taraweeh</div></div></div>`;
+    out+=`<div class="card"><h2>Quran in Ramadan</h2><div class="bar"><b style="width:${Math.min(100,Math.round(got/604*100))}%"></b></div><div class="muted" style="margin-top:6px">${got} of 604 pages this Ramadan. To finish by day ${ri.len} you would be at about ${need} pages by today.</div>
+    <div class="row sp" style="margin-top:8px"><span>Pages today</span>${stepper(d.quran||0,'quran','',' p')}</div></div>`;
+    out+=`<div class="card"><h2>Today's reflection</h2><input type="text" data-f="day.ramNote" value="${esc(d.ramNote)}" placeholder="One line about today"></div>`}
+  const ch=(S.ram.charity||[]).slice().reverse();
+  out+=`<div class="card"><h2>Charity</h2><div class="muted">A private log. It never goes on the share card.</div>`+ch.map(c=>`<div class="line row"><div class="grow"><b>${esc(c.note)}</b><div class="muted">${c.d}${c.amt?' &middot; '+esc(c.amt):''}</div></div><button class="btn ghost small" data-a="charDel" data-x="${c.id}">x</button></div>`).join('')+
+  `<div style="margin-top:10px"><input type="text" id="chn" placeholder="What and to whom"><div class="row" style="margin-top:8px"><input type="text" id="cha" placeholder="Amount (optional)"><button class="btn small" data-a="charAdd">Add</button></div></div></div>`;
+  const mk=Object.values(S.days).filter(x=>x.fast==='makeup').length,owed=Math.max(0,(+S.makeup.owed||0)-mk);
+  out+=`<div class="card"><h2>Make-up fasts</h2><div class="big">${owed}</div><div class="muted">still owed. Set the number in Faith.</div></div>`;
+  return out;
+}
+
+/* ---------- share my week (a picture she chooses to send to friends) ---------- */
+const SHARE_OPTS=[['prayers','Prayers'],['quran','Quran pages'],['water','Water goal days'],['habits','Habits ticked'],['create','Dishes and paintings'],['fasts','Fasting days']];
+function weekStats(ws){
+  const days=[...Array(7)].map((_,i)=>addDays(ws,i)),st={};let pd=0,pdays=0,qp=0,wd=0,hb=0,fs=0;
+  for(const k of days){const d=dget(k);if(!d.rest){pd+=prayersDone(d);pdays++}qp+=+(d.quran||0);if((d.water||0)>=S.set.waterGoal)wd++;hb+=S.habits.filter(h=>d.habits&&d.habits[h.id]).length;if(d.fast&&d.fast!=='')fs++}
+  const end=addDays(ws,6),dishes=S.create.dishes.filter(x=>x.status==='tried'&&x.date>=ws&&x.date<=end).length,art=S.create.art.filter(x=>x.status==='done'&&x.end>=ws&&x.end<=end).length;
+  st.prayers=[pd+' of '+(pdays*5),pdays?pd/(pdays*5):0];st.quran=[qp+' pages',Math.min(1,qp/(7*4))];st.water=[wd+' of 7 days',wd/7];
+  st.habits=[hb+' ticks',S.habits.length?Math.min(1,hb/(7*S.habits.length)):0];st.create=[(dishes+art)+' made',Math.min(1,(dishes+art)/3)];st.fasts=[fs+' days',fs/7];
+  st.dots=days.map(k=>(score(k,'overall')||0)>=0.5);return st;
+}
+const WARM=['Small steps, kept going.','One day at a time.','Rest counts too.','Showing up was enough.','A gentle week, and a good one.'];
+function drawShare(cv){
+  if(!cv)return;const ws=weekStart(UI.sdate||todayStr()),st=weekStats(ws),opts=S.set.share,W=1080,H=1350;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||'#888';
+  const bg=css('--bg'),card=css('--card'),ink=css('--ink'),acc=css('--acc'),acc2=css('--acc2'),gold=css('--gold'),g1=css('--g1'),g2=css('--g2');
+  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,g1);g.addColorStop(.55,bg);g.addColorStop(1,g2);x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.globalAlpha=.07;x.strokeStyle=ink;x.lineWidth=2;for(let yy=0;yy<H+84;yy+=84)for(let xx=0;xx<W+84;xx+=84){x.strokeRect(xx+20,yy+20,44,44);x.save();x.translate(xx+42,yy+42);x.rotate(Math.PI/4);x.strokeRect(-22,-22,44,44);x.restore()}x.globalAlpha=1;
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  rr(70,90,W-140,H-180,48);x.fillStyle=card;x.globalAlpha=.88;x.fill();x.globalAlpha=1;x.strokeStyle=gold;x.lineWidth=3;x.stroke();
+  x.fillStyle=gold;x.font='700 30px system-ui,sans-serif';x.textAlign='left';x.fillText('MY WEEK',130,190);
+  x.fillStyle=ink;x.font='600 76px Georgia,serif';x.fillText((opts.name&&S.name?S.name+"'s week":'A good week'),130,285);
+  const e=addDays(ws,6);x.fillStyle=ink;x.globalAlpha=.6;x.font='36px system-ui,sans-serif';x.fillText(parse(ws).getDate()+' '+MONTHS[parse(ws).getMonth()]+' to '+parse(e).getDate()+' '+MONTHS[parse(e).getMonth()]+' '+parse(e).getFullYear(),130,345);x.globalAlpha=1;
+  const rows=SHARE_OPTS.filter(o=>opts[o[0]]).slice(0,4);let y=450;
+  for(const [k,l] of rows){x.fillStyle=ink;x.globalAlpha=.7;x.font='34px system-ui,sans-serif';x.fillText(l,130,y);x.globalAlpha=1;x.font='700 60px Georgia,serif';x.textAlign='right';x.fillStyle=acc;x.fillText(st[k][0],W-130,y+8);x.textAlign='left';
+    rr(130,y+34,W-260,18,9);x.fillStyle=ink;x.globalAlpha=.1;x.fill();x.globalAlpha=1;const w=Math.max(0,Math.min(1,st[k][1]))*(W-260);if(w>0){rr(130,y+34,Math.max(18,w),18,9);const gg=x.createLinearGradient(130,0,W-130,0);gg.addColorStop(0,acc2);gg.addColorStop(1,acc);x.fillStyle=gg;x.fill()}y+=170}
+  const dn=['M','T','W','T','F','S','S'];for(let i=0;i<7;i++){const cx=130+i*((W-260)/6),cy=H-330;x.beginPath();x.arc(cx,cy,22,0,7);x.fillStyle=st.dots[i]?acc:ink;x.globalAlpha=st.dots[i]?1:.12;x.fill();x.globalAlpha=1}
+  let line=WARM[(parse(ws).getDate()+parse(ws).getMonth())%WARM.length];if(opts.intent){const w=(S.weeks[ws]||{}).intent;if(w)line=w}
+  x.fillStyle=ink;x.font='italic 40px Georgia,serif';x.textAlign='center';x.fillText(line.length>46?line.slice(0,45)+'...':line,W/2,H-230);
+  x.fillStyle=gold;x.font='700 28px system-ui,sans-serif';x.fillText('MY TRACKER',W/2,H-150);x.textAlign='left';
+}
+function shareText(){const ws=weekStart(UI.sdate||todayStr()),st=weekStats(ws),o=S.set.share;return 'My week ('+ws+')\n'+SHARE_OPTS.filter(x=>o[x[0]]).slice(0,4).map(x=>x[1]+': '+st[x[0]][0]).join('\n')}
+function vShare(){
+  const o=S.set.share,ws=weekStart(UI.sdate||todayStr());
+  return `<h1>Share my week</h1><div class="muted">A picture for your friends group. You choose what is on it. Nothing is sent until you tap Share.</div>
+  <div class="card"><div class="row sp"><h2>Week of ${parse(ws).getDate()} ${MONTHS[parse(ws).getMonth()].slice(0,3)}</h2><div class="row"><button class="btn ghost small" data-a="shweek" data-x="-7">&lt;</button><button class="btn ghost small" data-a="shweek" data-x="7">&gt;</button></div></div>
+  <canvas id="shc" style="width:100%;border-radius:16px;margin-top:10px;display:block"></canvas>
+  <div class="wrapflex" style="margin-top:12px">${SHARE_OPTS.map(x=>`<button class="chip ${o[x[0]]?'on':''}" data-a="shtoggle" data-x="${x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="wrapflex" style="margin-top:8px"><button class="chip ${o.name?'on':''}" data-a="shtoggle" data-x="name">Show my name</button><button class="chip ${o.intent?'on':''}" data-a="shtoggle" data-x="intent">Use my week intention as the line</button></div>
+  <div class="muted" style="margin-top:6px">Up to four lines fit on the card. Charity, journal, cycle and baby details are never included.</div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="shareGo">Share</button><button class="btn ghost" data-a="shareCopy">Copy as text</button></div></div>`;
+}
+
+/* ---------- more hub ---------- */
+function vMore(){
+  const tiles=[['week','Week','Your week in one table'],['year','Year','Heatmap and goals'],['baby',(S.baby.name||'Baby'),'Growth, firsts, check-ups'],['share','Share my week','A card for friends'],['ramadan','Ramadan','Countdown, Quran plan, charity'],['vax','Vaccines','IAP card, due dates'],['expenses','Expenses','Spending and budget'],['zakat','Zakat','Private yearly sums'],['me','Settings','Look, lock, prayer times, backup']];
+  return `<h1>More</h1><div class="tiles">${tiles.map(t=>`<button class="tile" data-a="tab" data-x="${t[0]}"><svg viewBox="0 0 24 24">${ICONS[t[0]]}</svg><b>${esc(t[1])}</b><span>${t[2]}</span></button>`).join('')}</div>`;
+}
+/* my duas (Faith tab) */
+function duaCard(){return `<div class="card"><h2>My duas and dhikr</h2><div class="muted">Your own list, in your words.</div>`+(S.duas||[]).map(x=>`<div class="line row"><div class="grow" style="white-space:pre-wrap">${esc(x.t)}</div><button class="btn ghost small" data-a="duaDel" data-x="${x.id}">x</button></div>`).join('')+`<div style="margin-top:10px"><textarea id="dut" placeholder="Write or paste a dua" style="min-height:70px"></textarea><div style="margin-top:8px"><button class="btn small" data-a="duaAdd">Add</button></div></div></div>`}
+/* Today: Ramadan card */
+function ramadanTodayCard(){const ri=ramadanInfo();if(!ri||!ri.on)return '';const d=dget(UI.date);
+  return `<div class="card"><div class="row sp"><h2>Ramadan, day ${ri.day}</h2><button class="btn ghost small" data-a="tab" data-x="ramadan">Open</button></div><div id="cd2">${fastCountdown()}</div>
+  <div class="line row">${tick(d.fast==='ramadan','fastToggle','ramadan')}<div class="grow">Fasting today</div></div><div class="line row">${tick(d.tar,'ad','tar')}<div class="grow">Taraweeh</div></div></div>`}
+
+/* ---------- privacy card (Me) ---------- */
+function privacyCard(){
+  if(UI.recovery)return setupBox();
+  const sec=S.set.sec,v=getVault();
+  let out=`<div class="card"><h2>Privacy and lock</h2>`;
+  if(!subtleOk)return out+`<div class="muted">The lock needs the https link or the installed app. It cannot run from a plain file.</div></div>`;
+  if(!v)return out+`<div class="muted">Not set up yet. Open the Journal tab to create a PIN. It protects the journal, letters, cycle log and their photos.</div></div>`;
+  out+=`<div class="muted">${VK?'Unlocked now.':'Locked.'} Journal, letters, cycle log and their photos are encrypted on this phone.</div>
+  <div class="line row sp"><div>Also lock the whole app<div class="muted">Asks for the PIN every time the app opens.</div></div><button class="chip ${sec.lockApp?'on':''}" data-a="secApp">${sec.lockApp?'On':'Off'}</button></div>
+  <div class="muted" style="margin-top:10px">Lock when I leave the app, or after being idle</div>${subSeg(String(sec.auto),[['0','At once'],['60','1 min'],['300','5 min'],['900','15 min']],'secAuto')}`;
+  if(VK){out+=`<h3>Change PIN or passphrase</h3><input type="password" id="n1" ${v.len?'inputmode="numeric" maxlength="6" placeholder="New 6-digit PIN"':'placeholder="New passphrase"'} autocomplete="new-password"><input type="password" id="n2" ${v.len?'inputmode="numeric" maxlength="6"':''} placeholder="Again" autocomplete="new-password" style="margin-top:8px"><div class="kmsg">${esc(UI.lockMsg||'')}</div>
+   <div class="wrapflex" style="margin-top:8px"><button class="btn small" data-a="secChange">Change</button><button class="btn ghost small" data-a="secNewRec">Make a new recovery code</button><button class="btn ghost small" data-a="lock">Lock now</button></div>`}
+  out+=`<h3>What this protects</h3><div class="muted">The lock keeps others out of your private pages if they pick up your phone, open the app files or find a backup. The PIN is stretched with 600,000 rounds before use, and wrong tries get slower. It cannot protect you if the phone is already unlocked and handed over, or if the phone has a virus. Someone who copies the app files could try PINs on their own computer without the slow-down, and a 6-digit PIN can fall in hours. A passphrase of 10 or more characters is far stronger. Changing the PIN does not change old backup files: an old backup still opens with the old PIN. Your phone screen lock is the first layer, so keep it on. Backups carry the journal in its locked form.</div>
+  ${VK?'<div style="margin-top:10px"><button class="btn ghost small" data-a="secErase">Erase all private data</button></div>':'<div class="muted" style="margin-top:10px">If you lose both the PIN and the recovery code, the private pages cannot be opened. Clearing the app data in the Android settings removes them.</div>'}</div>`;
+  return out;
+}
+
+Object.assign(ICONS,{vax:'<path d="M18 2l4 4M15 5l4 4M7 13l8-8 4 4-8 8H7zM7 17l-4 4"/>',expenses:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',zakat:'<circle cx="12" cy="12" r="9"/><path d="M12 6v12M9.5 9.5c0-1 1.1-1.8 2.5-1.8s2.5.8 2.5 1.8-1.1 1.6-2.5 1.9-2.5.9-2.5 1.9 1.1 1.8 2.5 1.8 2.5-.8 2.5-1.8"/>'});
+/* ---------- vaccines (IAP card), expenses, zakat (batch 3) ---------- */
+const VAX=[
+ {id:'birth',l:'Birth',off:{d:0},it:[['bcg','BCG'],['opv0','OPV'],['hepb1','Hep B 1']]},
+ {id:'w6',l:'6 weeks',off:{d:42},it:[['dtp1','DTaP 1 / DTwP 1'],['ipv1','IPV 1'],['hib1','Hib 1'],['hepb2','Hep B 2'],['rota1','Rota 1'],['pcv1','PCV 1']]},
+ {id:'w10',l:'10 weeks',off:{d:70},it:[['dtp2','DTaP 2 / DTwP 2'],['ipv2','IPV 2'],['hib2','Hib 2'],['hepb3','Hep B 3'],['rota2','Rota 2'],['pcv2','PCV 2']]},
+ {id:'w14',l:'14 weeks',off:{d:98},it:[['dtp3','DTaP 3 / DTwP 3'],['ipv3','IPV 3'],['hib3','Hib 3'],['hepb4','Hep B 4'],['rota3','Rota 3'],['pcv3','PCV 3']]},
+ {id:'m6',l:'6 months',off:{m:6},it:[['flu1','Influenza 1']]},
+ {id:'m7',l:'7 months',off:{m:7},it:[['flu2','Influenza 2']]},
+ {id:'m69',l:'6 to 9 months',off:{m:6},it:[['typhoid','Typhoid']]},
+ {id:'m9',l:'9 months',off:{m:9},it:[['mmr1','MMR 1'],['mcv1','MCV 1 (optional)',1]]},
+ {id:'m12',l:'12 months',off:{m:12},it:[['hepa1','Hep A 1'],['je1','JE 1'],['mcv2','MCV 2 (optional)',1]]},
+ {id:'m13',l:'13 months',off:{m:13},it:[['je2','JE 2']]},
+ {id:'m15',l:'15 months',off:{m:15},it:[['mmr2','MMR 2'],['var1','Varicella 1'],['pcvb','PCV booster']]},
+ {id:'m1618',l:'16 to 18 months (booster 1)',off:{m:16},it:[['dtpb1','DTaP B1 / DTwP'],['hibb','Hib'],['ipvb','IPV']]},
+ {id:'m1819',l:'18 to 19 months',off:{m:18},it:[['hepa2','Hep A 2'],['var2','Varicella 2']]},
+ {id:'y46',l:'4 to 6 years (booster 2)',off:{y:4},it:[['dtpb2','DTaP B2 / DTwP'],['ipvb2','IPV'],['mmr3','MMR 3']]},
+ {id:'y914',l:'9 to 14 years',off:{y:9},it:[['hpv12','HPV 1 and 2 (0 and 6 months)']]},
+ {id:'y1012',l:'10 to 12 years',off:{y:10},it:[['tdap','Tdap']]},
+ {id:'y14',l:'Above 14 years',off:{y:14},it:[['hpv3','HPV 3 doses (0, 1, 6 months)']]},
+ {id:'y1618',l:'16 to 18 years',off:{y:16},it:[['td','Td']]}
+];
+function addMonthsClamp(s,n){const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return ymd(d)}
+function vaxDue(g){const gd=(S.vaxg||{})[g.id];if(gd&&typeof gd.due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(gd.due))return gd.due;const b=S.baby.dob;if(!b||!/^\d{4}-\d{2}-\d{2}$/.test(b))return '';const o=g.off;
+  if(o.d!=null)return addDays(b,o.d);if(o.m)return addMonthsClamp(b,o.m);return addMonthsClamp(b,12*o.y)}
+const vxGet=id=>(S.vax&&S.vax[id])||{};
+function vaxGroupStats(g){const req=g.it.filter(i=>!i[2]);const all=g.it;return{given:all.filter(i=>vxGet(i[0]).g).length,total:all.length,reqLeft:req.filter(i=>!vxGet(i[0]).g).length}}
+function vaxNext(){const t=todayStr();for(const g of VAX){const st=vaxGroupStats(g);if(!st.reqLeft)continue;const du=vaxDue(g);if(!du)return null;
+  if(du<=addDays(t,14)&&du>=addDays(t,-120))return{g,du,left:st.reqLeft}}return null}
+function vaxTodayLine(){const n=vaxNext();if(!n)return '';const t=todayStr(),k=Math.round((parse(n.du)-parse(t))/86400000);
+  const when=k<0?'was due '+fmtDate(n.du):k===0?'due today':'due '+fmtDate(n.du)+' (in '+k+' days)';
+  return `<div class="muted" style="margin-bottom:6px">Vaccines, ${esc(n.g.l)}: ${n.left} left, ${when}. <button class="btn ghost small" data-a="tab" data-x="vax">Open</button></div>`}
+function vVax(){
+  const bn=S.baby.name||'Baby',dob=S.baby.dob;S.vax=S.vax||{};S.vaxg=S.vaxg||{};
+  let out=`<h1>Vaccines</h1><div class="muted">${esc(bn)}'s IAP card. Due dates are worked out from the date of birth and the ages printed on the card. If your doctor gives a different date, type it in and it replaces mine. The doctor and the card come first.</div>`;
+  if(!dob)out+=`<div class="card"><h2>Date of birth</h2><div class="muted">Needed to work out the due dates.</div><input type="date" data-f="s.baby.dob" data-rr="1" style="margin-top:8px"></div>`;
+  let got=0,tot=0;VAX.forEach(g=>g.it.forEach(i=>{if(!i[2]){tot++;if(vxGet(i[0]).g)got++}}));
+  out+=`<div class="card"><div class="row sp"><h2>Progress</h2><span class="muted">${got} of ${tot} given</span></div><div class="bar" style="margin-top:8px"><b style="width:${tot?Math.round(got/tot*100):0}%"></b></div><div class="muted" style="margin-top:8px">Optional vaccines marked on the card are not counted. Type only what your own card shows.</div></div>`;
+  const t=todayStr(),nx=vaxNext();
+  for(const g of VAX){
+    const st=vaxGroupStats(g),du=vaxDue(g),gd=S.vaxg[g.id]||{};
+    const open=UI.vo&&UI.vo[g.id]!==undefined?UI.vo[g.id]:(nx&&nx.g.id===g.id);
+    let chip='';if(!st.reqLeft&&st.given)chip='<span class="chip on">Done</span>';else if(du)chip='<span class="chip">'+(du<t?'':'Due ')+fmtDate(du)+'</span>';
+    out+=`<div class="card"><button class="row sp" style="width:100%;background:none;border:0;color:inherit;padding:0;text-align:left" data-a="vaxToggle" data-x="${g.id}"><div><h2 style="margin:0">${esc(g.l)}</h2><div class="muted">${st.given} of ${st.total} given</div></div>${chip}</button>`;
+    if(open){
+      out+=`<div style="margin-top:10px"><label class="small">Due on (doctor's date, optional)</label><input type="date" data-f="vg.${g.id}.due" data-rr="1" value="${esc(gd.due||'')}"></div>`;
+      out+=g.it.map(i=>{const v=vxGet(i[0]);return `<div class="vx"><div class="row sp"><b>${esc(i[1])}</b>${v.g?'<span class="chip on">Given</span>':`<button class="btn ghost small" data-a="vaxToday" data-x="${i[0]}">Given today</button>`}</div>
+        <div class="row" style="gap:8px;margin-top:6px"><input type="date" data-f="vx.${i[0]}.g" data-rr="1" value="${esc(v.g||'')}" aria-label="Given on"><input type="text" data-f="vx.${i[0]}.b" placeholder="Batch" value="${esc(v.b||'')}" aria-label="Batch"></div></div>`}).join('');
+      out+=`<div style="margin-top:10px"><label class="small">At this visit (optional)</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><input type="number" step="0.01" data-f="vg.${g.id}.w" placeholder="kg" value="${esc(gd.w==null?'':gd.w)}"><input type="number" step="0.1" data-f="vg.${g.id}.h" placeholder="Height cm" value="${esc(gd.h==null?'':gd.h)}"><input type="number" step="0.1" data-f="vg.${g.id}.c" placeholder="Head cm" value="${esc(gd.c==null?'':gd.c)}"></div></div>`;
+    }
+    out+=`</div>`;
+  }
+  out+=`<div class="muted">From the IAP card: HPV is for boys and girls; under 14 years 2 doses at 0 and 6 months, over 14 years 3 doses at 0, 1 and 6 months. Hepatitis A is a killed vaccine, 2 doses at 12 and 18 months. Influenza is repeated as a single dose until 5 years, before the monsoon, and flu vaccines are yearly. Items marked * or optional are for special circumstances. Please confirm every date with your doctor.</div>`;
+  return out;
+}
+
+/* expenses */
+const EXP_CATS=['Groceries','Baby','Home','Eating out','Transport','Health','Art supplies','Giving','Family','Other'];
+const inr=n=>{n=+n||0;return '\u20B9'+n.toLocaleString('en-IN',Number.isInteger(n)?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2})};
+function expState(){S.exp=Object.assign({items:[],budget:'',cats:[]},S.exp||{});const DRE=/^\d{4}-\d{2}-\d{2}$/;S.exp.items=(Array.isArray(S.exp.items)?S.exp.items:[]).filter(x=>x&&typeof x==='object'&&DRE.test(String(x.d))&&isFinite(+x.a)).map(x=>({id:String(x.id||'x'+Math.random().toString(36).slice(2)),d:String(x.d),a:+x.a,c:String(x.c||'Other'),n:String(x.n||'')}));
+  S.exp.cats=(Array.isArray(S.exp.cats)?S.exp.cats:[]).filter(c=>typeof c==='string'&&c).slice(0,40);return S.exp}
+function vExpenses(){
+  const E=expState();if(!UI.em)UI.em=todayStr().slice(0,7);const mk=UI.em,[y,m]=mk.split('-').map(Number);
+  const cats=EXP_CATS.concat(E.cats);
+  const items=E.items.filter(x=>String(x.d).startsWith(mk)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  const tot=items.reduce((s,x)=>s+(+x.a||0),0),by={};items.forEach(x=>by[x.c]=(by[x.c]||0)+(+x.a||0));
+  const yrTot=E.items.filter(x=>String(x.d).startsWith(String(y))).reduce((s,x)=>s+(+x.a||0),0),bud=+E.budget||0;
+  let out=`<h1>Expenses</h1><div class="muted">Your own money notes. They stay on this phone. They are not behind the lock.</div>`;
+  out+=`<div class="card"><h2>Add</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input type="number" step="0.01" id="ea" placeholder="Amount, &#8377;" inputmode="decimal"><select id="ec">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><input type="text" id="en" placeholder="Note (optional)"><input type="date" id="ed" value="${todayStr()}"></div><div style="margin-top:8px"><button class="btn small" data-a="expAdd">Save</button></div></div>`;
+  out+=`<div class="card"><div class="row sp"><button class="btn ghost small" data-a="expMonth" data-x="-1">&lt;</button><h2 style="margin:0">${MONTHS[m-1]} ${y}</h2><button class="btn ghost small" data-a="expMonth" data-x="1">&gt;</button></div>
+   <div class="big" style="font-size:1.8rem;margin:10px 0 2px">${inr(tot)}</div><div class="muted">${items.length} entries this month &middot; ${y} so far ${inr(yrTot)}</div>`;
+  if(bud>0){const p=Math.min(100,Math.round(tot/bud*100));out+=`<div class="bar" style="margin:10px 0 4px"><b style="width:${p}%"></b></div><div class="muted">${tot<=bud?inr(bud-tot)+' left of '+inr(bud):'Over the '+inr(bud)+' budget by '+inr(tot-bud)}</div>`}
+  out+=`<div style="margin-top:10px"><label class="small">Monthly budget (optional)</label><input type="number" step="1" data-f="s.exp.budget" inputmode="decimal" value="${esc(E.budget)}" placeholder="&#8377;"></div></div>`;
+  const keys=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+  if(keys.length)out+=`<div class="card"><h2>Where it went</h2>`+keys.map(k=>`<div style="margin:8px 0"><div class="row sp"><span>${esc(k)}</span><b>${inr(by[k])}</b></div><div class="bar"><b style="width:${tot?Math.max(3,Math.round(by[k]/tot*100)):0}%"></b></div></div>`).join('')+`</div>`;
+  out+=`<div class="card"><h2>Entries</h2>`+(items.length?items.map(x=>`<div class="line row sp"><div><b>${inr(x.a)}</b> <span class="muted">${esc(x.c)}</span><div class="muted">${fmtDate(x.d)}${x.n?' &middot; '+esc(x.n):''}</div></div><button class="btn ghost small" data-a="expDel" data-x="${esc(x.id)}">x</button></div>`).join(''):'<div class="muted">Nothing saved for this month.</div>')+
+   (items.length?`<div style="margin-top:10px"><button class="btn ghost small" data-a="expCopy">Copy this month as text</button></div>`:'')+`</div>`;
+  out+=`<div class="card"><h2>My categories</h2><div class="muted">Add your own, for example Dawah, Gifts, Painting.</div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">${E.cats.map(c=>`<span class="chip">${esc(c)} <button class="btn ghost small" style="padding:0 6px" data-a="expDelCat" data-x="${esc(c)}">x</button></span>`).join('')}</div><div class="row" style="margin-top:8px"><input type="text" id="ecn" placeholder="New category"><button class="btn small" data-a="expAddCat">Add</button></div></div>`;
+  return out;
+}
+
+/* zakat (inside the private vault) */
+const ZK={silverG:612.36,goldG:87.48,rate:0.025};
+function zdef(){return{basis:'silver',gp:'',sp:'',cash:'',bank:'',gold:'',silver:'',biz:'',owed:'',other:'',debt:'',metals:true,start:'',log:[]}}
+const zn=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+function zakatCalc(){const z=P.zakat,gv=zn(z.gold)*zn(z.gp),sv=zn(z.silver)*zn(z.sp);
+  const total=zn(z.cash)+zn(z.bank)+zn(z.biz)+zn(z.owed)+zn(z.other)+(z.metals?gv+sv:0),net=total-zn(z.debt);
+  const price=z.basis==='gold'?zn(z.gp):zn(z.sp),nisab=price?(z.basis==='gold'?ZK.goldG:ZK.silverG)*price:0;
+  const reached=nisab>0&&net>=nisab;return{gv,sv,total,net,nisab,reached,due:reached?net*ZK.rate:0,needPrice:!nisab}}
+function zakatNext(){const z=P.zakat;if(!z.start)return null;const h0=hijri(z.start);if(!h0)return null;const t=todayStr();
+  for(let i=0;i<400;i++){const dd=addDays(t,i),h=hijri(dd);if(h&&h.m===h0.m&&h.d===h0.d)return{d:dd,n:i,text:h.d+' '+h.text.split(' ')[1]}}return null}
+function zakatResult(){const c=zakatCalc(),z=P.zakat,since=addDays(todayStr(),-355);
+  const paid=(z.log||[]).filter(x=>x.d>=since).reduce((s,x)=>s+(+x.a||0),0);
+  let o=`<div class="line row sp"><span>Total of what you counted</span><b>${inr(c.total)}</b></div><div class="line row sp"><span>Less what you owe now</span><b>${inr(zn(z.debt))}</b></div><div class="line row sp"><span>Net</span><b>${inr(Math.max(0,c.net))}</b></div>`;
+  if(c.needPrice)o+=`<div class="muted" style="margin-top:8px">Type today's price per gram of ${z.basis} above to see the nisab.</div>`;
+  else{o+=`<div class="line row sp"><span>Nisab (${z.basis}, ${z.basis==='gold'?ZK.goldG:ZK.silverG} g)</span><b>${inr(c.nisab)}</b></div>
+   <div class="card" style="margin:10px 0 0;text-align:center"><div class="muted">${c.reached?'Your net reaches the nisab':'Your net is below the nisab'}</div><div class="big" style="font-size:1.7rem">${c.reached?inr(c.due):inr(0)}</div><div class="muted">${c.reached?'2.5% of the net':'No zakat shown by this sum'}</div></div>`;
+   if(c.reached)o+=`<div class="line row sp"><span>Paid in the last 12 months</span><b>${inr(paid)}</b></div><div class="line row sp"><span>Still to give</span><b>${inr(Math.max(0,c.due-paid))}</b></div>`}
+  return o}
+function vZakat(){
+  if(UI.recovery)return '<h1>Zakat</h1>'+setupBox();
+  if(!VK)return privGate('Zakat');
+  const z=P.zakat,nx=zakatNext(),h0=z.start?hijri(z.start):null;
+  const num=(k,l,ph)=>`<label class="small">${l}</label><input type="number" step="any" inputmode="decimal" data-f="pz.${k}" value="${esc(z[k])}" placeholder="${ph||'0'}">`;
+  let out=`<h1>Zakat</h1><div class="muted">A yearly helper. It only does the sums. What counts and how it applies to you is for your teacher to say. Everything here is private, behind your lock.</div>`;
+  out+=`<div class="card"><h2>My zakat date</h2><div class="muted">The date you first had the nisab, or the date you chose. The page turns it into a Hijri date and shows the next one.</div><input type="date" data-f="pz.start" data-rr="1" value="${esc(z.start)}" style="margin-top:8px">`+
+   (h0?`<div class="muted" style="margin-top:8px">Hijri date: ${esc(h0.text)}</div>`:'')+(nx?`<div style="margin-top:6px"><b>Next: ${fmtDate(nx.d)}</b> <span class="muted">${nx.n===0?'today':'in '+nx.n+' days'}</span></div>`:'')+`</div>`;
+  out+=`<div class="card"><h2>Prices today</h2><div class="muted">Type today's price per gram yourself, from a jeweller or a bullion site.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div>${num('sp','Silver, &#8377; per gram')}</div><div>${num('gp','Gold, &#8377; per gram')}</div></div>
+   <label class="small" style="margin-top:10px;display:block">Nisab measured in</label><div class="row" style="gap:8px"><button class="chip ${z.basis==='silver'?'on':''}" data-a="zBasis" data-x="silver">Silver, 612.36 g</button><button class="chip ${z.basis==='gold'?'on':''}" data-a="zBasis" data-x="gold">Gold, 87.48 g</button></div>
+   <div class="muted" style="margin-top:6px">Silver is the usual default in Hanafi sources. Ask your teacher if you are not sure.</div></div>`;
+  out+=`<div class="card"><h2>What I have</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['cash','Cash in hand'],['bank','Bank and savings'],['biz','Business stock or goods'],['owed','Money owed to me'],['other','Other zakatable money']].map(a=>`<div>${num(a[0],a[1]+', &#8377;')}</div>`).join('')}<div>${num('gold','Gold, grams')}</div><div>${num('silver','Silver, grams')}</div></div>
+   <div class="row" style="margin-top:10px"><div class="grow">Count my gold and silver in the total</div>${tick(z.metals,'zMetals','')}</div><div class="muted">Opinions differ on jewellery that is worn. Ask your teacher.</div>
+   <div style="margin-top:10px">${num('debt','What I owe and must pay now, &#8377;')}</div></div>`;
+  out+=`<div class="card"><h2>Result</h2><div id="zres">${zakatResult()}</div></div>`;
+  out+=`<div class="card"><h2>What I have given</h2>`+(z.log||[]).slice().sort((a,b)=>a.d<b.d?1:-1).map(x=>`<div class="line row sp"><div><b>${inr(x.a)}</b><div class="muted">${fmtDate(x.d)}${x.n?' &middot; '+esc(x.n):''}</div></div><button class="btn ghost small" data-a="zLogDel" data-x="${esc(x.id)}">x</button></div>`).join('')+
+   `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><input type="number" step="any" id="zla" placeholder="Amount, &#8377;" inputmode="decimal"><input type="date" id="zld" value="${todayStr()}"></div><input type="text" id="zln" placeholder="Note, for example: to whom or for what" style="margin-top:8px"><div style="margin-top:8px"><button class="btn small" data-a="zLogAdd">Save</button></div></div>`;
+  out+=`<div class="muted">Nisab figures: silver 612.36 g and gold 87.48 g, 2.5% after a full lunar year, as given in the Hanafi answers listed in Settings, About the religious content. This page is not a fatwa.</div><div style="margin-top:10px"><button class="btn ghost small" data-a="lock">Lock now</button></div>`;
+  return out;
+}
+
+/* ---------- render ---------- */
+function render(){
+  applyTheme();
+  const views={today:vToday,journal:vJournal,faith:vFaith,create:vCreate,lists:vLists,more:vMore,week:vWeek,year:vYear,baby:vBaby,share:vShare,ramadan:vRamadan,me:vMe,vax:vVax,expenses:vExpenses,zakat:vZakat};
+  if(S.set.ui.tabs[UI.tab]===false)UI.tab='today';
+  const enter=UI.enter&&animLevel()!=='off';UI.enter=false;
+  const locked=UI.locked&&hasVault()&&!VK;
+  const back=MORE_PAGES.includes(UI.tab)?'<div style="margin-bottom:8px"><button class="btn ghost small" data-a="tab" data-x="more">&lt; More</button></div>':'';
+  $('#app').innerHTML=locked?lockOverlay():'<div class="wrap'+(enter?' enter':'')+'">'+back+views[UI.tab]()+'</div>'+(S.vision.done?'':vIntro());
+  $('#nav').style.display=locked?'none':'';UI.shake=false;
+  if(enter)[...document.querySelectorAll('.wrap>*')].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,12)));
+  loadPhotos();
+  buildNav();
+  if(UI.tab==='share')drawShare($('#shc'));
+  const rg=$('#rg');if(rg){requestAnimationFrame(()=>requestAnimationFrame(()=>{rg.style.strokeDashoffset=(RC*(1-UI.ringTo/100)).toFixed(2)}));UI.prevRing=UI.ringTo}
+  if(enter)document.querySelectorAll('[data-count]').forEach(countUp);
+  if(UI.pop){const p=UI.pop;UI.pop=null;const e=document.querySelector('[data-a="'+p.a+'"][data-x="'+p.x+'"]'+(p.dir?'[data-dir="'+p.dir+'"]':''));if(e)e.classList.add('pop')}
+}
+setInterval(()=>{const e=$('#cd');if(e&&UI.date===todayStr())e.textContent=cdText();const e2=$('#cd2');if(e2)e2.textContent=fastCountdown()},30000);
+
+/* ---------- actions ---------- */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const A={
+  tab(x){UI.tab=x;UI.enter=true;UI.prevRing=0;window.scrollTo(0,0)},
+  dayshift(x){UI.date=addDays(UI.date,+x)},
+  daytoday(){UI.date=todayStr()},
+  weekshift(x){UI.date=addDays(UI.date,+x)},
+  monthshift(x){const [y,m]=UI.month.split('-').map(Number);const d=new Date(y,m-1+ +x,1);UI.month=d.getFullYear()+'-'+pad(d.getMonth()+1)},
+  prayer(x){const d=day(UI.date);d.prayers=d.prayers||{};d.prayers[x]=!d.prayers[x]},
+  extra(x){const d=day(UI.date);d.extra=d.extra||{};d.extra[x]=!d.extra[x]},
+  rest(){const d=day(UI.date);d.rest=!d.rest},
+  water(x){day(UI.date).water=clamp(+x,0,30)},
+  sleep(x,e){const d=day(UI.date);d.sleep=clamp((d.sleep||0)+0.5*+e.dir,0,16)},
+  mood(x){const d=day(UI.date);d.mood=d.mood===+x?0:+x},
+  habit(x){const d=day(UI.date);d.habits=d.habits||{};d.habits[x]=!d.habits[x]},
+  quran(x,e){const d=day(UI.date);d.quran=clamp((d.quran||0)+ +e.dir,0,300)},
+  ad(x){const d=day(UI.date);d[x]=!d[x]},
+  cnt(x,e){const d=day(UI.date);d[x]=clamp((d[x]||0)+ +e.dir,0,99)},
+  task(x){const d=day(UI.date);d.tasks=d.tasks||[{},{},{}];d.tasks[x]=d.tasks[x]||{};d.tasks[x].d=!d.tasks[x].d},
+  tasbih(){const d=day(UI.date);d.tasbih=((d.tasbih||0)+1)%100},
+  tasbihReset(){day(UI.date).tasbih=0},
+  fast(x){day(UI.date).fast=x},
+  sunnahToggle(){S.set.sunnah=!S.set.sunnah},
+  heat(x){UI.heat=x},
+  uiset(x){const [k,v]=x.split(':'),u=S.set.ui;if(k==='pal'){u.pal=v;u.accent=''}else if(k==='fs'||k==='ws')u[k]=+v;else u[k]=v},
+  uitoggle(x){const u=S.set.ui;u[x]=!u[x]},
+  /* --- lock --- */
+  pinKey(x){const v=getVault();if(!v||UI.busy)return 'norender';UI.shake=false;if(x==='del')UI.pin=(UI.pin||'').slice(0,-1);else if((UI.pin||'').length<v.len)UI.pin=(UI.pin||'')+x;
+    if((UI.pin||'').length===v.len){const p=UI.pin;render();tryUnlock(p,false);return 'norender'}},
+  passUnlock(){const s=($('#pp')||{}).value||'';if(!s)return 'norender';tryUnlock(s,false);return 'norender'},
+  recUnlock(){const s=($('#rc')||{}).value||'';if(!s)return 'norender';tryUnlock(s,true).then(()=>{if(VK)toast('Unlocked. Set a new PIN in More > Settings')});return 'norender'},
+  recToggle(){UI.rec=!UI.rec;UI.lockMsg='';UI.pin=''},
+  lock(){lockNow();return 'norender'},
+  setupMode(x){UI.setupMode=x;UI.lockMsg=''},
+  doSetup(){const m=UI.setupMode||'pin',a=($('#s1')||{}).value||'',b=($('#s2')||{}).value||'';
+    const weakPin=/^(\d)\1{5}$/.test(a)||'0123456789012345678909876543210'.includes(a);
+    if(m==='pin'&&!/^\d{6}$/.test(a))UI.lockMsg='The PIN needs exactly 6 digits.';
+    else if(m==='pin'&&weakPin)UI.lockMsg='That PIN is too easy to guess. Try another.';
+    else if(m==='pass'&&a.length<10)UI.lockMsg='Use at least 10 characters.';
+    else if(a!==b)UI.lockMsg='The two entries do not match.';
+    else{UI.lockMsg='';UI.busy=true;render();createVault(a,m==='pin'?6:0).then(rec=>{UI.busy=false;UI.recovery=rec;S.set.sec.on=true;save();resetIdle();render()}).catch(()=>{UI.busy=false;UI.lockMsg='Could not set up on this phone.';render()});return 'norender'}},
+  recSaved(){UI.recovery=null},
+  secApp(){S.set.sec.lockApp=!S.set.sec.lockApp},
+  secAuto(x){S.set.sec.auto=+x;resetIdle()},
+  secChange(){const v=getVault(),a=($('#n1')||{}).value||'',b=($('#n2')||{}).value||'';
+    if(v.len&&!/^\d{6}$/.test(a))UI.lockMsg='The PIN needs exactly 6 digits.';else if(!v.len&&a.length<10)UI.lockMsg='Use at least 10 characters.';
+    else if(a!==b)UI.lockMsg='The two entries do not match.';else if(v.len&&(/^(\d)\1{5}$/.test(a)||'0123456789012345678909876543210'.includes(a)))UI.lockMsg='That PIN is too easy to guess.';
+    else{UI.lockMsg='';const salt=rnd(16);wrapWith(VK,a,salt,v.it).then(w=>vqRun(async()=>{const v2=getVault();v2.salt=b64(salt);v2.wp=w;localStorage.setItem(VKEY,JSON.stringify(v2))})).then(()=>{toast('Changed. Old backup files still open with the old PIN.');render()});return 'norender'}},
+  secNewRec(){const v=getVault(),rec=newRecovery(),rs=rnd(16);wrapWith(VK,normRec(rec),rs,v.it).then(w=>vqRun(async()=>{const v2=getVault();v2.rsalt=b64(rs);v2.wr=w;localStorage.setItem(VKEY,JSON.stringify(v2))})).then(()=>{UI.recovery=rec;render()});return 'norender'},
+  secErase(){if(!VK){toast('Unlock first');return 'norender'}if(!confirm('Erase the journal, letters, cycle log, zakat sheet, their photos and the lock? This cannot be undone.'))return 'norender';
+    if((prompt('Type ERASE to confirm')||'').trim()!=='ERASE')return 'norender';
+    clearTimeout(privTimer);VK=null;P=null;vqRun(async()=>{await wipeEnc();localStorage.removeItem(VKEY);localStorage.removeItem(FKEY)}).then(()=>{UI.locked=false;S.set.sec.lockApp=false;save();render();toast('Erased')});return 'norender'},
+  /* --- journal --- */
+  jsub(x){UI.jsub=x},jswap(){UI.jp=(UI.jp||0)+1},jmood(x){UI.jmood=UI.jmood===+x?0:+x},
+  jtag(x){const t=UI.jtags=UI.jtags||[];const i=t.indexOf(x);if(i<0)t.push(x);else t.splice(i,1)},
+  jrAdd(){const t=((($('#jt')||{}).value)||'').trim();if(!t)return 'norender';const m=UI.jmood==null?(dget(todayStr()).mood||0):UI.jmood;
+    P.journal.push({id:'j'+Date.now(),d:todayStr(),t,m,tags:(UI.jtags||[]).slice(),star:false,q:jPrompt()});UI.jtags=[];UI.jmood=null;UI.jp=(UI.jp||0)+1;toast('Saved')},
+  jstar(x){const e=P.journal.find(i=>i.id===x);if(e)e.star=!e.star},
+  jedit(x){UI.jedit=UI.jedit===x?null:x},
+  jdel(x){if(!confirm('Delete this entry?'))return 'norender';const e=P.journal.find(i=>i.id===x);P.journal=P.journal.filter(i=>i.id!==x);if(e&&e.photo){const ph=e.photo;flushPriv().then(ok=>{if(ok)PH.del(ph)})}},
+  jmonth(x){UI.jm=monthShift(UI.jm,+x);UI.jday=null},
+  jday(x){UI.jday=UI.jday===x?null:x},
+  jrev(){UI.jrev=!UI.jrev},
+  lrAdd(){const t=((($('#lx')||{}).value)||'').trim();if(!t)return 'norender';P.letters.push({id:'l'+Date.now(),d:todayStr(),title:((($('#lt')||{}).value)||'').trim(),t});toast('Saved')},
+  lopen(x){UI.lopen=UI.lopen===x?null:x},
+  ldel(x){if(confirm('Delete this letter?'))P.letters=P.letters.filter(l=>l.id!==x)},
+  lexport(){if(!confirm('This saves your letters as a plain text file that is NOT locked. Continue?'))return 'norender';
+    downloadText('letters-'+todayStr()+'.txt',P.letters.map(l=>fmtDate(l.d)+'\n'+(l.title||'Untitled')+'\n\n'+l.t).join('\n\n----------\n\n'));return 'norender'},
+  /* --- cycle --- */
+  cmonth(x){UI.cm=monthShift(UI.cm,+x)},cday(x){UI.cdate=x},
+  cpp(){P.cycle.pp=P.cycle.pp===false},
+  pStart(){const d=UI.cdate||todayStr();if(!P.cycle.periods.some(p=>p.s===d))P.cycle.periods.push({id:'p'+Date.now(),s:d,e:''})},
+  pEnd(){const d=UI.cdate||todayStr();const o=P.cycle.periods.filter(p=>p.s<=d&&!p.e).sort((a,b)=>a.s<b.s?1:-1)[0];if(o)o.e=d;else toast('Start a period first')},
+  cflow(x){const k=UI.cdate||todayStr(),l=P.cycle.log[k]=P.cycle.log[k]||{};l.flow=+x},
+  csym(x){const k=UI.cdate||todayStr(),l=P.cycle.log[k]=P.cycle.log[k]||{};const s=l.sym=l.sym||[],i=s.indexOf(x);if(i<0)s.push(x);else s.splice(i,1)},
+  pDel(x){if(confirm('Remove this period?'))P.cycle.periods=P.cycle.periods.filter(p=>p.id!==x)},
+  pRest(x){const p=P.cycle.periods.find(i=>i.id===x);if(!p)return 'norender';const end=p.e||p.s;let n=0,rm=0;
+    for(let k=p.s;k<=end;k=addDays(k,1)){n++;const h=hijri(k);if(h&&h.m===9)rm++}
+    if(!confirm('Set Rest day on Today for '+n+' day'+(n>1?'s':'')+'? This is saved outside the lock.'))return 'norender';
+    for(let k=p.s;k<=end;k=addDays(k,1))day(k).rest=true;
+    if(rm&&!p.rr&&confirm(rm+' of these days fall in Ramadan. Add '+rm+' to your make-up fasts owed? You decide what counts.')){S.makeup.owed=(+S.makeup.owed||0)+rm;p.rr=true}toast('Done')},
+  cycleErase(){if(confirm('Delete all cycle data? This cannot be undone.'))P.cycle={periods:[],log:{}}},
+  /* --- lists --- */
+  lsub(x){UI.lsub=x},
+  shopAdd(){const n=($('#shn')||{}).value,q=($('#shq')||{}).value;if(!addShop(n,q))toast('Already on the list or empty')},
+  shopQuick(x){addShop(x,'')},
+  shopTick(x){const i=S.shop.items.find(i=>i.id===x);if(!i)return;i.done=!i.done;if(i.done){S.shop.hist=[i.t,...S.shop.hist.filter(h=>h.toLowerCase()!==i.t.toLowerCase())].slice(0,40)}},
+  shopCat(x){const i=S.shop.items.find(i=>i.id===x);if(i)i.c=SHOP_CATS[(SHOP_CATS.indexOf(i.c)+1)%SHOP_CATS.length]},
+  shopDel(x){S.shop.items=S.shop.items.filter(i=>i.id!==x)},
+  shopClear(){S.shop.items=S.shop.items.filter(i=>!i.done)},
+  shopCopy(){const open=S.shop.items.filter(i=>!i.done);if(!open.length){toast('List is empty');return 'norender'}
+    copyText('Shopping list\n'+SHOP_CATS.filter(c=>open.some(i=>i.c===c)).map(c=>'\n'+c+'\n'+open.filter(i=>i.c===c).map(i=>'- '+i.t+(i.q?' ('+i.q+')':'')).join('\n')).join('\n'),'List copied');return 'norender'},
+  mealshift(x){UI.mdate=addDays(UI.mdate||todayStr(),+x)},
+  mealToList(){const ws=weekStart(UI.mdate||todayStr());let added=0,miss=[];
+    for(let i=0;i<7;i++){const m=S.meals[addDays(ws,i)]||{};for(const nm of [m.l,m.d]){if(!nm||!nm.trim())continue;const d=S.create.dishes.find(x=>x.name.trim().toLowerCase()===nm.trim().toLowerCase());
+      if(!d||!(d.ing||'').trim()){if(!miss.includes(nm.trim()))miss.push(nm.trim());continue}
+      d.ing.split('\n').map(s=>s.trim()).filter(Boolean).forEach(l=>{if(addShop(l,''))added++})}}
+    toast(added+' item'+(added===1?'':'s')+' added'+(miss.length?'. No ingredients for: '+miss.slice(0,3).join(', '):''))},
+  tripOpen(x){UI.trip=x||null},
+  tripAdd(){const n=($('#tn')||{}).value.trim();if(!n)return 'norender';const tp=TRIP_TPL[($('#tt')||{}).value]||[];const t={id:'t'+Date.now(),name:n,items:tp.map(([c,t])=>({c,t,done:false}))};S.trips.push(t);UI.trip=t.id},
+  tripTick(x){const [id,i]=x.split(':'),t=S.trips.find(t=>t.id===id);if(t&&t.items[+i])t.items[+i].done=!t.items[+i].done},
+  tripItemDel(x){const [id,i]=x.split(':'),t=S.trips.find(t=>t.id===id);if(t)t.items.splice(+i,1)},
+  tripItemAdd(x){const t=S.trips.find(t=>t.id===x),n=($('#ti')||{}).value.trim();if(!t||!n)return 'norender';t.items.push({c:($('#tc')||{}).value.trim()||'Other',t:n,done:false})},
+  tripReset(x){const t=S.trips.find(t=>t.id===x);if(t)t.items.forEach(i=>i.done=false)},
+  tripCopy(x){const t=S.trips.find(t=>t.id===x);if(t)copyText(tripText(t),'List copied');return 'norender'},
+  tripDup(x){const t=S.trips.find(t=>t.id===x);if(!t)return;const n=prompt('Name for the new trip');if(!n)return 'norender';const c={id:'t'+Date.now(),name:n,items:t.items.map(i=>({c:i.c,t:i.t,done:false}))};S.trips.push(c);UI.trip=c.id},
+  tripDel(x){if(confirm('Delete this trip?')){S.trips=S.trips.filter(t=>t.id!==x);UI.trip=null}},
+  /* --- baby, ramadan, share, duas --- */
+  growthAdd(){const g=S.baby.growth=S.baby.growth||[],d=($('#gd')||{}).value,w=$('#gw').value,l=$('#gl').value,h=$('#gh').value;if(!d||(!w&&!l&&!h))return 'norender';
+    g.push({id:'g'+Date.now(),d,w:w===''?'':+w,l:l===''?'':+l,h:h===''?'':+h,n:$('#gn').value.trim()})},
+  growthDel(x){S.baby.growth=(S.baby.growth||[]).filter(g=>g.id!==x)},
+  fastToggle(x){const d=day(UI.date);d.fast=d.fast===x?'':x},
+  charAdd(){const n=($('#chn')||{}).value.trim();if(!n)return 'norender';(S.ram.charity=S.ram.charity||[]).push({id:'c'+Date.now(),d:todayStr(),note:n,amt:($('#cha')||{}).value.trim()})},
+  charDel(x){S.ram.charity=(S.ram.charity||[]).filter(c=>c.id!==x)},
+  shweek(x){UI.sdate=addDays(UI.sdate||todayStr(),+x)},
+  shtoggle(x){S.set.share[x]=!S.set.share[x]},
+  shareCopy(){copyText(shareText(),'Text copied');return 'norender'},
+  shareGo(){const cv=$('#shc');if(!cv)return 'norender';cv.toBlob(async b=>{if(!b)return;const f=new File([b],'my-week.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:shareText()})}catch(e){}}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-week.png';a.click();toast('Picture saved')}},'image/png');return 'norender'},
+  duaAdd(){const t=($('#dut')||{}).value.trim();if(!t)return 'norender';(S.duas=S.duas||[]).push({id:'u'+Date.now(),t})},
+  duaDel(x){S.duas=(S.duas||[]).filter(d=>d.id!==x)},
+  accentClear(){S.set.ui.accent=''},
+  tabToggle(x){const t=S.set.ui.tabs;t[x]=(t[x]===false)},
+  todayMove(x){const [k,dr]=x.split(':'),o=todayOrder(),i=o.indexOf(k),j=i+ +dr;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.set.ui.order=o},
+  todayHide(x){const u=S.set.ui;u.hide=u.hide||{};u.hide[x]=!u.hide[x]},
+  goal(x){const g=S.goals.find(g=>g.id===x);if(g)g.done=!g.done},
+  goalDel(x){if(confirm('Remove this goal?'))S.goals=S.goals.filter(g=>g.id!==x)},
+  motNext(){UI.mot=(UI.mot||0)+1},hard(){UI.hard=!UI.hard},verses(){S.set.verses=!S.set.verses},
+  chefAdd(){const n=$('#cn').value.trim();if(!n)return;S.chefs.push({id:'c'+Date.now(),name:n,url:$('#cu').value.trim()})},
+  chefDel(x){if(confirm('Remove this chef?'))S.chefs=S.chefs.filter(c=>c.id!==x)},
+  reasonAdd(){const t=$('#rt').value.trim();if(!t)return;S.reasons.push({id:'r'+Date.now(),t})},
+  reasonDel(x){S.reasons=S.reasons.filter(r=>r.id!==x)},
+  stepAdd(x){const el=$('#gs_'+x),t=el&&el.value.trim();if(!t)return;const g=S.goals.find(g=>g.id===x);if(g)(g.steps=g.steps||[]).push({t,d:false})},
+  stepTick(x){const [id,i]=x.split(':');const g=S.goals.find(g=>g.id===id);if(g&&g.steps&&g.steps[+i])g.steps[+i].d=!g.steps[+i].d},
+  stepDel(x){const [id,i]=x.split(':');const g=S.goals.find(g=>g.id===id);if(g&&g.steps)g.steps.splice(+i,1)},
+  mosqueMatch(){const ds=$('#mq_date').value||todayStr(),p=placeInfo(),base=PT.compute(parse(ds),p.lat,p.lng,p.tz,S.set.method,+S.set.asr);
+    const adj=Object.assign({fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},S.set.adj),far=[],done=[];let any=false;
+    for(const k of ['fajr','dhuhr','asr','maghrib','isha']){const v=$('#mq_'+k).value;if(!v)continue;any=true;const [h,m]=v.split(':').map(Number);
+      let d=Math.round(h*60+m-base[k]*60);if(d>720)d-=1440;if(d<-720)d+=1440;adj[k]=d;done.push(k+' '+(d>0?'+':'')+d);if(Math.abs(d)>20)far.push(k+' '+d)}
+    if(!any){alert('Type at least one time first.');return 'norender'}
+    if(far.length&&!confirm('These are far from the calculation ('+far.join(', ')+' minutes). Check the times, the Asr school and the method first. Use them anyway?'))return 'norender';
+    S.set.adj=adj;alert('Matched. Minute adjustments: '+done.join(', '))},
+  mosqueReset(){S.set.adj={fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0}},
+  goalAdd(){const t=$('#gt').value.trim();if(!t)return;S.goals.push({id:'g'+Date.now(),area:$('#ga').value,text:t,done:false})},
+  habitAdd(){const t=$('#ht').value.trim();if(!t)return;S.habits.push({id:'h'+Date.now(),name:t})},
+  habitDel(x){if(confirm('Remove this habit from the list?'))S.habits=S.habits.filter(h=>h.id!==x)},
+  msAdd(){const t=$('#mt').value.trim();if(!t)return;S.milestones.push({id:'m'+Date.now(),t,d:UI.date})},
+  msDel(x){if(confirm('Remove this entry?'))S.milestones=S.milestones.filter(m=>m.id!==x)},
+  editVision(){S.vision.done=false},
+  introDone(){
+    S.name=$('#in_name').value.trim();S.baby.name=$('#in_baby').value.trim();S.baby.dob=$('#in_dob').value;S.vision.text=$('#in_vision').value.trim();
+    document.querySelectorAll('.in_area').forEach(i=>{const v=i.value.trim();if(v){S.vision.areas[i.dataset.area]=v;if(!S.goals.some(g=>g.text===v))S.goals.push({id:'g'+Date.now()+Math.random().toString(36).slice(2,5),area:i.dataset.area,text:v,done:false})}});
+    S.vision.done=true;
+  },
+  cshow(x){UI.cshow=x},ashow(x){UI.ashow=x},
+  create(){const d=day(UI.date);d.create=!d.create},
+  dishAdd(x){const t=$('#dn').value.trim();if(!t)return;S.create.dishes.push({id:'d'+Date.now(),name:t,status:x,date:x==='tried'?todayStr():''});UI.cshow=x},
+  dishMade(x){const d=S.create.dishes.find(i=>i.id===x);if(d){d.status='tried';d.date=todayStr()}UI.cshow='tried'},
+  dishDel(x){if(!confirm('Remove this dish?'))return;const d=S.create.dishes.find(i=>i.id===x);if(d&&d.photo)PH.del(d.photo);S.create.dishes=S.create.dishes.filter(i=>i.id!==x)},
+  rate(x){const [id,n]=x.split(':');const d=S.create.dishes.find(i=>i.id===id);if(d)d.rating=d.rating===+n?0:+n},
+  again(x){const [id,v]=x.split(':');const d=S.create.dishes.find(i=>i.id===id);if(d)d.again=d.again===v?'':v},
+  artAdd(){const t=$('#at2').value.trim();if(!t)return;S.create.art.push({id:'a'+Date.now(),title:t,medium:$('#am').value,size:$('#as').value.trim(),status:'idea',start:'',end:'',notes:''});UI.ashow='idea'},
+  artStatus(x){const [id,s]=x.split(':');const a=S.create.art.find(i=>i.id===id);if(!a)return;a.status=s;if(s==='wip'&&!a.start)a.start=todayStr();if(s==='done'){a.end=todayStr();if(!a.start)a.start=todayStr()}if(s!=='done')a.end='';UI.ashow=s},
+  artDel(x){if(!confirm('Remove this art entry?'))return;const a=S.create.art.find(i=>i.id===x);if(a&&a.photo)PH.del(a.photo);S.create.art=S.create.art.filter(i=>i.id!==x)},
+  supAdd(){const t=$('#st2').value.trim();if(!t)return;S.create.supplies.push({id:'s'+Date.now(),t,got:false})},
+  supTick(x){const s=S.create.supplies.find(i=>i.id===x);if(s)s.got=!s.got},
+  supDel(x){S.create.supplies=S.create.supplies.filter(i=>i.id!==x)},
+  apptAdd(){const t=$('#at').value.trim(),dd=$('#ad').value;if(!t||!dd)return;(S.baby.appts=S.baby.appts||[]).push({id:'p'+Date.now(),t,d:dd})},
+  apptDel(x){if(confirm('Remove this check-up?'))S.baby.appts=(S.baby.appts||[]).filter(a=>a.id!==x)},
+  vaxToggle(x){UI.vo=UI.vo||{};const nx=vaxNext();const cur=UI.vo[x]!==undefined?UI.vo[x]:!!(nx&&nx.g.id===x);UI.vo[x]=!cur},
+  vaxToday(x){if(!/^[a-z0-9]+$/.test(x))return 'norender';S.vax=S.vax||{};S.vax[x]=Object.assign(S.vax[x]||{},{g:todayStr()});toast('Saved')},
+  expAdd(){const a=parseFloat(($('#ea')||{}).value),c=($('#ec')||{}).value||'Other',n=(($('#en')||{}).value||'').trim(),d=($('#ed')||{}).value||todayStr();if(!(a>0)){toast('Type an amount');return 'norender'}expState().items.push({id:'x'+Date.now(),d,a,c,n});UI.em=d.slice(0,7);toast('Saved')},
+  expDel(x){if(!confirm('Remove this entry?'))return 'norender';const E=expState();E.items=E.items.filter(i=>i.id!==x)},
+  expMonth(x){const [y,m]=(UI.em||todayStr().slice(0,7)).split('-').map(Number);const d=new Date(y,m-1+ +x,1);UI.em=d.getFullYear()+'-'+pad(d.getMonth()+1)},
+  expAddCat(){const v=((($('#ecn')||{}).value)||'').trim().slice(0,30);if(!v)return 'norender';const E=expState();if(!EXP_CATS.concat(E.cats).some(c=>c.toLowerCase()===v.toLowerCase()))E.cats.push(v)},
+  expDelCat(x){const E=expState();E.cats=E.cats.filter(c=>c!==x)},
+  expCopy(){const E=expState(),mk=UI.em||todayStr().slice(0,7),it=E.items.filter(i=>String(i.d).startsWith(mk)).sort((a,b)=>a.d<b.d?-1:1);const tot=it.reduce((q,i)=>q+(+i.a||0),0);
+    copyText('Expenses '+mk+'\n'+it.map(i=>i.d+'  '+i.c+'  '+inr(i.a)+(i.n?'  '+i.n:'')).join('\n')+'\nTotal '+inr(tot),'Copied');return 'norender'},
+  zBasis(x){if(P&&P.zakat&&(x==='silver'||x==='gold'))P.zakat.basis=x},
+  zMetals(){if(P&&P.zakat)P.zakat.metals=!P.zakat.metals},
+  zLogAdd(){if(!P||!P.zakat)return 'norender';const a=parseFloat(($('#zla')||{}).value),d=($('#zld')||{}).value||todayStr(),n=(($('#zln')||{}).value||'').trim();if(!(a>0)){toast('Type an amount');return 'norender'}P.zakat.log.push({id:'z'+Date.now(),d,a,n});toast('Saved')},
+  zLogDel(x){if(P&&P.zakat&&confirm('Remove this entry?'))P.zakat.log=P.zakat.log.filter(i=>i.id!==x)},
+  photo(x){const [k,id]=x.split(':');UI.ph={k,id};const f=$('#phf');f.value='';f.click();return 'norender'},
+  photoDel(x){const [k,id]=x.split(':');const it=findItem(k,id);if(it&&it.photo&&confirm('Remove this photo?')){PH.del(it.photo);it.photo=''}},
+  export(){flushPriv().then(()=>PH.all()).then(async keys=>{const ph={};for(const k of keys){const b=await PH.get(k);ph[k]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
+    const b=new Blob([JSON.stringify(Object.assign({},S,{_photos:ph,_vault:localStorage.getItem(VKEY)||undefined}))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my2027-backup-'+todayStr()+'.json';a.click()}).catch(()=>alert('The backup could not be made.'));return 'norender'},
+  import(){$('#imp').click();return 'norender'}
+};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
+  const f=A[t.dataset.a];if(!f)return;
+  const act=t.dataset.a;
+  UI.pop=['tab','dayshift','weekshift','monthshift','daytoday'].includes(act)?null:{a:act,x:t.dataset.x,dir:t.dataset.dir};
+  if(act!=='tab')buzz(8);
+  const r=f(t.dataset.x,{dir:t.dataset.dir});if(r==='norender'){UI.pop=null;return}
+  save();celebrate(act);render();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='phf'){const fl=e.target.files[0];if(!fl||!UI.ph)return;const {k,id}=UI.ph;
+    shrink(fl).then(async b=>{const it=findItem(k,id);if(!it)return;const enc=k==='jr',pid=(enc?'e':'p')+Date.now();await (enc?putEncPhoto(pid,b):PH.put(pid,b));if(it.photo)PH.del(it.photo);it.photo=pid;save();render()}).catch(()=>alert('That photo could not be saved.'));return}
+  if(e.target.id==='imp'){const fl=e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result,clean);if(!o||o.v!==1||!validBackup(o))throw 0;const vt=o._vault;if(vt!==undefined&&!validVault(vt))throw 0;
+      if(!confirm('Replace everything on this phone with the backup?'))return;
+      const ph=o._photos&&typeof o._photos==='object'?o._photos:{};delete o._photos;delete o._vault;
+      try{localStorage.setItem(KEY+'_rescue',localStorage.getItem(KEY)||'');localStorage.setItem(VKEY+'_rescue',localStorage.getItem(VKEY)||'')}catch(x){}
+      if(vt){localStorage.setItem(VKEY,vt);VK=null;P=null}
+      S=mergeState(o);save();
+      (vt?wipeEnc():Promise.resolve()).then(()=>Promise.all(Object.entries(ph).filter(([k,v])=>/^[pe]\d+$/.test(k)&&typeof v==='string'&&v.startsWith('data:')).map(([k,v])=>fetch(v).then(r=>r.blob()).then(b=>PH.put(k,b))))).catch(()=>alert('Some photos could not be restored.')).then(render)}catch(x){alert('That file is not a backup from this page.')}};rd.readAsText(fl);return}
+  if(e.target.tagName==='SELECT'&&e.target.dataset.f)field(e.target,true);
+  if(e.target.dataset&&e.target.dataset.rr&&e.target.dataset.f)field(e.target,true);
+});
+document.addEventListener('input',e=>{if(e.target.id==='jqi'){UI.jq=e.target.value;const l=$('#jlist');if(l&&P){l.innerHTML=jrList();loadPhotos()}return}if(e.target.dataset&&e.target.dataset.f&&e.target.tagName!=='SELECT')field(e.target,false)});
+function setPath(o,path,val){const p=path.split('.');for(let i=0;i<p.length-1;i++){o[p[i]]=o[p[i]]||{};o=o[p[i]]}o[p[p.length-1]]=val}
+function field(el,rerender){
+  const f=el.dataset.f;let v=el.value;if(el.type==='number'&&v!=='')v=+v;
+  if(f.startsWith('day.'))setPath(day(UI.date),f.slice(4),v);
+  else if(f.startsWith('task.')){const d=day(UI.date);d.tasks=d.tasks||[{},{},{}];const i=+f.slice(5);d.tasks[i]=d.tasks[i]||{};d.tasks[i].t=v}
+  else if(f.startsWith('mo.'))setPath(S.months[UI.month]||(S.months[UI.month]={}),f.slice(3),v);
+  else if(f==='month.bookmark')S.months.bookmark=v;
+  else if(f.startsWith('gl.')){const [,id,key]=f.split('.');const g=S.goals.find(g=>g.id===id);if(g)g[key]=v}
+  else if(f.startsWith('mo2.')){const k=todayStr().slice(0,7);(S.months[k]=S.months[k]||{})[f.slice(4)]=v}
+  else if(f.startsWith('wk.')){const w=weekStart(todayStr());(S.weeks[w]=S.weeks[w]||{})[f.slice(3)]=v}
+  else if(f.startsWith('cr.')){const [,k,id,key]=f.split('.');const it=findItem(k,id);if(it)it[key]=v}
+  else if(f.startsWith('pj.')){if(P){const [,id,key]=f.split('.');const e=P.journal.find(i=>i.id===id);if(e)e[key]=v}}
+  else if(f.startsWith('pl.')){if(P){const [,id,key]=f.split('.');const e=P.letters.find(i=>i.id===id);if(e)e[key]=v}}
+  else if(f.startsWith('pc.')){if(P){const k=UI.cdate||todayStr();(P.cycle.log[k]=P.cycle.log[k]||{})[f.slice(3)]=v}}
+  else if(f.startsWith('vx.')){const [,id,key]=f.split('.');if(/^[a-z0-9]+$/.test(id)&&/^[gb]$/.test(key)){S.vax=S.vax||{};(S.vax[id]=S.vax[id]||{})[key]=v}}
+  else if(f.startsWith('vg.')){const [,id,key]=f.split('.');if(/^[a-z0-9]+$/.test(id)&&/^(due|w|h|c)$/.test(key)){S.vaxg=S.vaxg||{};(S.vaxg[id]=S.vaxg[id]||{})[key]=v}}
+  else if(f.startsWith('pz.')){if(P&&P.zakat){const k=f.slice(3);if(k!=='log'&&k!=='basis'&&k!=='metals'&&k in zdef())P.zakat[k]=v;const r=$('#zres');if(r)r.innerHTML=zakatResult()}}
+  else if(f.startsWith('ml.')){const [,k,key]=f.split('.');(S.meals[k]=S.meals[k]||{})[key]=v}
+  else if(f.startsWith('s.'))setPath(S,f.slice(2),v);
+  save();if(f.startsWith('s.set.ui'))applyTheme();if(rerender)render();else if(/^s\.(quran|makeup)/.test(f)||/^s\.set\.(adj|lat|lng|tz|waterGoal)/.test(f)){/* numbers: no re-render while typing */}
+}
+UI.locked=hasVault()&&!!S.set.sec.lockApp;
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
