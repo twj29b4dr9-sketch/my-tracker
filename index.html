@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vQ+xrRIIyJ5DZjmJWRKHhX31UZwmqgHm+mAHq77MKo8='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UO6/OswSTr8n0Tcr+Y3EHsbveC2Uh8bZ/sRJZKz5TnM='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -184,7 +184,7 @@ function defaults(){return{
   v:1,name:'',baby:{name:'',dob:'',appts:[]},vision:{done:false,text:'',areas:{}},
   goals:[],create:{dishGoal:12,dishes:[],art:[],supplies:[]},chefs:[],reasons:[],kind:'',weeks:{},
   habits:[{id:'h1',name:'Stretch or walk, 10 min'},{id:'h2',name:'15 minutes just for me'},{id:'h3',name:'Phone down by 10 pm'},{id:'h4',name:'Vitamins'}],
-  days:{},months:{},milestones:[],shop:{items:[],hist:[]},trips:[],meals:{},ram:{charity:[]},duas:[],
+  days:{},months:{},milestones:[],shop:{items:[],hist:[],master:null},trips:[],meals:{},ram:{charity:[]},duas:[],
   makeup:{owed:0},vax:{},vaxg:{},exp:{items:[],budget:'',cats:[]},home:{items:[],done:{}},
   quran:{goalPages:604,startPages:0},
   set:{dark:false,waterGoal:8,place:'chennai',lat:13.0827,lng:80.2707,tz:5.5,method:'karachi',asr:2,verses:true,
@@ -911,7 +911,7 @@ function vJournal(){
 }
 
 /* ---------- lists: shopping, meal plan, travel ---------- */
-const SHOP_CATS=['Veg and fruit','Dairy and eggs','Grains and pulses','Spices and oils','Meat and fish','Baby','Household','Art supplies','Other'];
+const SHOP_CATS=['Veg and fruit','Dairy and eggs','Grains and pulses','Pasta and noodles','Spices and oils','Dry fruits and nuts','Sauces and fridge','Meat and fish','Baby','Medical','Household','Bathroom and cleaning','Art supplies','Other'];
 const SHOP_WORDS=[['Baby','diaper wipes formula cerelac baby'],['Art supplies','paint canvas brush acrylic palette easel sketch'],['Household','soap detergent tissue cleaner dishwash garbage bag foil'],
   ['Dairy and eggs','milk curd yogurt paneer butter ghee cheese egg cream buttermilk'],['Meat and fish','chicken mutton fish prawn beef'],
   ['Grains and pulses','rice dal atta flour wheat rava sooji oats bread poha millet lentil chickpea rajma besan maida pasta noodles'],
@@ -920,10 +920,36 @@ const SHOP_WORDS=[['Baby','diaper wipes formula cerelac baby'],['Art supplies','
 function shopCat(n){n=n.toLowerCase();for(const [c,w] of SHOP_WORDS)if(w.split(' ').some(x=>n.includes(x)))return c;return 'Other'}
 function addShop(name,q){name=(name||'').trim();if(!name)return false;const sh=S.shop;if(sh.items.some(i=>!i.done&&i.t.toLowerCase()===name.toLowerCase()))return false;sh.items.push({id:'i'+Date.now()+Math.random().toString(36).slice(2,5),t:name,q:(q||'').trim(),c:shopCat(name),done:false});return true}
 function shopRow(i){return `<div class="line row">${tick(i.done,'shopTick',i.id)}<div class="grow ${i.done?'done':''}">${esc(i.t)}${i.q?` <span class="muted">${esc(i.q)}</span>`:''}</div><button class="chip" style="font-size:.7rem;padding:3px 8px" data-a="shopCat" data-x="${i.id}">${esc(i.c)}</button><button class="btn ghost small" data-a="shopDel" data-x="${i.id}">x</button></div>`}
+/* ---------- monthly list (batch 5) ---------- */
+const MONTHLY_STARTER={
+ 'Grains and pulses':['Chapati','Wheat flour','Maida','Rice flour','Moong dal','Tuvar dal','Chana dal','Suji','Cornflour','Rice','Basmati rice','Puttane'],
+ 'Pasta and noodles':['Pasta','Maggi','Macaroni','Khara semiya','Rumali semiya'],
+ 'Spices and oils':['Oil','Ghee','Sugar','Salt (1 kg)','Mirchi','Haldi','Dhania','Garam masala','Cumin powder','Pepper','Butterfly masala','Red food colour','Laung','Elaichi','Dry mirchi','Oregano','Chicken stock','Badian','Chaat masala','Peri peri','Amli','China grass','Achar','Saffron','Supari'],
+ 'Dry fruits and nuts':['Badam','Kaju','Khajoor','Groundnut'],
+ 'Veg and fruit':['Onion'],
+ 'Dairy and eggs':['Butter (unsalted)','Cheese','Slice cheese','Fresh cream','Milkmaid'],
+ 'Sauces and fridge':['Vanilla essence','Tomato sauce','Soya sauce','Hot and mustard sauce','Vinegar','Rose milk','Mala\'s squash','Kissan jam','Hershey syrup'],
+ 'Baby':['Diapers','Wipes'],
+ 'Medical':['Boroplus','Roll on','Dolo','Pan-D','Saridon','Combiflam','Vaseline','Electral','ORS','Eno','Hajmola','Cetirizine'],
+ 'Bathroom and cleaning':['Harpic','Floor cleaner','Air freshener','Colin','Dish soap','Ariel liquid','Comfort','Surf (small)','Shampoo','Shower gel','Toothpaste','Bathing bar','Toothbrush','Face wash','Hair oil','Goodnight liquid','Tissue','Wet wipes','Gloves','Flushmatic']};
+function masterState(){const sh=S.shop;if(!Array.isArray(sh.master))return null;
+  sh.master=sh.master.filter(x=>x&&typeof x==='object'&&x.t).map(x=>({id:String(x.id||'m'+Math.random().toString(36).slice(2,9)),t:String(x.t).slice(0,80),c:SHOP_CATS.includes(x.c)?x.c:'Other'}));return sh.master}
+function vMonthly(){
+  const M=masterState(),sel=UI.msel||(UI.msel={}),ed=!!UI.medit;
+  let out=`<div class="row sp"><button class="btn ghost small" data-a="mOpen">&lt; Shopping list</button></div>`;
+  if(!M)return out+`<div class="card"><h2>Monthly list</h2><div class="muted">Your usual monthly things in one place, grouped like your notebook. Each month you tick what you need and send it to the shopping list in one tap.</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn small" data-a="mSeed" data-x="starter">Start with my notebook list</button><button class="btn ghost small" data-a="mSeed" data-x="empty">Start empty</button></div></div>`;
+  const n=M.filter(i=>sel[i.id]).length,onList=new Set(S.shop.items.filter(i=>!i.done).map(i=>i.t.toLowerCase()));
+  out+=`<div class="card"><div class="row sp"><h2>Monthly list</h2><span class="muted">${n} ticked</span></div><div class="muted">Tick what you need this month, then add it to the shopping list. You can edit, add and delete items any time.</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn small" data-a="mAdd">Add ticked to shopping list</button><button class="btn ghost small" data-a="mEdit">${ed?'Done editing':'Edit the list'}</button></div></div>`;
+  SHOP_CATS.forEach((c,ci)=>{const g=M.filter(i=>i.c===c);if(!g.length)return;
+    out+=`<div class="card"><div class="row sp"><h2>${esc(c)}</h2>${ed?'':`<div class="row" style="gap:6px"><button class="btn ghost small" data-a="mGroup" data-x="${ci}:1">All</button><button class="btn ghost small" data-a="mGroup" data-x="${ci}:0">None</button></div>`}</div>`+
+    g.map(i=>ed?`<div class="line row"><input type="text" class="grow" data-f="mm.${i.id}.t" value="${esc(i.t)}" aria-label="Item"><button class="btn ghost small" data-a="mDel" data-x="${esc(i.id)}">x</button></div>`:`<div class="line row">${tick(!!sel[i.id],'mSel',i.id)}<div class="grow">${esc(i.t)}${onList.has(i.t.toLowerCase())?' <span class="muted">on the list</span>':''}</div></div>`).join('')+`</div>`});
+  out+=`<div class="card"><h2>Add to the monthly list</h2><input type="text" id="mmt" placeholder="Item"><div class="row" style="gap:8px;margin-top:8px"><select id="mmc">${SHOP_CATS.map((c,ci)=>`<option value="${ci}">${esc(c)}</option>`).join('')}</select><button class="btn small" data-a="mNew">Add</button></div></div>`;
+  return out}
 function vShop(){
+  if(UI.mview)return vMonthly();
   const sh=S.shop,items=sh.items,open=items.filter(i=>!i.done),done=items.filter(i=>i.done);
   const quick=sh.hist.filter(n=>!open.some(i=>i.t.toLowerCase()===n.toLowerCase())).slice(0,12);
-  let out=`<div class="card"><h2>Shopping list</h2><div class="row"><input type="text" id="shn" placeholder="Add an item"><input type="text" id="shq" placeholder="Qty" style="width:90px"><button class="btn small" data-a="shopAdd">Add</button></div>
+  let out=`<div class="card"><div class="row sp"><h2>Shopping list</h2><button class="btn ghost small" data-a="mOpen">Monthly list</button></div><div class="row"><input type="text" id="shn" placeholder="Add an item"><input type="text" id="shq" placeholder="Qty" style="width:90px"><button class="btn small" data-a="shopAdd">Add</button></div>
   ${quick.length?`<div class="wrapflex" style="margin-top:10px">${quick.map(n=>`<button class="chip" data-a="shopQuick" data-x="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}</div>`;
   for(const c of SHOP_CATS){const g=open.filter(i=>i.c===c);if(g.length)out+=`<div class="card"><h2>${c}</h2>${g.map(shopRow).join('')}</div>`}
   if(!open.length)out+=`<div class="muted" style="margin:12px 0">Nothing to buy. Add items above, or from the meal plan.</div>`;
@@ -946,6 +972,12 @@ const TRIP_TPL={
   ['Sleep and gear','Stroller or carrier'],['Sleep and gear','Swaddles'],['Sleep and gear','Sheet for the cot'],['Sleep and gear','Night light'],
   ['Hygiene','Baby soap and lotion'],['Hygiene','Nail clipper'],['Hygiene','Mosquito protection for babies'],
   ['For me','Nursing wear'],['For me','Phone charger and power bank'],['For me','Prayer mat']],
+ 'Family trip':[['Documents','Tickets'],['Documents','ID cards'],['Documents','Baby vaccination card'],
+  ['Baby: care','Diapers'],['Baby: care','Wipes'],['Baby: care','Plastic bags for used diapers'],['Baby: care','Powder'],['Baby: care','Lotion'],['Baby: care','Face cream'],['Baby: care','Rash cream'],['Baby: care','Shampoo'],['Baby: care','Soap'],['Baby: care','P120'],
+  ['Baby: clothes and bedding','Clothes'],['Baby: clothes and bedding','Night clothes'],['Baby: clothes and bedding','Kerchiefs'],['Baby: clothes and bedding','Socks'],['Baby: clothes and bedding','Hairband'],['Baby: clothes and bedding','Shoes'],['Baby: clothes and bedding','Sheets'],['Baby: clothes and bedding','Razai'],
+  ['Baby: feeding and gear','Bottle'],['Baby: feeding and gear','Milk powder'],['Baby: feeding and gear','Pump'],['Baby: feeding and gear','Carrycot'],['Baby: feeding and gear','Toys'],
+  ['Mum','Clothes'],['Mum','Night dress'],['Mum','Bra'],['Mum','Panties'],['Mum','Namaz dupatta for feeding'],['Mum','Makeup'],['Mum','Jewellery'],['Mum','Perfumes'],['Mum','Bathroom items'],['Mum','Charger'],['Mum','Phone'],['Mum','Power bank'],['Mum','Prayer mat'],
+  ['Dad','Shirts'],['Dad','Pants'],['Dad','T-shirts'],['Dad','Track pants'],['Dad','Kerchief'],['Dad','Topi'],['Dad','Inner wear'],['Dad','Watch'],['Dad','Perfumes'],['Dad','Shoes'],['Dad','Sunglasses'],['Dad','Headphones'],['Dad','Water bottle']],
  'Weekend away':[['Clothes','Outfits'],['Clothes','Night clothes'],['Clothes','Prayer clothes and mat'],['Toiletries','Toothbrush and paste'],['Toiletries','Skin care'],['Other','Phone charger'],['Other','Medicines'],['Other','Water bottle'],['Other','Snacks']],
  'Flight':[['Documents','Tickets'],['Documents','ID or passport'],['Documents','Visa or permits if needed'],['Carry-on','Phone charger and power bank'],['Carry-on','Headphones'],['Carry-on','Medicines'],['Carry-on','Neck pillow'],['Carry-on','Snacks and empty water bottle'],['Carry-on','Small toiletries']],
  'Blank':[]};
@@ -1255,10 +1287,10 @@ function homeTodayCard(){const H=homeState();
 
 /* Android Back button: step back inside the app instead of leaving it */
 let histKey='';
-const histSnap=()=>({t:UI.tab,j:UI.jsub||null,l:UI.lsub||null,r:UI.trip||null});
+const histSnap=()=>({t:UI.tab,j:UI.jsub||null,l:UI.lsub||null,r:UI.trip||null,m:UI.mview?1:0});
 const histId=()=>JSON.stringify(histSnap());
 function histPush(){try{const k=histId();if(k!==histKey){history.pushState(histSnap(),'');histKey=k}}catch(e){}}
-window.addEventListener('popstate',e=>{const s=e.state;if(!s||!s.t)return;UI.tab=s.t;UI.jsub=s.j||undefined;UI.lsub=s.l||undefined;UI.trip=s.r||null;histKey=histId();UI.enter=true;window.scrollTo(0,0);render()});
+window.addEventListener('popstate',e=>{const s=e.state;if(!s||!s.t)return;UI.tab=s.t;UI.jsub=s.j||undefined;UI.lsub=s.l||undefined;UI.trip=s.r||null;UI.mview=!!s.m;histKey=histId();UI.enter=true;window.scrollTo(0,0);render()});
 try{history.replaceState(histSnap(),'');histKey=histId()}catch(e){}
 
 /* ---------- render ---------- */
@@ -1371,6 +1403,15 @@ const A={
   shopCat(x){const i=S.shop.items.find(i=>i.id===x);if(i)i.c=SHOP_CATS[(SHOP_CATS.indexOf(i.c)+1)%SHOP_CATS.length]},
   shopDel(x){S.shop.items=S.shop.items.filter(i=>i.id!==x)},
   shopClear(){S.shop.items=S.shop.items.filter(i=>!i.done)},
+  mOpen(){UI.mview=!UI.mview;UI.medit=false;window.scrollTo(0,0)},
+  mSeed(x){S.shop.master=x==='starter'?Object.entries(MONTHLY_STARTER).flatMap(([c,l])=>l.map(t=>({id:'m'+Math.random().toString(36).slice(2,9),t,c}))):[]},
+  mSel(x){const s=UI.msel||(UI.msel={});if(s[x])delete s[x];else s[x]=true},
+  mGroup(x){const [ci,on]=String(x).split(':'),c=SHOP_CATS[+ci],M=masterState();if(!M||!c)return 'norender';const s=UI.msel||(UI.msel={});M.filter(i=>i.c===c).forEach(i=>{if(on==='1')s[i.id]=true;else delete s[i.id]})},
+  mEdit(){UI.medit=!UI.medit},
+  mDel(x){const M=masterState();if(!M)return 'norender';S.shop.master=M.filter(i=>i.id!==x);if(UI.msel)delete UI.msel[x]},
+  mNew(){const M=masterState(),t=((($('#mmt')||{}).value)||'').trim().slice(0,80),c=SHOP_CATS[+($('#mmc')||{}).value];if(!M||!t||!c){toast('Type the item first');return 'norender'}M.push({id:'m'+Date.now(),t,c});toast('Added')},
+  mAdd(){const M=masterState(),s=UI.msel||{};if(!M)return 'norender';let a=0,k=0;const sh=S.shop;M.forEach(i=>{if(!s[i.id])return;if(sh.items.some(x=>!x.done&&x.t.toLowerCase()===i.t.toLowerCase())){k++;return}sh.items.push({id:'i'+Date.now()+Math.random().toString(36).slice(2,5),t:i.t,q:'',c:i.c,done:false});a++});
+    if(!a&&!k){toast('Tick some items first');return 'norender'}UI.msel={};UI.mview=false;toast(a+' added'+(k?', '+k+' already on the list':''))},
   shopCopy(){const open=S.shop.items.filter(i=>!i.done);if(!open.length){toast('List is empty');return 'norender'}
     copyText('Shopping list\n'+SHOP_CATS.filter(c=>open.some(i=>i.c===c)).map(c=>'\n'+c+'\n'+open.filter(i=>i.c===c).map(i=>'- '+i.t+(i.q?' ('+i.q+')':'')).join('\n')).join('\n'),'List copied');return 'norender'},
   mealshift(x){UI.mdate=addDays(UI.mdate||todayStr(),+x)},
@@ -1516,6 +1557,7 @@ function field(el,rerender){
   else if(f.startsWith('vx.')){const [,id,key]=f.split('.');if(/^[a-z0-9]+$/.test(id)&&/^[gb]$/.test(key)){S.vax=S.vax||{};(S.vax[id]=S.vax[id]||{})[key]=v}}
   else if(f.startsWith('vg.')){const [,id,key]=f.split('.');if(/^[a-z0-9]+$/.test(id)&&/^(due|w|h|c)$/.test(key)){S.vaxg=S.vaxg||{};(S.vaxg[id]=S.vaxg[id]||{})[key]=v}}
   else if(f.startsWith('pz.')){if(P&&P.zakat){const k=f.slice(3);if(k!=='log'&&k!=='basis'&&k!=='metals'&&k in zdef())P.zakat[k]=v;const r=$('#zres');if(r)r.innerHTML=zakatResult()}}
+  else if(f.startsWith('mm.')){const [,id,key]=f.split('.');const M=masterState();const it=M&&M.find(i=>i.id===id);if(it&&key==='t')it.t=String(v).slice(0,80)}
   else if(f.startsWith('hm.')){const [,id,key]=f.split('.');const it=homeState().items.find(i=>i.id===id);if(it){if(key==='t'||key==='a')it[key]=String(v).slice(0,key==='t'?120:30);else if(key==='f'&&HOME_FREQ[v])it.f=v}}
   else if(f.startsWith('ml.')){const [,k,key]=f.split('.');(S.meals[k]=S.meals[k]||{})[key]=v}
   else if(f.startsWith('s.'))setPath(S,f.slice(2),v);
