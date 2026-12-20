@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sfSGUUvwGz5LPEAKiE/IY/ibiBN6p8rrvH7fHbaG9bA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0mydhhs3QUow9adA5OvKjPsdJ7iJ/VB8jRrEacCvwrg='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -158,6 +158,9 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .cal button.dot::after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc)}
 .cal button.per{background:var(--acc);color:var(--on)}
 .cal button.prd{border:1px dashed var(--acc)}
+.cal button.pst{box-shadow:inset 0 0 0 2px var(--gold)}
+.utoast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 18px;z-index:70;box-shadow:0 18px 40px -14px var(--shd);display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw}
+.utoast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -193,7 +196,18 @@ function defaults(){return{
        ui:{pal:'sage',accent:'',mode:'auto',fs:1,radius:'soft',anim:'full',glass:true,pattern:true,confetti:true,haptics:true,h24:false,gentle:false,showExcuse:false,ws:1,glassMl:250,tabs:{faith:true,create:true},order:[],hide:{}}}
 }}
 let S=load();
-function mergeState(o){const d=defaults();const os=o.set||{};const ui=Object.assign({},d.set.ui,os.ui||{});if(!os.ui&&os.dark)ui.mode='dark';ui.tabs=Object.assign({},d.set.ui.tabs,(os.ui||{}).tabs||{});return Object.assign(d,o,{set:Object.assign(d.set,os,{ui,adj:Object.assign(d.set.adj,os.adj||{}),sec:Object.assign({},defaults().set.sec,os.sec||{}),share:Object.assign({},defaults().set.share,os.share||{})})})}
+function sane(s){const d=defaults(),isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  for(const k of ['baby','create','ram','exp','shop','vax','vaxg','home','care','bcare','days','months','weeks','meals','makeup','vision','set'])if(!isO(s[k]))s[k]=isO(d[k])?d[k]:{};
+  const arr=(o,k,keep)=>{if(!isO(o))return;o[k]=Array.isArray(o[k])?o[k].filter(x=>keep?typeof x==='string':isO(x)):[]};
+  for(const k of ['habits','goals','chefs','reasons','milestones','trips','duas'])arr(s,k);
+  for(const k of ['dishes','art','supplies'])arr(s.create,k);
+  arr(s.baby,'growth');arr(s.baby,'appts');arr(s.ram,'charity');arr(s.exp,'items');arr(s.exp,'cats',1);arr(s.shop,'items');arr(s.shop,'hist');
+  if(s.home.items!==undefined)arr(s.home,'items');if(s.care.items!==undefined)arr(s.care,'items');if(s.bcare.items!==undefined)arr(s.bcare,'items');
+  for(const g of s.goals)if(g.steps!==undefined)arr(g,'steps');
+  if(!(+s.create.dishGoal>0))s.create.dishGoal=12;
+  return s}
+function mergeState(o){return sane(mergeState0(o))}
+function mergeState0(o){const d=defaults();const os=o.set||{};const ui=Object.assign({},d.set.ui,os.ui||{});if(!os.ui&&os.dark)ui.mode='dark';ui.tabs=Object.assign({},d.set.ui.tabs,(os.ui||{}).tabs||{});return Object.assign(d,o,{set:Object.assign(d.set,os,{ui,adj:Object.assign(d.set.adj,os.adj||{}),sec:Object.assign({},defaults().set.sec,os.sec||{}),share:Object.assign({},defaults().set.share,os.share||{})})})}
 function load(){try{const r=localStorage.getItem(KEY);if(r)return mergeState(JSON.parse(r,clean))}catch(e){try{const r=localStorage.getItem(KEY);if(r)localStorage.setItem(KEY+'_rescue',r)}catch(x){}}return defaults()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedPriv()}
 function day(s){return S.days[s]||(S.days[s]={})}
@@ -263,8 +277,9 @@ Object.assign(ICONS,{
   baby:'<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r=".7"/><circle cx="15" cy="10" r=".7"/>',
   share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7h14v-7"/>',
   ramadan:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M17 4v3M15.5 5.5h3"/>'});
+Object.assign(ICONS,{profile:ICONS.me,me:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'});
 const TABS=[['today','Today'],['journal','Journal'],['faith','Faith'],['create','Create'],['lists','Lists'],['more','More']];
-const MORE_PAGES=['week','year','baby','care','bcare','vax','expenses','zakat','share','ramadan','me'];
+const MORE_PAGES=['profile','week','year','baby','care','bcare','vax','expenses','zakat','share','ramadan','me'];
 const navTab=()=>MORE_PAGES.includes(UI.tab)?'more':UI.tab;
 function visTabs(){const t=S.set.ui.tabs;return TABS.filter(x=>x[0]==='today'||x[0]==='more'||t[x[0]]!==false)}
 function buildNav(){
@@ -354,7 +369,7 @@ function findItem(k,id){if(k==='jr')return P?P.journal.find(i=>i.id===id):null;r
 function loadPhotos(){revokePhotos();document.querySelectorAll('img[data-ph]').forEach(im=>{const id=im.dataset.ph,enc=String(id)[0]==='e';(enc?getEncPhoto(id):PH.get(id)).then(b=>{if(b){const u=URL.createObjectURL(b);if(enc)photoUrls.push(u);im.src=u}}).catch(()=>{})})}
 function nextAppt(){const t=todayStr();const a=(S.baby.appts||[]).filter(x=>x.d>=t).sort((p,q)=>p.d<q.d?-1:1)[0];if(!a)return vaxTodayLine();
   const n=Math.round((parse(a.d)-parse(t))/86400000);return `<div class="muted" style="margin-bottom:6px">Next check-up: ${esc(a.t)}, ${n===0?'today':n===1?'tomorrow':'in '+n+' days'} (${a.d})</div>`+vaxTodayLine()}
-function createStats(){const C=S.create,yr='2027';return{tried:C.dishes.filter(x=>x.status==='tried'&&(x.date||'').startsWith(yr)).length,want:C.dishes.filter(x=>x.status==='want').length,
+function createStats(y){const C=S.create,yr=String(y||curYear());return{tried:C.dishes.filter(x=>x.status==='tried'&&(x.date||'').startsWith(yr)).length,want:C.dishes.filter(x=>x.status==='want').length,
   done:C.art.filter(x=>x.status==='done'&&(x.end||'').startsWith(yr)).length,wip:C.art.filter(x=>x.status==='wip').length}}
 
 /* ---------- motivation ---------- */
@@ -383,11 +398,11 @@ function recipeBlock(x){const ok=x.link&&/^https?:\/\//i.test(x.link);
   <label class="small">My recipe (steps)</label><textarea data-f="cr.dish.${x.id}.recipe">${esc(x.recipe)}</textarea></div>`}
 function goalCards(a){const gs=S.goals.filter(g=>g.area===a);if(!gs.length)return '';
   return `<h3>${a}</h3>`+gs.map(g=>{const st=g.steps||[],dn=st.filter(s=>s.d).length,pct=st.length?Math.round(dn/st.length*100):(g.done?100:0);
-    return `<div class="line"><div class="row">${tick(g.done,'goal',g.id)}<div class="grow ${g.done?'done':''}"><b>${esc(g.text)}</b></div><button class="btn ghost small" data-a="goalDel" data-x="${g.id}">x</button></div>
+    return `<div class="line"><div class="row">${tick(g.done,'goal',g.id)}<div class="grow ${g.done?'done':''}"><b>${esc(g.text)}</b></div><button class="btn ghost small" data-a="goalDel" data-x="${g.id}" aria-label="Delete" title="Delete">&times;</button></div>
     <div class="bar" style="margin:8px 0 4px"><b style="width:${pct}%"></b></div><div class="muted">${st.length?dn+' of '+st.length+' steps':'No steps yet'}${g.month?' &middot; target '+MONTHS[+g.month.slice(5)-1]+' '+g.month.slice(0,4):''}</div>
-    ${st.map((s,i)=>`<div class="row" style="margin-top:6px">${tick(s.d,'stepTick',g.id+':'+i)}<div class="grow ${s.d?'done':''}">${esc(s.t)}</div><button class="btn ghost small" data-a="stepDel" data-x="${g.id}:${i}">x</button></div>`).join('')}
+    ${st.map((s,i)=>`<div class="row" style="margin-top:6px">${tick(s.d,'stepTick',g.id+':'+i)}<div class="grow ${s.d?'done':''}">${esc(s.t)}</div><button class="btn ghost small" data-a="stepDel" data-x="${g.id}:${i}" aria-label="Delete" title="Delete">&times;</button></div>`).join('')}
     <div class="row" style="margin-top:8px"><input type="text" id="gs_${g.id}" placeholder="Add a small step"><button class="btn small" data-a="stepAdd" data-x="${g.id}">Add</button></div>
-    <label class="small">Why this matters to me</label><input type="text" data-f="gl.${g.id}.why" value="${esc(g.why)}">
+    <label class="small">Goal</label><input type="text" data-f="gl.${g.id}.text" value="${esc(g.text)}"><label class="small">Why this matters to me</label><input type="text" data-f="gl.${g.id}.why" value="${esc(g.why)}">
     <label class="small">Target month</label><input type="month" data-f="gl.${g.id}.month" value="${esc(g.month)}"></div>`}).join('')}
 
 
@@ -647,7 +662,7 @@ function vFaith(){
 
 function heatColor(v){if(v==null)return 'var(--line)';if(v<=0)return 'var(--line)';const a=.25+v*.75;return `color-mix(in srgb, var(--acc) ${Math.round(a*100)}%, transparent)`}
 function vYear(){
-  const yr=2027,first=new Date(yr,0,1),pad0=(first.getDay()-(+S.set.ui.ws)+7)%7;
+  const yr=yrSel(),first=new Date(yr,0,1),pad0=(first.getDay()-(+S.set.ui.ws)+7)%7;
   const modes=[['overall','Overall'],['prayers','Prayers'],['quran','Quran'],['water','Water'],['create','Creative'],...S.habits.map(h=>['h:'+h.id,h.name])];
   let cells='',cn=0;for(let i=0;i<pad0;i++)cells+='<i style="background:transparent"></i>';
   const end=new Date(yr,11,31);
@@ -655,40 +670,31 @@ function vYear(){
   const mons=MONTHS.map((m,i)=>{let n=0,sum=0;const dim=new Date(yr,i+1,0).getDate();for(let j=1;j<=dim;j++){const k=yr+'-'+pad(i+1)+'-'+pad(j);if(S.days[k]&&Object.keys(S.days[k]).length){n++;sum+=score(k,UI.heat)||0}}
     return `<div class="line row sp"><span>${m}</span><span class="muted">${n?Math.round(sum/n*100)+'% over '+n+' days':'-'}</span></div>`}).join('');
   const gl=S.goals;const gdone=gl.filter(g=>g.done).length;
-  return `<h1>2027 at a glance</h1><div class="muted">Each square is a day. Darker means more done.</div>
+  const mk=UI.month,mo=S.months[mk]||(S.months[mk]={});
+  return `<div class="row sp"><h1>${yr}</h1><div class="row"><button class="btn ghost small" data-a="yearshift" data-x="-1" aria-label="Previous year">&lt;</button>${yr!==curYear()?'<button class="btn ghost small" data-a="yearshift" data-x="0">This year</button>':''}<button class="btn ghost small" data-a="yearshift" data-x="1" aria-label="Next year">&gt;</button></div></div><div class="muted">Each square is a day. Darker means more done.</div>
   <div class="card"><div class="wrapflex" style="margin-bottom:10px">${modes.map(m=>`<button class="chip ${UI.heat===m[0]?'on':''}" data-a="heat" data-x="${esc(m[0])}">${esc(m[1])}</button>`).join('')}</div><div class="heat">${cells}</div></div>
   <div class="card"><h2>Goals</h2><div class="bar"><b style="width:${gl.length?Math.round(gdone/gl.length*100):0}%"></b></div><div class="muted" style="margin-top:6px">${gdone} of ${gl.length} done</div></div>
-  <div class="card"><h2>Create</h2><div class="muted">${createStats().tried} of ${S.create.dishGoal} new dishes &middot; ${createStats().done} paintings finished &middot; ${createStats().wip} in progress</div></div>
-  <div class="card"><h2>By month</h2>${mons}</div>`;
+  <div class="card"><h2>Create</h2><div class="muted">${createStats(yr).tried} of ${S.create.dishGoal} new dishes &middot; ${createStats(yr).done} paintings finished &middot; ${createStats(yr).wip} in progress</div></div>
+  <div class="card"><h2>By month</h2>${mons}</div>${monthReview(mk,mo)}`;
 }
 
-const AREAS=['Faith','Family and baby','Health','Home','Learning','Just for me'];
-function vMe(){
-  const mk=UI.month,mo=S.months[mk]||(S.months[mk]={});
-  let out=`<h1>Me</h1>`;
-  out+=`<div class="card"><h2>My 2027</h2><div style="white-space:pre-wrap">${esc(S.vision.text)||'<span class="muted">Not written yet.</span>'}</div><div style="margin-top:10px"><button class="btn ghost small" data-a="editVision">Write it again</button></div></div>`;
-  /* goals */
-  out+=`<div class="card"><h2>Goals</h2>`;
-  for(const a of AREAS)out+=goalCards(a);
-  if(!S.goals.length)out+=`<div class="muted">No goals yet.</div>`;
-  out+=`<div class="row" style="margin-top:12px"><select id="ga" style="width:40%">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><input type="text" id="gt" placeholder="A goal for 2027"><button class="btn small" data-a="goalAdd">Add</button></div></div>`;
-  /* habits */
-  out+=`<div class="card"><h2>My habits</h2>`+S.habits.map((h,i)=>`<div class="line row"><input type="text" data-f="s.habits.${i}.name" value="${esc(h.name)}"><button class="btn ghost small" data-a="habitDel" data-x="${h.id}">x</button></div>`).join('')+
-  `<div class="row" style="margin-top:12px"><input type="text" id="ht" placeholder="New habit"><button class="btn small" data-a="habitAdd">Add</button></div></div>`;
-  /* reasons */
-  out+=`<div class="card"><h2>My reasons</h2><div class="muted">Why I do all this. They come up as daily reminders on Today.</div>`+
-  S.reasons.map(r=>`<div class="line row"><div class="grow">${esc(r.t)}</div><button class="btn ghost small" data-a="reasonDel" data-x="${r.id}">x</button></div>`).join('')+
-  `<div class="row" style="margin-top:12px"><input type="text" id="rt" placeholder="Write a reason"><button class="btn small" data-a="reasonAdd">Add</button></div>
-  <label class="small">A note to myself for hard days</label><textarea data-f="s.kind" placeholder="Write something kind, as you would to a friend">${esc(S.kind)}</textarea></div>`;
-  /* monthly review */
+
+function monthReview(mk,mo){
+  let out='';
   const [y,m]=mk.split('-').map(Number);let full=0,wsum=0,wn=0,q=0,fasts=0,mood=0,mn=0;
   const dim=new Date(y,m,0).getDate();for(let j=1;j<=dim;j++){const k=mk+'-'+pad(j);const x=S.days[k];if(!x)continue;if(prayersDone(x)===5)full++;if(x.water){wsum+=x.water;wn++}q+=x.quran||0;if(x.fast)fasts++;if(x.mood){mood+=x.mood;mn++}}
-  out+=`<div class="card"><div class="row sp"><h2>Monthly review</h2><div class="row"><button class="btn ghost small" data-a="monthshift" data-x="-1">&lt;</button><button class="btn ghost small" data-a="monthshift" data-x="1">&gt;</button></div></div>
+  out+=`<div class="card"><div class="row sp"><h2>Month review</h2><div class="row"><button class="btn ghost small" data-a="monthshift" data-x="-1">&lt;</button><button class="btn ghost small" data-a="monthshift" data-x="1">&gt;</button></div></div>
   <div><b>${MONTHS[m-1]} ${y}</b></div><div class="muted">${full} full prayer days &middot; ${wn?(wsum/wn).toFixed(1):0} glasses a day on average &middot; ${q} Quran pages &middot; ${fasts} fast days${mn?' &middot; mood '+(mood/mn).toFixed(1)+' of 5':''}</div>
   <label class="small">Focus for this month</label><input type="text" data-f="mo.focus" value="${esc(mo.focus)}">
   <label class="small">What went well</label><textarea data-f="mo.well">${esc(mo.well)}</textarea>
   <label class="small">What was hard</label><textarea data-f="mo.hard">${esc(mo.hard)}</textarea>
   <label class="small">One thing for next month</label><textarea data-f="mo.next">${esc(mo.next)}</textarea></div>`;
+  return out;
+}
+
+const AREAS=['Faith','Family and baby','Health','Home','Learning','Just for me'];
+function vMe(){
+  let out=`<h1>Settings</h1>`+undoCard();
   out+=privacyCard();
   /* look and feel */
   {const u=S.set.ui,seg=(key,opts)=>`<div class="seg">${opts.map(o=>`<button class="${String(u[key])===String(o[0])?'on':''}" data-a="uiset" data-x="${key}:${o[0]}">${o[1]}</button>`).join('')}</div>`;
@@ -708,12 +714,8 @@ function vMe(){
    todayOrder().map((k,i,a)=>`<div class="line row"><div class="grow ${(u.hide||{})[k]?'done':''}">${TODAY_CARDS.find(c=>c[0]===k)[1]}</div><button class="btn ghost small" data-a="todayMove" data-x="${k}:-1" ${i===0?'disabled style="opacity:.3"':''}>Up</button><button class="btn ghost small" data-a="todayMove" data-x="${k}:1" ${i===a.length-1?'disabled style="opacity:.3"':''}>Down</button><button class="chip ${(u.hide||{})[k]?'':'on'}" data-a="todayHide" data-x="${k}">${(u.hide||{})[k]?'Hidden':'Shown'}</button></div>`).join('')+`</div>`;}
   /* settings */
   const st=S.set,p=st.place==='custom';
-  out+=`<div class="card"><h2>Settings</h2>
-  <label class="small">Her name</label><input type="text" data-f="s.name" value="${esc(S.name)}">
-  <label class="small">Baby's name</label><input type="text" data-f="s.baby.name" value="${esc(S.baby.name)}">
-  <label class="small">Baby's date of birth</label><input type="date" data-f="s.baby.dob" value="${esc(S.baby.dob)}">
+  out+=`<div class="card"><h2>Prayers and reminders</h2>
   <div class="line row sp"><span>Quran lines in daily reminders</span><button class="chip ${st.verses?'on':''}" data-a="verses">${st.verses?'On':'Off'}</button></div>
-  <label class="small">Glasses of water a day</label><input type="number" min="1" max="20" data-f="s.set.waterGoal" value="${st.waterGoal}">
   <h3>Prayer times</h3><div class="muted">Worked out on the phone from the sun, nothing is sent online. Compare with your local mosque timetable once and adjust the minutes below if needed.</div>
   <label class="small">Place</label><select data-f="s.set.place"><option value="chennai" ${st.place==='chennai'?'selected':''}>Chennai</option><option value="dubai" ${st.place==='dubai'?'selected':''}>Dubai</option><option value="custom" ${p?'selected':''}>Other (type below)</option></select>
   ${p?`<div class="row"><input type="number" step="0.0001" data-f="s.set.lat" value="${st.lat}" placeholder="Latitude"><input type="number" step="0.0001" data-f="s.set.lng" value="${st.lng}" placeholder="Longitude"><input type="number" step="0.5" data-f="s.set.tz" value="${st.tz}" placeholder="UTC hours"></div>`:''}
@@ -748,15 +750,15 @@ function vCreate(){
   let out=`<h1>Create</h1><div class="muted">New dishes and things she paints.</div>`;
   /* dishes */
   const triedAll=C.dishes.filter(x=>x.status==='tried').length;
-  out+=`<div class="card"><div class="row sp"><h2>New dishes</h2><span class="muted">${st.tried} of ${C.dishGoal} in 2027</span></div>
+  out+=`<div class="card"><div class="row sp"><h2>New dishes</h2><span class="muted">${st.tried} of ${C.dishGoal} in ${curYear()}</span></div>
   <div class="bar"><b style="width:${Math.min(100,Math.round(st.tried/Math.max(1,C.dishGoal)*100))}%"></b></div>
   <div class="wrapflex" style="margin-top:12px"><button class="chip ${show==='tried'?'on':''}" data-a="cshow" data-x="tried">Tried (${triedAll})</button><button class="chip ${show==='want'?'on':''}" data-a="cshow" data-x="want">Want to try (${st.want})</button></div>`;
   const dl=C.dishes.filter(x=>x.status===show).slice().reverse();
   if(!dl.length)out+=`<div class="muted" style="margin-top:10px">${show==='tried'?'Nothing logged yet. Add the first dish below.':'Nothing on the list yet.'}</div>`;
   for(const x of dl){
-    if(show==='want'){out+=`<div class="line"><b>${esc(x.name)}</b><input type="text" data-f="cr.dish.${x.id}.note" value="${esc(x.note)}" placeholder="Where I saw it, or an idea" style="margin-top:6px">
+    if(show==='want'){out+=`<div class="line"><input type="text" data-f="cr.dish.${x.id}.name" value="${esc(x.name)}" aria-label="Dish name" style="font-weight:700"><input type="text" data-f="cr.dish.${x.id}.note" value="${esc(x.note)}" placeholder="Where I saw it, or an idea" style="margin-top:6px">
       ${recipeBlock(x)}<div class="row" style="margin-top:12px"><button class="btn small" data-a="dishMade" data-x="${x.id}">I made it</button><button class="btn ghost small" data-a="dishDel" data-x="${x.id}">Remove</button></div></div>`}
-    else{out+=`<div class="line"><div class="row sp"><b>${esc(x.name)}</b><span class="muted">${x.date||''}</span></div>
+    else{out+=`<div class="line"><div class="row sp"><input type="text" data-f="cr.dish.${x.id}.name" value="${esc(x.name)}" aria-label="Dish name" style="font-weight:700"><span class="muted">${x.date||''}</span></div>
       <div style="margin:4px 0">${stars(x.id,x.rating||0)}</div>
       <label class="small">What worked</label><input type="text" data-f="cr.dish.${x.id}.worked" value="${esc(x.worked)}">
       <label class="small">What to change next time</label><input type="text" data-f="cr.dish.${x.id}.change" value="${esc(x.change)}">
@@ -764,14 +766,14 @@ function vCreate(){
       ${recipeBlock(x)}${photoBlock('dish',x)}<div style="margin-top:10px"><button class="btn ghost small" data-a="dishDel" data-x="${x.id}">Remove dish</button></div></div>`}
   }
   out+=`<div style="margin-top:14px"><input type="text" id="dn" placeholder="Dish name"><div class="row" style="margin-top:8px"><button class="btn small" data-a="dishAdd" data-x="want">Add to want to try</button><button class="btn small" data-a="dishAdd" data-x="tried">I made it</button></div></div>
-  <label class="small">Goal for 2027 (number of new dishes)</label><input type="number" min="1" data-f="s.create.dishGoal" value="${C.dishGoal}"></div>`;
+  <label class="small">Goal for ${curYear()} (number of new dishes)</label><input type="number" min="1" data-f="s.create.dishGoal" value="${C.dishGoal}"></div>`;
   /* art */
-  out+=`<div class="card"><div class="row sp"><h2>Art</h2><span class="muted">${st.done} finished in 2027</span></div>
+  out+=`<div class="card"><div class="row sp"><h2>Art</h2><span class="muted">${st.done} finished in ${curYear()}</span></div>
   <div class="wrapflex"><button class="chip ${ash==='idea'?'on':''}" data-a="ashow" data-x="idea">Ideas (${C.art.filter(x=>x.status==='idea').length})</button><button class="chip ${ash==='wip'?'on':''}" data-a="ashow" data-x="wip">In progress (${st.wip})</button><button class="chip ${ash==='done'?'on':''}" data-a="ashow" data-x="done">Done (${C.art.filter(x=>x.status==='done').length})</button></div>`;
   const al=C.art.filter(x=>x.status===ash).slice().reverse();
   if(!al.length)out+=`<div class="muted" style="margin-top:10px">Nothing here yet.</div>`;
   for(const x of al){
-    out+=`<div class="line"><div class="row sp"><b>${esc(x.title)}</b><span class="muted">${esc(x.medium)}${x.size?', '+esc(x.size):''}</span></div>
+    out+=`<div class="line"><div class="row sp"><input type="text" data-f="cr.art.${x.id}.title" value="${esc(x.title)}" aria-label="Title" style="font-weight:700"><span class="muted">${esc(x.medium)}${x.size?', '+esc(x.size):''}</span></div>
     <div class="muted">${x.start?'Started '+x.start:''}${x.end?' &middot; Finished '+x.end:''}</div>
     <div class="wrapflex" style="margin-top:8px">${[['idea','Idea'],['wip','In progress'],['done','Done']].map(s=>`<button class="chip ${x.status===s[0]?'on':''}" data-a="artStatus" data-x="${x.id}:${s[0]}">${s[1]}</button>`).join('')}</div>
     <label class="small">Colours, ideas, what to fix</label><textarea data-f="cr.art.${x.id}.notes">${esc(x.notes)}</textarea>
@@ -781,10 +783,10 @@ function vCreate(){
   <div style="margin-top:8px"><button class="btn small" data-a="artAdd">Add</button></div></div></div>`;
   /* chefs */
   out+=`<div class="card"><h2>Favourite chefs</h2><div class="muted">Add a chef once. Every dish then gets a button that searches that chef's YouTube channel.</div>`+
-  S.chefs.map(c=>`<div class="line row"><div class="grow"><b>${esc(c.name)}</b><div class="muted">${esc(c.url)||'searched by name'}</div></div><button class="btn ghost small" data-a="chefDel" data-x="${c.id}">x</button></div>`).join('')+
+  S.chefs.map(c=>`<div class="line row"><div class="grow"><b>${esc(c.name)}</b><div class="muted">${esc(c.url)||'searched by name'}</div></div><button class="btn ghost small" data-a="chefDel" data-x="${c.id}" aria-label="Delete" title="Delete">&times;</button></div>`).join('')+
   `<div style="margin-top:12px"><input type="text" id="cn" placeholder="Chef name"><input type="text" id="cu" placeholder="Channel link or @handle (optional)" style="margin-top:8px"><div style="margin-top:8px"><button class="btn small" data-a="chefAdd">Add chef</button></div></div></div>`;
   /* supplies */
-  out+=`<div class="card"><h2>Supplies to buy</h2>`+C.supplies.map(x=>`<div class="line row">${tick(x.got,'supTick',x.id)}<div class="grow ${x.got?'done':''}">${esc(x.t)}</div><button class="btn ghost small" data-a="supDel" data-x="${x.id}">x</button></div>`).join('')+
+  out+=`<div class="card"><h2>Supplies to buy</h2>`+C.supplies.map(x=>`<div class="line row">${tick(x.got,'supTick',x.id)}<div class="grow ${x.got?'done':''}">${esc(x.t)}</div><button class="btn ghost small" data-a="supDel" data-x="${x.id}" aria-label="Delete" title="Delete">&times;</button></div>`).join('')+
   (C.supplies.length?'':'<div class="muted">Paints, brushes, canvases, ingredients. Tick when bought.</div>')+
   `<div class="row" style="margin-top:12px"><input type="text" id="st2" placeholder="Add a supply"><button class="btn small" data-a="supAdd">Add</button></div></div>`;
   return out;
@@ -795,7 +797,7 @@ function vIntro(){
   <div class="card"><label class="small">Your name</label><input type="text" id="in_name" value="${esc(S.name)}">
   <label class="small">Baby's name</label><input type="text" id="in_baby" value="${esc(S.baby.name)}">
   <label class="small">Baby's date of birth</label><input type="date" id="in_dob" value="${esc(S.baby.dob)}"></div>
-  <div class="card"><h2>One question</h2><div style="font-size:18px;margin-bottom:8px">What do you want 2027 to look like?</div>
+  <div class="card"><h2>One question</h2><div style="font-size:18px;margin-bottom:8px">What do you want the year ahead to look like?</div>
   <div class="muted" style="margin-bottom:8px">Write it your own way, short or long. Not a to-do list, the whole year.</div>
   <textarea id="in_vision" style="min-height:130px">${esc(S.vision.text)}</textarea></div>
   <div class="card"><h2>Optional: a line for each area</h2><div class="muted">Each line becomes a goal you can tick off later. Leave any blank.</div>
@@ -838,9 +840,9 @@ function jrList(){
   return es.length?es.map(jrEntry).join(''):`<div class="muted" style="margin-top:10px">${q?'Nothing found.':'No entries here yet.'}</div>`;
 }
 function yearReview(){
-  const es=P.journal.filter(e=>e.d.startsWith('2027')),mc=Array(12).fill(0),mood=[0,0,0,0,0,0];es.forEach(e=>{mc[+e.d.slice(5,7)-1]++;mood[e.m||0]++});
+  const es=P.journal.filter(e=>e.d.startsWith(String(curYear()))),mc=Array(12).fill(0),mood=[0,0,0,0,0,0];es.forEach(e=>{mc[+e.d.slice(5,7)-1]++;mood[e.m||0]++});
   const mx=Math.max(1,...mc),fav=es.filter(e=>e.star).slice(0,5),ph=es.filter(e=>e.photo).length;
-  return `<div class="card"><h2>2027 in review</h2><div class="muted">${es.length} entries, ${ph} with photos, ${fav.length?fav.length+' favourites':'no favourites yet'}.</div>
+  return `<div class="card"><h2>${curYear()} in review</h2><div class="muted">${es.length} entries, ${ph} with photos, ${fav.length?fav.length+' favourites':'no favourites yet'}.</div>
   <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:70px;margin:12px 0 4px">${mc.map(n=>`<div style="background:linear-gradient(var(--acc2),var(--acc));border-radius:4px;height:${Math.max(4,Math.round(n/mx*100))}%;opacity:${n?1:.25}" title="${n}"></div>`).join('')}</div>
   <div class="muted" style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;text-align:center;font-size:.65rem">${MONTHS.map(m=>`<span>${m[0]}</span>`).join('')}</div>
   <div class="muted" style="margin-top:10px">Moods: ${MOODS.map((m,i)=>m+' '+mood[i+1]).join(', ')}</div>
@@ -890,15 +892,15 @@ function vCycle(){
   if(C.pp!==false)out+=`<div class="muted" style="margin-top:8px">After a birth, and while breastfeeding, periods can be irregular for a long time. Predictions may be off. That is normal.</div>`;
   out+=`<div class="row" style="margin-top:8px"><button class="chip ${C.pp!==false?'on':''}" data-a="cpp">Postpartum note ${C.pp!==false?'on':'off'}</button></div></div>`;
   out+=`<div class="card"><div class="row sp"><h2>${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)}</h2><div class="row"><button class="btn ghost small" data-a="cmonth" data-x="-1">&lt;</button><button class="btn ghost small" data-a="cmonth" data-x="1">&gt;</button></div></div>
-  ${calGrid(mk,k=>(isPeriodDay(k)?'per ':'')+(inPred(k)?'prd':''),'cday',sel)}
-  <div class="muted" style="margin-top:8px">Filled = period days. Outlined = possible start window.</div></div>`;
-  out+=`<div class="card"><h2>${fmtDate(sel)}</h2><div class="row"><button class="btn small" data-a="pStart">Period started</button><button class="btn ghost small" data-a="pEnd">Period ended</button></div>
+  ${calGrid(mk,k=>(isPeriodDay(k)?'per ':'')+(inPred(k)?'prd ':'')+(C.periods.some(p=>p.s===k)?'pst':''),'cday',sel)}
+  <div class="muted" style="margin-top:8px">Filled = period days. Gold ring = first day. Dashed = possible start window. Tap a day to change or remove what you logged for it.</div></div>`;
+  out+=`<div class="card"><h2>${fmtDate(sel)}</h2><div class="row"><button class="btn small" data-a="pStart">Period started</button><button class="btn ghost small" data-a="pEnd">Period ended</button></div>${cycFix(sel,lg)}
   <label class="small">Flow</label><div class="wrapflex">${C_FLOW.map((f,i)=>`<button class="chip ${(lg.flow||0)===i?'on':''}" data-a="cflow" data-x="${i}">${f}</button>`).join('')}</div>
   <label class="small">How I feel</label><div class="wrapflex">${C_SYM.map(s=>`<button class="chip ${(lg.sym||[]).includes(s)?'on':''}" data-a="csym" data-x="${s}">${s}</button>`).join('')}</div>
   <label class="small">Note</label><input type="text" data-f="pc.note" value="${esc(lg.note)}"></div>`;
   const ps=C.periods.slice().sort((a,b)=>a.s<b.s?-1:1).reverse(),lens=cycleLens().filter(x=>x>=15&&x<=90);
   out+=`<div class="card"><h2>History</h2>${lens.length?`<div class="muted">Average cycle ${Math.round(lens.reduce((a,b)=>a+b,0)/lens.length)} days over ${lens.length} cycle${lens.length>1?'s':''}.</div>`:''}`
-   +(ps.length?ps.map(p=>`<div class="line row sp"><div><b>${fmtDate(p.s)}</b><div class="muted">${p.e?'to '+fmtDate(p.e)+' ('+(Math.round((parse(p.e)-parse(p.s))/864e5)+1)+' days)':'still going'}</div></div><div class="row"><button class="btn ghost small" data-a="pRest" data-x="${p.id}">Mark prayers excused</button><button class="btn ghost small" data-a="pDel" data-x="${p.id}">x</button></div></div>`).join(''):`<div class="muted">No periods logged yet.</div>`)
+   +(ps.length?ps.map(p=>edItem('pd',p,`<b>${fmtDate(p.s)}</b><div class="muted">${p.e?'to '+fmtDate(p.e)+' ('+(Math.round((parse(p.e)-parse(p.s))/864e5)+1)+' days)':'still going'}</div><div style="margin-top:6px"><button class="btn ghost small" data-a="pRest" data-x="${p.id}">Mark prayers excused</button></div>`,'pDel')).join(''):`<div class="muted">No periods logged yet.</div>`)
    +`<div class="muted" style="margin-top:10px">"Mark prayers excused" marks those dates as excused on Today, and offers to add any Ramadan days to your make-up fasts. You decide what counts, the app applies no rulings. The excused days are stored outside the lock.</div>
    <div style="margin-top:10px"><button class="btn ghost small" data-a="cycleErase">Delete all cycle data</button></div></div>`;
   return out;
@@ -920,7 +922,7 @@ const SHOP_WORDS=[['Baby','diaper wipes formula cerelac baby'],['Art supplies','
   ['Veg and fruit','tomato onion potato carrot spinach coriander mint chilli lemon ginger garlic banana apple mango grape beans cabbage cauliflower brinjal okra pumpkin gourd capsicum cucumber vegetable fruit curry leaves']];
 function shopCat(n){n=n.toLowerCase();for(const [c,w] of SHOP_WORDS)if(w.split(' ').some(x=>n.includes(x)))return c;return 'Other'}
 function addShop(name,q){name=(name||'').trim();if(!name)return false;const sh=S.shop;if(sh.items.some(i=>!i.done&&i.t.toLowerCase()===name.toLowerCase()))return false;sh.items.push({id:'i'+Date.now()+Math.random().toString(36).slice(2,5),t:name,q:(q||'').trim(),c:shopCat(name),done:false});return true}
-function shopRow(i){return `<div class="line row">${tick(i.done,'shopTick',i.id)}<div class="grow ${i.done?'done':''}">${esc(i.t)}${i.q?` <span class="muted">${esc(i.q)}</span>`:''}</div><button class="chip" style="font-size:.7rem;padding:3px 8px" data-a="shopCat" data-x="${i.id}">${esc(i.c)}</button><button class="btn ghost small" data-a="shopDel" data-x="${i.id}">x</button></div>`}
+function shopRow(i){return `<div class="line row">${tick(i.done,'shopTick',i.id)}<div class="grow ${i.done?'done':''}">${esc(i.t)}${i.q?` <span class="muted">${esc(i.q)}</span>`:''}</div><button class="chip" style="font-size:.7rem;padding:3px 8px" data-a="shopCat" data-x="${i.id}">${esc(i.c)}</button><button class="btn ghost small" data-a="shopDel" data-x="${i.id}" aria-label="Delete" title="Delete">&times;</button></div>`}
 /* ---------- monthly list (batch 5) ---------- */
 const MONTHLY_STARTER={
  'Grains and pulses':['Chapati','Wheat flour','Maida','Rice flour','Moong dal','Tuvar dal','Chana dal','Suji','Cornflour','Rice','Basmati rice','Puttane'],
@@ -943,7 +945,7 @@ function vMonthly(){
   out+=`<div class="card"><div class="row sp"><h2>Monthly list</h2><span class="muted">${n} ticked</span></div><div class="muted">Tick what you need this month, then add it to the shopping list. You can edit, add and delete items any time.</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn small" data-a="mAdd">Add ticked to shopping list</button><button class="btn ghost small" data-a="mEdit">${ed?'Done editing':'Edit the list'}</button></div></div>`;
   SHOP_CATS.forEach((c,ci)=>{const g=M.filter(i=>i.c===c);if(!g.length)return;
     out+=`<div class="card"><div class="row sp"><h2>${esc(c)}</h2>${ed?'':`<div class="row" style="gap:6px"><button class="btn ghost small" data-a="mGroup" data-x="${ci}:1">All</button><button class="btn ghost small" data-a="mGroup" data-x="${ci}:0">None</button></div>`}</div>`+
-    g.map(i=>ed?`<div class="line row"><input type="text" class="grow" data-f="mm.${i.id}.t" value="${esc(i.t)}" aria-label="Item"><button class="btn ghost small" data-a="mDel" data-x="${esc(i.id)}">x</button></div>`:`<div class="line row">${tick(!!sel[i.id],'mSel',i.id)}<div class="grow">${esc(i.t)}${onList.has(i.t.toLowerCase())?' <span class="muted">on the list</span>':''}</div></div>`).join('')+`</div>`});
+    g.map(i=>ed?`<div class="line row"><input type="text" class="grow" data-f="mm.${i.id}.t" value="${esc(i.t)}" aria-label="Item"><button class="btn ghost small" data-a="mDel" data-x="${esc(i.id)}" aria-label="Delete" title="Delete">&times;</button></div>`:`<div class="line row">${tick(!!sel[i.id],'mSel',i.id)}<div class="grow">${esc(i.t)}${onList.has(i.t.toLowerCase())?' <span class="muted">on the list</span>':''}</div></div>`).join('')+`</div>`});
   out+=`<div class="card"><h2>Add to the monthly list</h2><input type="text" id="mmt" placeholder="Item"><div class="row" style="gap:8px;margin-top:8px"><select id="mmc">${SHOP_CATS.map((c,ci)=>`<option value="${ci}">${esc(c)}</option>`).join('')}</select><button class="btn small" data-a="mNew">Add</button></div></div>`;
   return out}
 function vShop(){
@@ -991,7 +993,7 @@ function vTrips(){
   const p=tripProgress(t),cats=[...new Set(t.items.map(i=>i.c))];
   return `<div class="row sp"><button class="btn ghost small" data-a="tripOpen" data-x="">&lt; All trips</button></div>
   <div class="card"><div class="row sp"><h2>${esc(t.name)}</h2><span class="muted">${p.d} of ${p.n} packed</span></div><div class="bar"><b style="width:${p.p}%"></b></div></div>`+
-  cats.map(c=>`<div class="card"><h2>${esc(c)}</h2>${t.items.map((i,ix)=>i.c===c?`<div class="line row">${tick(i.done,'tripTick',t.id+':'+ix)}<div class="grow ${i.done?'done':''}">${esc(i.t)}</div><button class="btn ghost small" data-a="tripItemDel" data-x="${t.id}:${ix}">x</button></div>`:'').join('')}</div>`).join('')+
+  cats.map(c=>`<div class="card"><h2>${esc(c)}</h2>${t.items.map((i,ix)=>i.c===c?`<div class="line row">${tick(i.done,'tripTick',t.id+':'+ix)}<div class="grow ${i.done?'done':''}">${esc(i.t)}</div><button class="btn ghost small" data-a="tripItemDel" data-x="${t.id}:${ix}" aria-label="Delete" title="Delete">&times;</button></div>`:'').join('')}</div>`).join('')+
   `<div class="card"><h2>Add an item</h2><div class="row"><input type="text" id="ti" placeholder="Item"><input type="text" id="tc" list="tcl" placeholder="Group" style="width:42%"><datalist id="tcl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div><div style="margin-top:8px"><button class="btn small" data-a="tripItemAdd" data-x="${t.id}">Add</button></div></div>
   <div class="wrapflex"><button class="btn ghost small" data-a="tripReset" data-x="${t.id}">Uncheck all</button><button class="btn ghost small" data-a="tripCopy" data-x="${t.id}">Copy as text</button><button class="btn ghost small" data-a="tripDup" data-x="${t.id}">Use as new trip</button><button class="btn ghost small" data-a="tripDel" data-x="${t.id}">Delete trip</button></div>
   <div class="muted" style="margin-top:8px">Rules for baby documents differ by airline and country. Check with the airline before you fly.</div>`;
@@ -1016,14 +1018,87 @@ function vBaby(){
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input type="date" id="gd" value="${todayStr()}"><input type="number" step="0.01" id="gw" placeholder="Weight, kg"><input type="number" step="0.1" id="gl" placeholder="Length, cm"><input type="number" step="0.1" id="gh" placeholder="Head, cm"></div>
   <input type="text" id="gn" placeholder="Note, for example: 6 month check-up" style="margin-top:8px"><div style="margin-top:8px"><button class="btn small" data-a="growthAdd">Save</button></div>`;
   for(const [k,l,u] of [['w','Weight','kg'],['l','Length','cm'],['h','Head','cm']]){const s=series(k);if(s.length)out+=`<h3>${l} (${u})${s.length?' &middot; latest '+s[s.length-1].v:''}</h3>${lineChart(s,u)}`}
-  out+=g.slice().reverse().map(x=>`<div class="line row sp"><div><b>${fmtDate(x.d)}</b><div class="muted">${[x.w?x.w+' kg':'',x.l?x.l+' cm':'',x.h?'head '+x.h+' cm':''].filter(Boolean).join(' &middot; ')}${x.n?' &middot; '+esc(x.n):''}</div></div><button class="btn ghost small" data-a="growthDel" data-x="${x.id}">x</button></div>`).join('');
+  out+=g.slice().reverse().map(x=>edItem('gr',x,`<b>${fmtDate(x.d)}</b><div class="muted">${[x.w?x.w+' kg':'',x.l?x.l+' cm':'',x.h?'head '+x.h+' cm':''].filter(Boolean).join(' &middot; ')}${x.n?' &middot; '+esc(x.n):''}</div>`,'growthDel')).join('');
   out+=`<div class="muted" style="margin-top:10px">These lines show how ${esc(bn)} is growing over time. Growth charts with percentiles are not included. Please ask your doctor how to read the numbers.</div></div>`;
-  out+=`<div class="card"><h2>${esc(bn)}: firsts</h2>`+S.milestones.slice().reverse().map(m=>`<div class="line row"><div class="grow"><b>${esc(m.t)}</b><div class="muted">${m.d}</div></div><button class="btn ghost small" data-a="msDel" data-x="${m.id}">x</button></div>`).join('')+
+  out+=`<div class="card"><h2>${esc(bn)}: firsts</h2>`+S.milestones.slice().reverse().map(m=>edItem('ms',m,`<b>${esc(m.t)}</b><div class="muted">${m.d}</div>`,'msDel')).join('')+
   `<div class="row" style="margin-top:12px"><input type="text" id="mt" placeholder="First crawl, first tooth, first word"><button class="btn small" data-a="msAdd">Save</button></div></div>`;
   const ap=(S.baby.appts||[]).slice().sort((p,q)=>p.d<q.d?-1:1);
   out+=`<div class="card"><h2>${esc(bn)}: check-ups</h2><div class="muted">Type the dates your doctor gives. The next one shows on Today.</div><div style="margin:8px 0"><button class="btn small" data-a="tab" data-x="vax">Open the vaccine card</button></div>`+
-  ap.map(a=>`<div class="line row"><div class="grow"><b>${esc(a.t)}</b><div class="muted">${a.d}</div></div><button class="btn ghost small" data-a="apptDel" data-x="${a.id}">x</button></div>`).join('')+
+  ap.map(a=>edItem('ap',a,`<b>${esc(a.t)}</b><div class="muted">${a.d}</div>`,'apptDel')).join('')+
   `<div style="margin-top:12px"><input type="text" id="at" placeholder="Check-up or vaccine"><div class="row" style="margin-top:8px"><input type="date" id="ad"><button class="btn small" data-a="apptAdd">Add</button></div></div></div>`;
+  return out;
+}
+
+/* ---------- batch 7: undo, edit rows, current-year helpers, profile, settings, more ---------- */
+const curYear=()=>+todayStr().slice(0,4);
+const yrSel=()=>+(UI.yr||curYear());
+const DRE=/^\d{4}-\d{2}-\d{2}$/;
+/* undo: the last 30 changes are kept in memory while the app is open */
+const UNDO=[];
+const NOSNAP=/^(pinKey|rec(Unlock|Toggle)|doSetup|sec[A-Z]|gate|lock|unlock|export|import|undo)/;
+const SHOWUNDO=/Del|Remove|Clear|Erase|Undo|Today|pStart|pEnd|pUn|Made|Seed|ToList|Rest|Match|Reset/;
+const QUIET=new Set(['tab','dayshift','weekshift','monthshift','daytoday','prayer','extra','rest','water','sleep','mood','habit','quran','ad','cnt','task','tasbih','tasbihReset','fast','fastToggle','sunnahToggle','heat','uiset','uitoggle','goal','stepTick','supTick','shopTick','tripTick','homeTick','rtTick','rtInc','vaxToggle','mSel','mGroup','rate','again','cshow','ashow','lsub','jsub','jmood','jtag','jstar','cflow','csym','cpp','verses','tabToggle','todayMove','todayHide','shtoggle','zBasis','zMetals','mOpen','mEdit','rtEdit','homeEdit','edOpen','yearshift','yearthis','psub','ssub','expMonth','cmonth','cday','jmonth','jday','jrev','jswap','lopen','tripOpen','mealshift','shweek','accentClear','motNext','hard','jedit','cshow']);
+function snapState(){try{return JSON.stringify([S,(VK&&P)?P:null])}catch(e){return ''}}
+const UL={vaxToday:'Marked as given',vaxUndo:'Marked as not given',vaxDueClear:'Date cleared',pStart:'Period start saved',pEnd:'Period end saved',pUnstart:'Start removed',pUnend:'End cleared',cClearDay:'Day cleared'};
+const undoLabel=a=>UL[a]||(/Del|Remove|Erase/.test(a)?'Deleted':/Clear|Reset/.test(a)?'Cleared':'Saved');
+function undoToast(msg){let e=document.getElementById('utoast');if(!e){e=document.createElement('div');e.id='utoast';e.className='utoast';document.body.appendChild(e)}
+  e.innerHTML='<span>'+esc(msg)+'</span><button class="btn small" data-a="undo">Undo</button>';e.classList.add('show');clearTimeout(undoToast.t);undoToast.t=setTimeout(()=>e.classList.remove('show'),9000)}
+function hideUndoToast(){const e=document.getElementById('utoast');if(e)e.classList.remove('show')}
+function cycTidy(k){const l=P.cycle.log[k];if(l&&!(l.flow>0)&&!(l.sym&&l.sym.length)&&!l.note)delete P.cycle.log[k]}
+function cycFix(sel,lg){const C=P.cycle,st=C.periods.some(p=>p.s===sel),en=C.periods.some(p=>p.e===sel),has=!!lg&&((lg.flow>0)||(lg.sym&&lg.sym.length)||lg.note);
+  if(!st&&!en&&!has)return '';
+  return `<div class="wrapflex" style="margin-top:8px">${st?'<button class="btn ghost small" data-a="pUnstart">Remove this start</button>':''}${en?'<button class="btn ghost small" data-a="pUnend">Clear the end</button>':''}${has?'<button class="btn ghost small" data-a="cClearDay">Clear this day</button>':''}</div>`}
+function undoCard(){const n=UNDO.length;return `<div class="card"><h2>Undo</h2><div class="muted">Brings back the last change you made, up to 30 steps. The list is cleared when you close the app. Changes in the locked journal, letters and cycle pages can be undone only while the app is unlocked.</div><div style="margin-top:8px"><button class="btn small" data-a="undo" ${n?'':'disabled style="opacity:.4"'}>${n?'Undo last change ('+n+')':'Nothing to undo'}</button></div></div>`}
+/* photos are deleted 30 seconds after the entry is removed, so Undo can still bring them back */
+function photoRef(id){const q='"'+id+'"';try{if(JSON.stringify(S).includes(q))return true;if(String(id)[0]==='e'&&!(VK&&P))return true;return !!(P&&JSON.stringify(P).includes(q))}catch(e){return true}}
+function delPhotoLater(id){if(!id)return;setTimeout(()=>{if(!photoRef(id))PH.del(id)},30000)}
+
+/* edit rows for saved entries */
+const ED={
+ exp:{get:id=>expState().items.find(i=>i.id===id),f:[['d','date','Date'],['a','num','Amount'],['c','cat'],['n','text','Note']]},
+ gr:{get:id=>(S.baby.growth||[]).find(i=>i.id===id),f:[['d','date','Date'],['w','num0','Weight, kg'],['l','num0','Length, cm'],['h','num0','Head, cm'],['n','text','Note']]},
+ ms:{get:id=>S.milestones.find(i=>i.id===id),f:[['t','text','What happened'],['d','date','Date']]},
+ ap:{get:id=>(S.baby.appts||[]).find(i=>i.id===id),f:[['t','text','Check-up or vaccine'],['d','date','Date']]},
+ ch:{get:id=>(S.ram.charity||[]).find(i=>i.id===id),f:[['note','text','What and to whom'],['amt','text','Amount'],['d','date','Date']]},
+ zl:{get:id=>P&&P.zakat&&P.zakat.log.find(i=>i.id===id),f:[['d','date','Date'],['a','num','Amount'],['n','text','Note']]},
+ pd:{get:id=>P&&P.cycle.periods.find(i=>i.id===id),f:[['s','date','Start'],['e','date','End (leave empty if still going)']]}};
+function edInput(kind,it,key,type,ph){const nm=`data-f="ed.${kind}.${it.id}.${key}"`,v=it[key]==null?'':it[key];
+  if(type==='date')return `<label class="small">${esc(ph||'Date')}</label><input type="date" ${nm} value="${esc(v)}">`;
+  if(type==='cat')return `<label class="small">Category</label><select ${nm}>${EXP_CATS.concat(expState().cats).map(c=>`<option ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
+  if(type==='num'||type==='num0')return `<label class="small">${esc(ph||'Amount')}</label><input type="number" step="0.01" inputmode="decimal" ${nm} value="${esc(v)}">`;
+  return `<label class="small">${esc(ph||'Note')}</label><input type="text" ${nm} value="${esc(v)}">`}
+function edItem(kind,it,view,del){const k=kind+':'+it.id;
+  if(UI.ed===k)return `<div class="vx">${ED[kind].f.map(([key,type,ph])=>edInput(kind,it,key,type,ph)).join('')}<div class="row" style="gap:8px;margin-top:10px"><button class="btn small" data-a="edOpen" data-x="${k}">Done</button><button class="btn ghost small" data-a="${del}" data-x="${esc(it.id)}">Delete</button></div></div>`;
+  return `<div class="line row sp"><div class="grow">${view}</div><div class="row" style="gap:6px;flex-shrink:0"><button class="btn ghost small" data-a="edOpen" data-x="${k}">Edit</button><button class="btn ghost small" data-a="${del}" data-x="${esc(it.id)}">Delete</button></div></div>`}
+function edField(f,v){const [,kind,id,key]=f.split('.'),c=ED[kind],it=c&&c.get(id),spec=c&&c.f.find(x=>x[0]===key);if(!it||!spec)return;const ty=spec[1];
+  if(ty==='date'){if(DRE.test(v)){if(kind==='exp'&&key==='d')UI.em=v.slice(0,7);if(kind==='pd'&&key==='s'&&it.e&&v>it.e)return;if(kind==='pd'&&key==='e'&&v<it.s)return;it[key]=v}else if(v===''&&kind==='pd'&&key==='e')it.e=''}
+  else if(ty==='num'){const n=parseFloat(v);if(isFinite(n)&&n>0)it[key]=n}
+  else if(ty==='num0'){if(v==='')it[key]='';else{const n=parseFloat(v);if(isFinite(n)&&n>0)it[key]=n}}
+  else if(ty==='cat')it[key]=String(v).slice(0,40);
+  else it[key]=String(v).slice(0,120)}
+
+function vProfile(){
+  const sub=UI.psub||'me',bn=S.baby.name||'Baby';
+  let out=`<h1>Profile</h1>`+subSeg(sub,[['me','Me'],['baby',esc(bn)]],'psub');
+  if(sub==='baby'){
+    out+=`<div class="card"><h2>${esc(bn)}</h2><label class="small">Baby's name</label><input type="text" data-f="s.baby.name" value="${esc(S.baby.name)}"><label class="small">Baby's date of birth</label><input type="date" data-f="s.baby.dob" data-rr="1" value="${esc(S.baby.dob)}">
+    <div class="muted" style="margin-top:8px">${S.baby.dob?esc(babyAgeText(todayStr())):'Add the date of birth to see the age and the vaccine due dates.'}</div></div>
+    <div class="card"><h2>Open</h2><div class="wrapflex"><button class="btn small" data-a="tab" data-x="baby">Growth, firsts, check-ups</button><button class="btn small" data-a="tab" data-x="vax">Vaccines</button><button class="btn small" data-a="tab" data-x="bcare">Baby care</button></div></div>`;
+    return out}
+  const yr=curYear();
+  out+=`<div class="card"><h2>About me</h2><label class="small">My name</label><input type="text" data-f="s.name" value="${esc(S.name)}">
+  <label class="small">Glasses of water a day</label><input type="number" min="1" max="20" data-f="s.set.waterGoal" value="${S.set.waterGoal}"></div>`;
+  out+=`<div class="card"><h2>My vision</h2><div style="white-space:pre-wrap">${esc(S.vision.text)||'<span class="muted">Not written yet.</span>'}</div><div style="margin-top:10px"><button class="btn ghost small" data-a="editVision">Write it again</button></div></div>`;
+  out+=`<div class="card"><h2>Goals</h2>`;
+  for(const a of AREAS)out+=goalCards(a);
+  if(!S.goals.length)out+=`<div class="muted">No goals yet. Add the first one below.</div>`;
+  out+=`<div class="row" style="margin-top:12px"><select id="ga" style="width:40%">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><input type="text" id="gt" placeholder="A goal for ${yr}"><button class="btn small" data-a="goalAdd">Add</button></div></div>`;
+  out+=`<div class="card"><h2>My habits</h2>`+S.habits.map((h,i)=>`<div class="line row"><input type="text" data-f="s.habits.${i}.name" value="${esc(h.name)}"><button class="btn ghost small" data-a="habitDel" data-x="${h.id}" aria-label="Delete" title="Delete">&times;</button></div>`).join('')+
+  `<div class="row" style="margin-top:12px"><input type="text" id="ht" placeholder="New habit"><button class="btn small" data-a="habitAdd">Add</button></div></div>`;
+  out+=`<div class="card"><h2>My reasons</h2><div class="muted">Why I do all this. They come up as daily reminders on Today.</div>`+
+  S.reasons.map((r,i)=>`<div class="line row"><input type="text" class="grow" data-f="s.reasons.${i}.t" value="${esc(r.t)}"><button class="btn ghost small" data-a="reasonDel" data-x="${r.id}" aria-label="Delete" title="Delete">&times;</button></div>`).join('')+
+  `<div class="row" style="margin-top:12px"><input type="text" id="rt" placeholder="Write a reason"><button class="btn small" data-a="reasonAdd">Add</button></div>
+  <label class="small">A note to myself for hard days</label><textarea data-f="s.kind" placeholder="Write something kind, as you would to a friend">${esc(S.kind)}</textarea></div>`;
   return out;
 }
 
@@ -1055,7 +1130,7 @@ function vRamadan(){
     <div class="row sp" style="margin-top:8px"><span>Pages today</span>${stepper(d.quran||0,'quran','',' p')}</div></div>`;
     out+=`<div class="card"><h2>Today's reflection</h2><input type="text" data-f="day.ramNote" value="${esc(d.ramNote)}" placeholder="One line about today"></div>`}
   const ch=(S.ram.charity||[]).slice().reverse();
-  out+=`<div class="card"><h2>Charity</h2><div class="muted">A private log. It never goes on the share card.</div>`+ch.map(c=>`<div class="line row"><div class="grow"><b>${esc(c.note)}</b><div class="muted">${c.d}${c.amt?' &middot; '+esc(c.amt):''}</div></div><button class="btn ghost small" data-a="charDel" data-x="${c.id}">x</button></div>`).join('')+
+  out+=`<div class="card"><h2>Charity</h2><div class="muted">A private log. It never goes on the share card.</div>`+ch.map(c=>edItem('ch',c,`<b>${esc(c.note)}</b><div class="muted">${c.d}${c.amt?' &middot; '+esc(c.amt):''}</div>`,'charDel')).join('')+
   `<div style="margin-top:10px"><input type="text" id="chn" placeholder="What and to whom"><div class="row" style="margin-top:8px"><input type="text" id="cha" placeholder="Amount (optional)"><button class="btn small" data-a="charAdd">Add</button></div></div></div>`;
   const mk=Object.values(S.days).filter(x=>x.fast==='makeup').length,owed=Math.max(0,(+S.makeup.owed||0)-mk);
   out+=`<div class="card"><h2>Make-up fasts</h2><div class="big">${owed}</div><div class="muted">still owed. Set the number in Faith.</div></div>`;
@@ -1106,11 +1181,16 @@ function vShare(){
 
 /* ---------- more hub ---------- */
 function vMore(){
-  const tiles=[['week','Week','Your week in one table'],['year','Year','Heatmap and goals'],['baby',(S.baby.name||'Baby'),'Growth, firsts, check-ups'],['care','Self-care','Skincare and routines'],['bcare','Baby care','Routine and charts'],['share','Share my week','A card for friends'],['ramadan','Ramadan','Countdown, Quran plan, charity'],['vax','Vaccines','IAP card, due dates'],['expenses','Expenses','Spending and budget'],['zakat','Zakat','Private yearly sums'],['me','Settings','Look, lock, prayer times, backup']];
-  return `<h1>More</h1><div class="tiles">${tiles.map(t=>`<button class="tile" data-a="tab" data-x="${t[0]}"><svg viewBox="0 0 24 24">${ICONS[t[0]]}</svg><b>${esc(t[1])}</b><span>${t[2]}</span></button>`).join('')}</div>`;
-}
+  const secs=[['Me',[['profile','Profile','Vision, goals, habits, baby'],['care','Self-care','Skincare and routines'],['week','Week','Your week in one table'],['year','Year','Heatmap and monthly review']]],
+   ['Baby',[['baby',(S.baby.name||'Baby'),'Growth, firsts, check-ups'],['bcare','Baby care','Routine and charts'],['vax','Vaccines','IAP card, due dates']]],
+   ['Faith and giving',[['ramadan','Ramadan','Countdown, Quran plan, charity'],['zakat','Zakat','Private yearly sums']]],
+   ['Money and sharing',[['expenses','Expenses','Spending and budget'],['share','Share my week','A card for friends']]],
+   ['App',[['me','Settings','Look, prayer times, lock, backup']]]];
+  return `<h1>More</h1>`+secs.map(([h,ts])=>`<h3 style="margin:18px 0 6px">${h}</h3><div class="tiles">${ts.map(t=>`<button class="tile" data-a="tab" data-x="${t[0]}"><svg viewBox="0 0 24 24">${ICONS[t[0]]}</svg><b>${esc(t[1])}</b><span>${t[2]}</span></button>`).join('')}</div>`).join('')}
+
+
 /* my duas (Faith tab) */
-function duaCard(){return `<div class="card"><h2>My duas and dhikr</h2><div class="muted">Your own list, in your words.</div>`+(S.duas||[]).map(x=>`<div class="line row"><div class="grow" style="white-space:pre-wrap">${esc(x.t)}</div><button class="btn ghost small" data-a="duaDel" data-x="${x.id}">x</button></div>`).join('')+`<div style="margin-top:10px"><textarea id="dut" placeholder="Write or paste a dua" style="min-height:70px"></textarea><div style="margin-top:8px"><button class="btn small" data-a="duaAdd">Add</button></div></div></div>`}
+function duaCard(){return `<div class="card"><h2>My duas and dhikr</h2><div class="muted">Your own list, in your words.</div>`+(S.duas||[]).map(x=>`<div class="line row"><div class="grow" style="white-space:pre-wrap">${esc(x.t)}</div><button class="btn ghost small" data-a="duaDel" data-x="${x.id}" aria-label="Delete" title="Delete">&times;</button></div>`).join('')+`<div style="margin-top:10px"><textarea id="dut" placeholder="Write or paste a dua" style="min-height:70px"></textarea><div style="margin-top:8px"><button class="btn small" data-a="duaAdd">Add</button></div></div></div>`}
 /* Today: Ramadan card */
 function ramadanTodayCard(){const ri=ramadanInfo();if(!ri||!ri.on)return '';const d=dget(UI.date);
   return `<div class="card"><div class="row sp"><h2>Ramadan, day ${ri.day}</h2><button class="btn ghost small" data-a="tab" data-x="ramadan">Open</button></div><div id="cd2">${fastCountdown()}</div>
@@ -1178,8 +1258,8 @@ function vVax(){
     let chip='';if(!st.reqLeft&&st.given)chip='<span class="chip on">Done</span>';else if(du)chip='<span class="chip">'+(du<t?'':'Due ')+fmtDate(du)+'</span>';
     out+=`<div class="card"><button class="row sp" style="width:100%;background:none;border:0;color:inherit;padding:0;text-align:left" data-a="vaxToggle" data-x="${g.id}"><div><h2 style="margin:0">${esc(g.l)}</h2><div class="muted">${st.given} of ${st.total} given</div></div>${chip}</button>`;
     if(open){
-      out+=`<div style="margin-top:10px"><label class="small">Due on (doctor's date, optional)</label><input type="date" data-f="vg.${g.id}.due" data-rr="1" value="${esc(gd.due||'')}"></div>`;
-      out+=g.it.map(i=>{const v=vxGet(i[0]);return `<div class="vx"><div class="row sp"><b>${esc(i[1])}</b>${v.g?'<span class="chip on">Given</span>':`<button class="btn ghost small" data-a="vaxToday" data-x="${i[0]}">Given today</button>`}</div>
+      out+=`<div style="margin-top:10px"><label class="small">Due on (doctor's date, optional)</label><div class="row" style="gap:8px"><input type="date" data-f="vg.${g.id}.due" data-rr="1" value="${esc(gd.due||'')}">${gd.due?`<button class="btn ghost small" data-a="vaxDueClear" data-x="${g.id}">Clear</button>`:''}</div></div>`;
+      out+=g.it.map(i=>{const v=vxGet(i[0]);return `<div class="vx"><div class="row sp"><b>${esc(i[1])}</b>${v.g?`<span class="row" style="gap:6px"><span class="chip on">Given</span><button class="btn ghost small" data-a="vaxUndo" data-x="${i[0]}">Not given</button></span>`:`<button class="btn ghost small" data-a="vaxToday" data-x="${i[0]}">Given today</button>`}</div>
         <div class="row" style="gap:8px;margin-top:6px"><input type="date" data-f="vx.${i[0]}.g" data-rr="1" value="${esc(v.g||'')}" aria-label="Given on"><input type="text" data-f="vx.${i[0]}.b" placeholder="Batch" value="${esc(v.b||'')}" aria-label="Batch"></div></div>`}).join('');
       out+=`<div style="margin-top:10px"><label class="small">At this visit (optional)</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><input type="number" step="0.01" data-f="vg.${g.id}.w" placeholder="kg" value="${esc(gd.w==null?'':gd.w)}"><input type="number" step="0.1" data-f="vg.${g.id}.h" placeholder="Height cm" value="${esc(gd.h==null?'':gd.h)}"><input type="number" step="0.1" data-f="vg.${g.id}.c" placeholder="Head cm" value="${esc(gd.c==null?'':gd.c)}"></div></div>`;
     }
@@ -1208,9 +1288,9 @@ function vExpenses(){
   out+=`<div style="margin-top:10px"><label class="small">Monthly budget (optional)</label><input type="number" step="1" data-f="s.exp.budget" inputmode="decimal" value="${esc(E.budget)}" placeholder="&#8377;"></div></div>`;
   const keys=Object.keys(by).sort((a,b)=>by[b]-by[a]);
   if(keys.length)out+=`<div class="card"><h2>Where it went</h2>`+keys.map(k=>`<div style="margin:8px 0"><div class="row sp"><span>${esc(k)}</span><b>${inr(by[k])}</b></div><div class="bar"><b style="width:${tot?Math.max(3,Math.round(by[k]/tot*100)):0}%"></b></div></div>`).join('')+`</div>`;
-  out+=`<div class="card"><h2>Entries</h2>`+(items.length?items.map(x=>`<div class="line row sp"><div><b>${inr(x.a)}</b> <span class="muted">${esc(x.c)}</span><div class="muted">${fmtDate(x.d)}${x.n?' &middot; '+esc(x.n):''}</div></div><button class="btn ghost small" data-a="expDel" data-x="${esc(x.id)}">x</button></div>`).join(''):'<div class="muted">Nothing saved for this month.</div>')+
+  out+=`<div class="card"><h2>Entries</h2>`+(items.length?items.map(x=>edItem('exp',x,`<b>${inr(x.a)}</b> <span class="muted">${esc(x.c)}</span><div class="muted">${fmtDate(x.d)}${x.n?' &middot; '+esc(x.n):''}</div>`,'expDel')).join(''):'<div class="muted">Nothing saved for this month.</div>')+
    (items.length?`<div style="margin-top:10px"><button class="btn ghost small" data-a="expCopy">Copy this month as text</button></div>`:'')+`</div>`;
-  out+=`<div class="card"><h2>My categories</h2><div class="muted">Add your own, for example Dawah, Gifts, Painting.</div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">${E.cats.map(c=>`<span class="chip">${esc(c)} <button class="btn ghost small" style="padding:0 6px" data-a="expDelCat" data-x="${esc(c)}">x</button></span>`).join('')}</div><div class="row" style="margin-top:8px"><input type="text" id="ecn" placeholder="New category"><button class="btn small" data-a="expAddCat">Add</button></div></div>`;
+  out+=`<div class="card"><h2>My categories</h2><div class="muted">Add your own, for example Dawah, Gifts, Painting.</div><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">${E.cats.map(c=>`<span class="chip">${esc(c)} <button class="btn ghost small" style="padding:0 6px" data-a="expDelCat" data-x="${esc(c)}" aria-label="Delete" title="Delete">&times;</button></span>`).join('')}</div><div class="row" style="margin-top:8px"><input type="text" id="ecn" placeholder="New category"><button class="btn small" data-a="expAddCat">Add</button></div></div>`;
   return out;
 }
 
@@ -1247,7 +1327,7 @@ function vZakat(){
    <div class="row" style="margin-top:10px"><div class="grow">Count my gold and silver in the total</div>${tick(z.metals,'zMetals','')}</div><div class="muted">Opinions differ on jewellery that is worn. Ask your teacher.</div>
    <div style="margin-top:10px">${num('debt','What I owe and must pay now, &#8377;')}</div></div>`;
   out+=`<div class="card"><h2>Result</h2><div id="zres">${zakatResult()}</div></div>`;
-  out+=`<div class="card"><h2>What I have given</h2>`+(z.log||[]).slice().sort((a,b)=>a.d<b.d?1:-1).map(x=>`<div class="line row sp"><div><b>${inr(x.a)}</b><div class="muted">${fmtDate(x.d)}${x.n?' &middot; '+esc(x.n):''}</div></div><button class="btn ghost small" data-a="zLogDel" data-x="${esc(x.id)}">x</button></div>`).join('')+
+  out+=`<div class="card"><h2>What I have given</h2>`+(z.log||[]).slice().sort((a,b)=>a.d<b.d?1:-1).map(x=>edItem('zl',x,`<b>${inr(x.a)}</b><div class="muted">${fmtDate(x.d)}${x.n?' &middot; '+esc(x.n):''}</div>`,'zLogDel')).join('')+
    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><input type="number" step="any" id="zla" placeholder="Amount, &#8377;" inputmode="decimal"><input type="date" id="zld" value="${todayStr()}"></div><input type="text" id="zln" placeholder="Note, for example: to whom or for what" style="margin-top:8px"><div style="margin-top:8px"><button class="btn small" data-a="zLogAdd">Save</button></div></div>`;
   out+=`<div class="muted">Nisab figures: silver 612.36 g and gold 87.48 g, 2.5% after a full lunar year, as given in the Hanafi answers listed in Settings, About the religious content. This page is not a fatwa.</div><div style="margin-top:10px"><button class="btn ghost small" data-a="lock">Lock now</button></div>`;
   return out;
@@ -1319,7 +1399,7 @@ function rtRow(k,it,date,ed){
 function rtUseBy(p){if(!p.o)return '';const d=parse(p.o);d.setMonth(d.getMonth()+p.m);return ymd(d)}
 function rtProds(k){const R=rtState(k),today=todayStr();
   return `<div class="card"><h2>${k==='care'?'Product shelf':'Creams and supplies'}</h2><div class="muted">Add the date you opened a product and how many months it lasts after opening (often printed on the jar). The page works out the use-by date.</div>`+
-  R.prods.map(p=>{const ub=rtUseBy(p),late=ub&&ub<today,soon=ub&&!late&&ub<=addDays(today,30);return `<div class="line row sp"><div class="grow">${esc(p.n)}<div class="muted">${p.o?'Opened '+fmtDate(p.o)+', '+p.m+' months, use by '+fmtDate(ub):'Opened date not set'}${late?' - past the use-by date':soon?' - use soon':''}</div></div><button class="btn ghost small" data-a="rtProdDel" data-x="${k}:${esc(p.id)}">x</button></div>`}).join('')+
+  R.prods.map(p=>{const ub=rtUseBy(p),late=ub&&ub<today,soon=ub&&!late&&ub<=addDays(today,30);return `<div class="line row sp"><div class="grow">${esc(p.n)}<div class="muted">${p.o?'Opened '+fmtDate(p.o)+', '+p.m+' months, use by '+fmtDate(ub):'Opened date not set'}${late?' - past the use-by date':soon?' - use soon':''}</div></div><button class="btn ghost small" data-a="rtProdDel" data-x="${k}:${esc(p.id)}" aria-label="Delete" title="Delete">&times;</button></div>`}).join('')+
   `<input type="text" id="rpn_${k}" placeholder="Product name" style="margin-top:10px"><div class="row" style="gap:8px;margin-top:8px"><input type="date" id="rpo_${k}" aria-label="Opened on"><input type="number" id="rpm_${k}" value="12" min="1" max="60" style="width:70px" aria-label="Months"><span class="muted">months</span></div><div style="margin-top:8px"><button class="btn small" data-a="rtProdAdd" data-x="${k}">Add product</button></div></div>`}
 function rtChart(k){const R=rtState(k),its=R.items.filter(i=>i.f==='day');if(!its.length)return '';
   const today=todayStr(),days=[...Array(14)].map((_,i)=>addDays(today,i-13)),g='display:grid;grid-template-columns:minmax(70px,1.5fr) repeat(14,1fr);gap:3px;align-items:center';
@@ -1377,7 +1457,7 @@ function gateCard(){if(!GATE.h)return '';return `<div class="card"><h2>Access co
 function render(){
   if(GATED)return;
   applyTheme();
-  const views={today:vToday,care:()=>vRoutine('care'),bcare:()=>vRoutine('bcare'),journal:vJournal,faith:vFaith,create:vCreate,lists:vLists,more:vMore,week:vWeek,year:vYear,baby:vBaby,share:vShare,ramadan:vRamadan,me:vMe,vax:vVax,expenses:vExpenses,zakat:vZakat};
+  const views={today:vToday,care:()=>vRoutine('care'),bcare:()=>vRoutine('bcare'),journal:vJournal,faith:vFaith,create:vCreate,lists:vLists,more:vMore,week:vWeek,year:vYear,baby:vBaby,share:vShare,ramadan:vRamadan,me:vMe,profile:vProfile,vax:vVax,expenses:vExpenses,zakat:vZakat};
   if(S.set.ui.tabs[UI.tab]===false)UI.tab='today';
   const enter=UI.enter&&animLevel()!=='off';UI.enter=false;
   const locked=UI.locked&&hasVault()&&!VK;
@@ -1397,6 +1477,17 @@ setInterval(()=>{const e=$('#cd');if(e&&UI.date===todayStr())e.textContent=cdTex
 /* ---------- actions ---------- */
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const A={
+  undo(){const sn=UNDO.pop();if(!sn){toast('Nothing to undo');return 'norender'}
+    try{const [a,b]=JSON.parse(sn,clean);S=mergeState(a);if(b&&VK&&P)P=b}catch(e){toast('Could not undo');return 'norender'}
+    hideUndoToast();toast('Undone')},
+  edOpen(x){UI.ed=UI.ed===x?null:x},
+  yearshift(x){UI.yr=+x===0?curYear():yrSel()+(+x>0?1:-1)},
+  psub(x){UI.psub=x==='baby'?'baby':'me'},
+  vaxUndo(x){if(!/^[a-z0-9]+$/.test(x)||!S.vax||!S.vax[x])return 'norender';S.vax[x].g='';toast('Marked as not given')},
+  vaxDueClear(x){if(!/^[a-z0-9]+$/.test(x)||!S.vaxg||!S.vaxg[x])return 'norender';S.vaxg[x].due=''},
+  pUnstart(){const d=UI.cdate||todayStr();P.cycle.periods=P.cycle.periods.filter(p=>p.s!==d)},
+  pUnend(){const d=UI.cdate||todayStr();P.cycle.periods.forEach(p=>{if(p.e===d)p.e=''})},
+  cClearDay(){delete P.cycle.log[UI.cdate||todayStr()]},
   tab(x){UI.tab=x;UI.enter=true;UI.prevRing=0;window.scrollTo(0,0)},
   dayshift(x){UI.date=addDays(UI.date,+x)},
   daytoday(){UI.date=todayStr()},
@@ -1453,7 +1544,7 @@ const A={
     P.journal.push({id:'j'+Date.now(),d:todayStr(),t,m,tags:(UI.jtags||[]).slice(),star:false,q:jPrompt()});UI.jtags=[];UI.jmood=null;UI.jp=(UI.jp||0)+1;toast('Saved')},
   jstar(x){const e=P.journal.find(i=>i.id===x);if(e)e.star=!e.star},
   jedit(x){UI.jedit=UI.jedit===x?null:x},
-  jdel(x){if(!confirm('Delete this entry?'))return 'norender';const e=P.journal.find(i=>i.id===x);P.journal=P.journal.filter(i=>i.id!==x);if(e&&e.photo){const ph=e.photo;flushPriv().then(ok=>{if(ok)PH.del(ph)})}},
+  jdel(x){if(!confirm('Delete this entry?'))return 'norender';const e=P.journal.find(i=>i.id===x);P.journal=P.journal.filter(i=>i.id!==x);if(e&&e.photo){const ph=e.photo;flushPriv().then(ok=>{if(ok)delPhotoLater(ph)})}},
   jmonth(x){UI.jm=monthShift(UI.jm,+x);UI.jday=null},
   jday(x){UI.jday=UI.jday===x?null:x},
   jrev(){UI.jrev=!UI.jrev},
@@ -1465,10 +1556,10 @@ const A={
   /* --- cycle --- */
   cmonth(x){UI.cm=monthShift(UI.cm,+x)},cday(x){UI.cdate=x},
   cpp(){P.cycle.pp=P.cycle.pp===false},
-  pStart(){const d=UI.cdate||todayStr();if(!P.cycle.periods.some(p=>p.s===d))P.cycle.periods.push({id:'p'+Date.now(),s:d,e:''})},
+  pStart(){const d=UI.cdate||todayStr();if(d>todayStr()){toast('That day has not come yet');return 'norender'}if(P.cycle.periods.some(p=>p.s===d)){toast('Already marked as a start');return 'norender'}P.cycle.periods.push({id:'p'+Date.now(),s:d,e:''})},
   pEnd(){const d=UI.cdate||todayStr();const o=P.cycle.periods.filter(p=>p.s<=d&&!p.e).sort((a,b)=>a.s<b.s?1:-1)[0];if(o)o.e=d;else toast('Start a period first')},
-  cflow(x){const k=UI.cdate||todayStr(),l=P.cycle.log[k]=P.cycle.log[k]||{};l.flow=+x},
-  csym(x){const k=UI.cdate||todayStr(),l=P.cycle.log[k]=P.cycle.log[k]||{};const s=l.sym=l.sym||[],i=s.indexOf(x);if(i<0)s.push(x);else s.splice(i,1)},
+  cflow(x){const k=UI.cdate||todayStr(),l=P.cycle.log[k]=P.cycle.log[k]||{};l.flow=(+x>0&&l.flow===+x)?0:+x;cycTidy(k)},
+  csym(x){const k=UI.cdate||todayStr(),l=P.cycle.log[k]=P.cycle.log[k]||{};const s=l.sym=l.sym||[],i=s.indexOf(x);if(i<0)s.push(x);else s.splice(i,1);cycTidy(k)},
   pDel(x){if(confirm('Remove this period?'))P.cycle.periods=P.cycle.periods.filter(p=>p.id!==x)},
   pRest(x){const p=P.cycle.periods.find(i=>i.id===x);if(!p)return 'norender';const end=p.e||p.s;let n=0,rm=0;
     for(let k=p.s;k<=end;k=addDays(k,1)){n++;const h=hijri(k);if(h&&h.m===9)rm++}
@@ -1562,12 +1653,12 @@ const A={
   create(){const d=day(UI.date);d.create=!d.create},
   dishAdd(x){const t=$('#dn').value.trim();if(!t)return;S.create.dishes.push({id:'d'+Date.now(),name:t,status:x,date:x==='tried'?todayStr():''});UI.cshow=x},
   dishMade(x){const d=S.create.dishes.find(i=>i.id===x);if(d){d.status='tried';d.date=todayStr()}UI.cshow='tried'},
-  dishDel(x){if(!confirm('Remove this dish?'))return;const d=S.create.dishes.find(i=>i.id===x);if(d&&d.photo)PH.del(d.photo);S.create.dishes=S.create.dishes.filter(i=>i.id!==x)},
+  dishDel(x){if(!confirm('Remove this dish?'))return;const d=S.create.dishes.find(i=>i.id===x);if(d&&d.photo)delPhotoLater(d.photo);S.create.dishes=S.create.dishes.filter(i=>i.id!==x)},
   rate(x){const [id,n]=x.split(':');const d=S.create.dishes.find(i=>i.id===id);if(d)d.rating=d.rating===+n?0:+n},
   again(x){const [id,v]=x.split(':');const d=S.create.dishes.find(i=>i.id===id);if(d)d.again=d.again===v?'':v},
   artAdd(){const t=$('#at2').value.trim();if(!t)return;S.create.art.push({id:'a'+Date.now(),title:t,medium:$('#am').value,size:$('#as').value.trim(),status:'idea',start:'',end:'',notes:''});UI.ashow='idea'},
   artStatus(x){const [id,s]=x.split(':');const a=S.create.art.find(i=>i.id===id);if(!a)return;a.status=s;if(s==='wip'&&!a.start)a.start=todayStr();if(s==='done'){a.end=todayStr();if(!a.start)a.start=todayStr()}if(s!=='done')a.end='';UI.ashow=s},
-  artDel(x){if(!confirm('Remove this art entry?'))return;const a=S.create.art.find(i=>i.id===x);if(a&&a.photo)PH.del(a.photo);S.create.art=S.create.art.filter(i=>i.id!==x)},
+  artDel(x){if(!confirm('Remove this art entry?'))return;const a=S.create.art.find(i=>i.id===x);if(a&&a.photo)delPhotoLater(a.photo);S.create.art=S.create.art.filter(i=>i.id!==x)},
   supAdd(){const t=$('#st2').value.trim();if(!t)return;S.create.supplies.push({id:'s'+Date.now(),t,got:false})},
   supTick(x){const s=S.create.supplies.find(i=>i.id===x);if(s)s.got=!s.got},
   supDel(x){S.create.supplies=S.create.supplies.filter(i=>i.id!==x)},
@@ -1604,7 +1695,7 @@ const A={
   zLogAdd(){if(!P||!P.zakat)return 'norender';const a=parseFloat(($('#zla')||{}).value),d=($('#zld')||{}).value||todayStr(),n=(($('#zln')||{}).value||'').trim();if(!(a>0)){toast('Type an amount');return 'norender'}P.zakat.log.push({id:'z'+Date.now(),d,a,n});toast('Saved')},
   zLogDel(x){if(P&&P.zakat&&confirm('Remove this entry?'))P.zakat.log=P.zakat.log.filter(i=>i.id!==x)},
   photo(x){const [k,id]=x.split(':');UI.ph={k,id};const f=$('#phf');f.value='';f.click();return 'norender'},
-  photoDel(x){const [k,id]=x.split(':');const it=findItem(k,id);if(it&&it.photo&&confirm('Remove this photo?')){PH.del(it.photo);it.photo=''}},
+  photoDel(x){const [k,id]=x.split(':');const it=findItem(k,id);if(it&&it.photo&&confirm('Remove this photo?')){delPhotoLater(it.photo);it.photo=''}},
   export(){flushPriv().then(()=>PH.all()).then(async keys=>{const ph={};for(const k of keys){const b=await PH.get(k);ph[k]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
     const b=new Blob([JSON.stringify(Object.assign({},S,{_photos:ph,_vault:localStorage.getItem(VKEY)||undefined}))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my2027-backup-'+todayStr()+'.json';a.click()}).catch(()=>alert('The backup could not be made.'));return 'norender'},
   import(){$('#imp').click();return 'norender'}
@@ -1615,7 +1706,9 @@ document.addEventListener('click',e=>{
   const act=t.dataset.a;
   UI.pop=['tab','dayshift','weekshift','monthshift','daytoday'].includes(act)?null:{a:act,x:t.dataset.x,dir:t.dataset.dir};
   if(act!=='tab')buzz(8);
+  const snap=(QUIET.has(act)||NOSNAP.test(act))?null:snapState();
   const r=f(t.dataset.x,{dir:t.dataset.dir});if(r==='norender'){UI.pop=null;return}
+  if(snap){const after=snapState();if(after&&after!==snap){UNDO.push(snap);if(UNDO.length>30)UNDO.shift();if(SHOWUNDO.test(act))undoToast(undoLabel(act))}}
   save();celebrate(act);render();histPush();
 });
 document.addEventListener('change',e=>{
@@ -1653,6 +1746,7 @@ function field(el,rerender){
   else if(f.startsWith('mm.')){const [,id,key]=f.split('.');const M=masterState();const it=M&&M.find(i=>i.id===id);if(it&&key==='t')it.t=String(v).slice(0,80)}
   else if(f.startsWith('hm.')){const [,id,key]=f.split('.');const it=homeState().items.find(i=>i.id===id);if(it){if(key==='t'||key==='a')it[key]=String(v).slice(0,key==='t'?120:30);else if(key==='f'&&HOME_FREQ[v])it.f=v}}
   else if(f.startsWith('ml.')){const [,k,key]=f.split('.');(S.meals[k]=S.meals[k]||{})[key]=v}
+  else if(f.startsWith('ed.'))edField(f,v);
   else if(f.startsWith('s.'))setPath(S,f.slice(2),v);
   save();if(f.startsWith('s.set.ui'))applyTheme();if(rerender)render();else if(/^s\.(quran|makeup)/.test(f)||/^s\.set\.(adj|lat|lng|tz|waterGoal)/.test(f)){/* numbers: no re-render while typing */}
 }
