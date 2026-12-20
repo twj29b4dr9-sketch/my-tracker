@@ -1,16 +1,31 @@
 {
   "name": "My tracker",
   "short_name": "My tracker",
-  "description": "Personal year planner: prayer, Quran, habits, baby, cooking and art.",
+  "description": "Personal tracker: prayer, adhkar, Quran, family, food, lists, money, self-care and goals.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F5F1E6",
-  "theme_color": "#587A66",
+  "background_color": "#FBF7F3",
+  "theme_color": "#8A73A6",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
