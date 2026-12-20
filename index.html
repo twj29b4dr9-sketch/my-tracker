@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0mydhhs3QUow9adA5OvKjPsdJ7iJ/VB8jRrEacCvwrg='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z+hbYmTzTW47IoTvu/LP2HHiAKt8Lk+4fezRwsdEM8A='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -118,7 +118,7 @@ label.small{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
 .sw{width:36px;height:36px;border-radius:50%;border:3px solid transparent;padding:0}
 .sw.on{border-color:var(--ink);transform:scale(1.12)}
 .quote{border-left:3px solid var(--gold)}
-.enter>*{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+.enter>*{animation:rise .38s var(--ease) both;animation-delay:calc(var(--i,0)*28ms)}
 @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}}
 .enter .heat i{animation:pop .5s both;animation-delay:calc(var(--n,0)*3ms)}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
@@ -195,6 +195,7 @@ function defaults(){return{
        sec:{on:false,lockApp:false,auto:60},share:{prayers:true,quran:true,water:true,create:true,habits:false,fasts:false,name:false,intent:false},
        ui:{pal:'sage',accent:'',mode:'auto',fs:1,radius:'soft',anim:'full',glass:true,pattern:true,confetti:true,haptics:true,h24:false,gentle:false,showExcuse:false,ws:1,glassMl:250,tabs:{faith:true,create:true},order:[],hide:{}}}
 }}
+let LOADFAIL=false;
 let S=load();
 function sane(s){const d=defaults(),isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
   for(const k of ['baby','create','ram','exp','shop','vax','vaxg','home','care','bcare','days','months','weeks','meals','makeup','vision','set'])if(!isO(s[k]))s[k]=isO(d[k])?d[k]:{};
@@ -208,8 +209,15 @@ function sane(s){const d=defaults(),isO=v=>v&&typeof v==='object'&&!Array.isArra
   return s}
 function mergeState(o){return sane(mergeState0(o))}
 function mergeState0(o){const d=defaults();const os=o.set||{};const ui=Object.assign({},d.set.ui,os.ui||{});if(!os.ui&&os.dark)ui.mode='dark';ui.tabs=Object.assign({},d.set.ui.tabs,(os.ui||{}).tabs||{});return Object.assign(d,o,{set:Object.assign(d.set,os,{ui,adj:Object.assign(d.set.adj,os.adj||{}),sec:Object.assign({},defaults().set.sec,os.sec||{}),share:Object.assign({},defaults().set.share,os.share||{})})})}
-function load(){try{const r=localStorage.getItem(KEY);if(r)return mergeState(JSON.parse(r,clean))}catch(e){try{const r=localStorage.getItem(KEY);if(r)localStorage.setItem(KEY+'_rescue',r)}catch(x){}}return defaults()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedPriv()}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return mergeState(JSON.parse(r,clean))}catch(e){LOADFAIL=String((e&&e.message)||e).slice(0,140);try{const r=localStorage.getItem(KEY);if(r)localStorage.setItem(KEY+'_rescue',r)}catch(x){}}return defaults()}
+function warnBar(msg){let e=document.getElementById('warnbar');if(!msg){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.id='warnbar';e.setAttribute('role','alert');e.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;background:#8a2d1f;color:#fff;border-radius:14px;padding:12px 14px;font-size:.92rem;box-shadow:0 10px 30px -10px #000';document.body.appendChild(e)}
+  e.textContent=msg}
+function save(){
+  if(LOADFAIL){warnBar('Your saved data could not be read, so nothing new is being saved over it. A safe copy is kept on this phone. Please ask for help before using the app. ('+LOADFAIL+')');return}
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(save.bad){save.bad=false;warnBar('')}}
+  catch(e){if(!save.bad){save.bad=true;warnBar('Your last change could not be saved. The phone storage may be full. Free some space, then make a backup in More > Settings.')}}
+  schedPriv()}
 function day(s){return S.days[s]||(S.days[s]={})}
 function dget(s){return S.days[s]||{}}
 let UI={tab:'today',date:todayStr(),heat:'overall',tasbihOpen:false,month:todayStr().slice(0,7),enter:true,prevRing:0};
@@ -353,7 +361,9 @@ function streak(){
   while(ok(s)){n++;s=addDays(s,-1);if(n>3000)break}
   return n;
 }
-function quranTotal(){let t=+S.quran.startPages||0;for(const k in S.days)t+=(+S.days[k].quran||0);return t}
+function quranFrom(){const q=S.quran;if(q.from)return q.from;let m='';for(const k in S.days)if((+S.days[k].quran||0)>0&&(!m||k<m))m=k;return m||todayStr()}
+function quranBy(){const q=S.quran;return q.by||addDays(quranFrom(),364)}
+function quranTotal(){let t=+S.quran.startPages||0;const f=quranFrom();for(const k in S.days)if(k>=f)t+=(+S.days[k].quran||0);return t}
 
 /* ---------- photos (stored on the phone in IndexedDB, shrunk first) ---------- */
 const PH=(()=>{let db;
@@ -566,7 +576,7 @@ function vToday(){
     return `<div class="card"><div class="row sp"><h2>Water</h2><span class="muted">${w} of ${g} glasses &middot; ${(w*ml/1000).toFixed(2)} L</span></div><div class="wrapflex">${gl}</div>
   <div class="row" style="margin-top:10px"><button class="btn ghost small" data-a="water" data-x="${Math.max(0,w-1)}">-1</button><button class="btn small" data-a="water" data-x="${w+1}">+1 glass</button></div></div>`};
   C.body=()=>{const moods=['Tired','Low','Okay','Good','Great'];
-    return `<div class="card"><h2>Body and mood</h2><div class="row sp"><div><div>Sleep last night</div><div class="muted">Broken sleep counts. Add it all up.</div></div>${stepper((d.sleep==null?0:d.sleep),'sleep','',' h')}</div>
+    return `<div class="card"><h2>Body and mood</h2><div class="row sp"><div><div>Sleep last night</div><div class="muted">Broken sleep counts. Add it all up. The first tap starts at 7 h.</div></div>${stepper((d.sleep==null?0:d.sleep),'sleep','',' h')}</div>
   <div style="margin-top:12px">Mood today</div><div class="wrapflex" style="margin-top:6px">${moods.map((m,i)=>`<button class="chip ${d.mood===i+1?'on':''}" data-a="mood" data-x="${i+1}">${m}</button>`).join('')}</div></div>`};
   C.habits=()=>`<div class="card"><h2>Habits</h2>`+S.habits.map(hb=>`<div class="line row">${tick(d.habits&&d.habits[hb.id],'habit',hb.id)}<div class="grow ${d.habits&&d.habits[hb.id]?'done':''}">${esc(hb.name)}</div></div>`).join('')+(S.habits.length?'':'<div class="muted">No habits yet. Add some in the Me tab.</div>')+
     `<div class="line row">${tick(d.create,'create')}<div class="grow ${d.create?'done':''}">Cooked or made something new</div></div></div>`;
@@ -592,6 +602,7 @@ function vToday(){
   ${sunArc(times,isToday)}
   <div class="row sp" style="margin-top:6px"><span class="cd" id="cd">${isToday?cdText():''}</span><div class="row"><button class="btn ghost small" data-a="dayshift" data-x="-1">&lt;</button>${isToday?'':'<button class="btn small" data-a="daytoday">Today</button>'}<button class="btn ghost small" data-a="dayshift" data-x="1">&gt;</button></div></div></div>`;
   if(h&&h.m===9)out+=`<div class="banner">Ramadan, day ${h.d}. Mark your fast below.</div>`;
+  else if(h&&((h.m===10&&h.d===1)||(h.m===12&&h.d>=10&&h.d<=13))){/* Eid and Tashreeq: no fast suggestion */}
   else if(h&&[13,14,15].includes(h.d))out+=`<div class="banner">White day (${h.d}th). A sunnah fast day.</div>`;
   else if(dt.getDay()===1||dt.getDay()===4)out+=`<div class="muted" style="margin:6px 0">Monday and Thursday are sunnah fast days.</div>`;
   out+=ramadanTodayCard();
@@ -632,19 +643,21 @@ function vFaith(){
 
   /* quran */
   const tot=quranTotal(),goal=+S.quran.goalPages||604;
-  const end=new Date(yr,11,31),left=Math.max(1,Math.round((end-dt)/86400000)+1),need=Math.max(0,goal-tot)/left;
+  const qby=quranBy(),left=Math.max(1,Math.round((parse(qby)-parse(todayStr()))/86400000)+1),need=Math.max(0,goal-tot)/left,qdone=tot>=goal,qlate=qby<todayStr();
   out+=`<div class="card"><h2>Quran</h2><div class="row sp"><span>Today</span>${stepper(d.quran||0,'quran','',' pages')}</div>
   <div style="margin-top:10px" class="bar"><b style="width:${Math.min(100,Math.round(tot/goal*100))}%"></b></div>
-  <div class="muted" style="margin-top:6px">${tot} of ${goal} pages (about ${(tot/20).toFixed(1)} of 30 juz). To finish by 31 Dec you need about ${need.toFixed(1)} pages a day.</div>
-  <label class="small">Pages already read this year before starting this page</label><input type="number" min="0" data-f="s.quran.startPages" value="${S.quran.startPages}">
+  <div class="muted" style="margin-top:6px">${Math.min(tot,goal)} of ${goal} pages (about ${(Math.min(tot,goal)/goal*30).toFixed(1)} of 30 juz). ${qdone?'Khatm complete. Masha Allah.':qlate?'The finish date has passed. Pick a new one below.':'To finish by '+fmtDate(qby)+' you need about '+need.toFixed(1)+' pages a day.'}</div>
+  <div class="row" style="gap:8px;margin-top:6px"><div class="grow"><label class="small">This khatm started on</label><input type="date" data-f="s.quran.from" data-rr="1" value="${quranFrom()}"></div><div class="grow"><label class="small">Finish by</label><input type="date" data-f="s.quran.by" data-rr="1" value="${qby}"></div></div>
+  <div style="margin-top:8px"><button class="btn ghost small" data-a="khatmNew">Start a new khatm from today</button></div>
+  <label class="small">Pages already read before the start date</label><input type="number" min="0" data-f="s.quran.startPages" value="${S.quran.startPages}">
   <label class="small">Pages in the book (604 is the common Madani mushaf)</label><input type="number" min="1" data-f="s.quran.goalPages" value="${S.quran.goalPages}">
   <label class="small">Where I stopped (bookmark)</label><input type="text" data-f="month.bookmark" value="${esc((S.months.bookmark)||'')}" placeholder="Surah and ayah or page"></div>`;
 
   /* adhkar + tasbih */
-  const c=d.tasbih||0,phase=c<33?['Subhanallah','سبحان الله']:c<66?['Alhamdulillah','الحمد لله']:['Allahu Akbar','الله أكبر'];
+  const c=d.tasbih||0,phase=c<33?['Subhanallah','سبحان الله',c,33]:c<66?['Alhamdulillah','الحمد لله',c-33,33]:['Allahu Akbar','الله أكبر',c-66,34];
   out+=`<div class="card"><h2>Dhikr</h2><div class="line row">${tick(d.adM,'ad','adM')}<div class="grow">Morning adhkar</div></div><div class="line row">${tick(d.adE,'ad','adE')}<div class="grow">Evening adhkar</div></div>
   <div class="line row">${tick(d.kursi,'ad','kursi')}<div class="grow">Ayat al-Kursi after prayers</div></div>
-  <div style="text-align:center;margin-top:12px"><div class="arabic">${c>=99?'':phase[1]}</div><div class="muted">${c>=99?'Done for today':phase[0]+' ('+(c%33)+' of '+(c>=66?34:33)+')'}</div>
+  <div style="text-align:center;margin-top:12px"><div class="arabic">${c>=100?'':phase[1]}</div><div class="muted">${c>=100?'Done: 33 + 33 + 34. Extra taps keep counting.':phase[0]+' ('+phase[2]+' of '+phase[3]+')'}</div>
   <button class="ring" data-a="tasbih" style="margin:10px 0">${c}</button><div><button class="btn ghost small" data-a="tasbihReset">Reset</button></div></div></div>`;
 
   /* fasting */
@@ -920,7 +933,9 @@ const SHOP_WORDS=[['Baby','diaper wipes formula cerelac baby'],['Art supplies','
   ['Grains and pulses','rice dal atta flour wheat rava sooji oats bread poha millet lentil chickpea rajma besan maida pasta noodles'],
   ['Spices and oils','salt sugar oil masala turmeric cumin pepper powder mustard cardamom clove cinnamon spice jaggery tea coffee'],
   ['Veg and fruit','tomato onion potato carrot spinach coriander mint chilli lemon ginger garlic banana apple mango grape beans cabbage cauliflower brinjal okra pumpkin gourd capsicum cucumber vegetable fruit curry leaves']];
-function shopCat(n){n=n.toLowerCase();for(const [c,w] of SHOP_WORDS)if(w.split(' ').some(x=>n.includes(x)))return c;return 'Other'}
+function shopCat(n){const tk=String(n).toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  const hit=x=>tk.some(t=>t===x||t===x+'s'||t===x+'es'||(x.endsWith('y')&&t===x.slice(0,-1)+'ies'));
+  for(const [c,w] of SHOP_WORDS)if(w.split(' ').some(hit))return c;return 'Other'}
 function addShop(name,q){name=(name||'').trim();if(!name)return false;const sh=S.shop;if(sh.items.some(i=>!i.done&&i.t.toLowerCase()===name.toLowerCase()))return false;sh.items.push({id:'i'+Date.now()+Math.random().toString(36).slice(2,5),t:name,q:(q||'').trim(),c:shopCat(name),done:false});return true}
 function shopRow(i){return `<div class="line row">${tick(i.done,'shopTick',i.id)}<div class="grow ${i.done?'done':''}">${esc(i.t)}${i.q?` <span class="muted">${esc(i.q)}</span>`:''}</div><button class="chip" style="font-size:.7rem;padding:3px 8px" data-a="shopCat" data-x="${i.id}">${esc(i.c)}</button><button class="btn ghost small" data-a="shopDel" data-x="${i.id}" aria-label="Delete" title="Delete">&times;</button></div>`}
 /* ---------- monthly list (batch 5) ---------- */
@@ -964,7 +979,7 @@ function vMeals(){
   return `<datalist id="dl">${S.create.dishes.map(d=>`<option value="${esc(d.name)}">`).join('')}</datalist>
   <div class="card"><div class="row sp"><h2>Meal plan</h2><div class="row"><button class="btn ghost small" data-a="mealshift" data-x="-7">&lt;</button><button class="btn ghost small" data-a="mealshift" data-x="7">&gt;</button></div></div>
   <div class="muted">${parse(days[0]).getDate()} ${MONTHS[parse(days[0]).getMonth()]} to ${parse(days[6]).getDate()} ${MONTHS[parse(days[6]).getMonth()]}</div>`+
-  days.map(k=>{const m=S.meals[k]||{};return `<div class="line"><b>${DOW[parse(k).getDay()]} ${parse(k).getDate()}</b><div class="row" style="margin-top:6px"><input type="text" list="dl" placeholder="Lunch" data-f="ml.${k}.l" value="${esc(m.l)}"><input type="text" list="dl" placeholder="Dinner" data-f="ml.${k}.d" value="${esc(m.d)}"></div></div>`}).join('')+
+  days.map(k=>{const m=S.meals[k]||{};return `<div class="line"><b>${DOW[parse(k).getDay()]} ${parse(k).getDate()}</b><div class="row" style="margin-top:6px;gap:6px"><input type="text" list="dl" placeholder="Breakfast" data-f="ml.${k}.b" value="${esc(m.b)}"><input type="text" list="dl" placeholder="Lunch" data-f="ml.${k}.l" value="${esc(m.l)}"></div><div class="row" style="margin-top:6px;gap:6px"><input type="text" list="dl" placeholder="Snack" data-f="ml.${k}.s" value="${esc(m.s)}"><input type="text" list="dl" placeholder="Dinner" data-f="ml.${k}.d" value="${esc(m.d)}"></div></div>`}).join('')+
   `<div style="margin-top:12px"><button class="btn" data-a="mealToList">Add this week's ingredients to the shopping list</button></div><div class="muted" style="margin-top:6px">Works for dishes saved in Create that have an ingredients list. Repeated items are added once.</div></div>`;
 }
 const TRIP_TPL={
@@ -1039,6 +1054,31 @@ const NOSNAP=/^(pinKey|rec(Unlock|Toggle)|doSetup|sec[A-Z]|gate|lock|unlock|expo
 const SHOWUNDO=/Del|Remove|Clear|Erase|Undo|Today|pStart|pEnd|pUn|Made|Seed|ToList|Rest|Match|Reset/;
 const QUIET=new Set(['tab','dayshift','weekshift','monthshift','daytoday','prayer','extra','rest','water','sleep','mood','habit','quran','ad','cnt','task','tasbih','tasbihReset','fast','fastToggle','sunnahToggle','heat','uiset','uitoggle','goal','stepTick','supTick','shopTick','tripTick','homeTick','rtTick','rtInc','vaxToggle','mSel','mGroup','rate','again','cshow','ashow','lsub','jsub','jmood','jtag','jstar','cflow','csym','cpp','verses','tabToggle','todayMove','todayHide','shtoggle','zBasis','zMetals','mOpen','mEdit','rtEdit','homeEdit','edOpen','yearshift','yearthis','psub','ssub','expMonth','cmonth','cday','jmonth','jday','jrev','jswap','lopen','tripOpen','mealshift','shweek','accentClear','motNext','hard','jedit','cshow']);
 function snapState(){try{return JSON.stringify([S,(VK&&P)?P:null])}catch(e){return ''}}
+const UNDEF={};
+const isPO=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const idArr=a=>Array.isArray(a)&&a.every(x=>isPO(x)&&x.id!=null&&x.id!=='');
+const jcl=v=>v===UNDEF||v===undefined?v:JSON.parse(JSON.stringify(v));
+function jdiff(b,a,path,out){
+  if(b===a)return out;if(b!==UNDEF&&a!==UNDEF&&JSON.stringify(b)===JSON.stringify(a))return out;
+  if(isPO(b)&&isPO(a)){for(const k of new Set([...Object.keys(b),...Object.keys(a)]))jdiff(k in b?b[k]:UNDEF,k in a?a[k]:UNDEF,path.concat(k),out);return out}
+  if(idArr(b)&&idArr(a)){const bi=new Map(b.map((x,i)=>[String(x.id),i])),ai=new Map(a.map((x,i)=>[String(x.id),i]));
+    const ob=b.map(x=>String(x.id)).filter(id=>ai.has(id)),oa=a.map(x=>String(x.id)).filter(id=>bi.has(id));
+    if(bi.size===b.length&&ai.size===a.length&&ob.join('\u0001')===oa.join('\u0001')){
+      for(const [id,i] of bi){if(!ai.has(id))out.push({t:'ins',p:path,v:b[i],prev:i>0?String(b[i-1].id):null});else jdiff(b[i],a[ai.get(id)],path.concat({id}),out)}
+      for(const [id] of ai)if(!bi.has(id))out.push({t:'rem',p:path,id});
+      return out}}
+  out.push({t:'set',p:path,b});return out}
+function jget(root,path){let o=root;for(const k of path){if(o==null||typeof o!=='object')return undefined;if(typeof k==='object'){if(!Array.isArray(o))return undefined;o=o.find(x=>x&&String(x.id)===k.id)}else o=o[k]}return o}
+function undoOps(ops){const root={S,P:(VK&&P)?P:null};let miss=0;
+  for(const op of ops.slice().reverse()){
+    if(op.t==='set'){const par=jget(root,op.p.slice(0,-1)),k=op.p[op.p.length-1];
+      if(par==null||typeof par!=='object'){miss++;continue}
+      if(typeof k==='object'){if(!Array.isArray(par)){miss++;continue}const i=par.findIndex(x=>x&&String(x.id)===k.id);if(op.b===UNDEF){if(i>=0)par.splice(i,1)}else if(i>=0)par[i]=jcl(op.b);else par.push(jcl(op.b))}
+      else if(op.b===UNDEF)delete par[k];else par[k]=jcl(op.b)}
+    else{const arr=jget(root,op.p);if(!Array.isArray(arr)){miss++;continue}
+      if(op.t==='rem'){const i=arr.findIndex(x=>x&&String(x.id)===op.id);if(i>=0)arr.splice(i,1)}
+      else if(!arr.some(x=>x&&String(x.id)===String(op.v.id))){const j=op.prev==null?0:arr.findIndex(x=>x&&String(x.id)===op.prev)+1;arr.splice(j>0||op.prev==null?j:arr.length,0,jcl(op.v))}}}
+  return miss}
 const UL={vaxToday:'Marked as given',vaxUndo:'Marked as not given',vaxDueClear:'Date cleared',pStart:'Period start saved',pEnd:'Period end saved',pUnstart:'Start removed',pUnend:'End cleared',cClearDay:'Day cleared'};
 const undoLabel=a=>UL[a]||(/Del|Remove|Erase/.test(a)?'Deleted':/Clear|Reset/.test(a)?'Cleared':'Saved');
 function undoToast(msg){let e=document.getElementById('utoast');if(!e){e=document.createElement('div');e.id='utoast';e.className='utoast';document.body.appendChild(e)}
@@ -1241,7 +1281,7 @@ function vaxDue(g){const gd=(S.vaxg||{})[g.id];if(gd&&typeof gd.due==='string'&&
 const vxGet=id=>(S.vax&&S.vax[id])||{};
 function vaxGroupStats(g){const req=g.it.filter(i=>!i[2]);const all=g.it;return{given:all.filter(i=>vxGet(i[0]).g).length,total:all.length,reqLeft:req.filter(i=>!vxGet(i[0]).g).length}}
 function vaxNext(){const t=todayStr();for(const g of VAX){const st=vaxGroupStats(g);if(!st.reqLeft)continue;const du=vaxDue(g);if(!du)return null;
-  if(du<=addDays(t,14)&&du>=addDays(t,-120))return{g,du,left:st.reqLeft}}return null}
+  if(du<=addDays(t,14))return{g,du,left:st.reqLeft}}return null}
 function vaxTodayLine(){const n=vaxNext();if(!n)return '';const t=todayStr(),k=Math.round((parse(n.du)-parse(t))/86400000);
   const when=k<0?'was due '+fmtDate(n.du):k===0?'due today':'due '+fmtDate(n.du)+' (in '+k+' days)';
   return `<div class="muted" style="margin-bottom:6px">Vaccines, ${esc(n.g.l)}: ${n.left} left, ${when}. <button class="btn ghost small" data-a="tab" data-x="vax">Open</button></div>`}
@@ -1308,6 +1348,7 @@ function zakatResult(){const c=zakatCalc(),z=P.zakat,since=addDays(todayStr(),-3
   const paid=(z.log||[]).filter(x=>x.d>=since).reduce((s,x)=>s+(+x.a||0),0);
   let o=`<div class="line row sp"><span>Total of what you counted</span><b>${inr(c.total)}</b></div><div class="line row sp"><span>Less what you owe now</span><b>${inr(zn(z.debt))}</b></div><div class="line row sp"><span>Net</span><b>${inr(Math.max(0,c.net))}</b></div>`;
   if(c.needPrice)o+=`<div class="muted" style="margin-top:8px">Type today's price per gram of ${z.basis} above to see the nisab.</div>`;
+  if(z.metals&&((zn(z.gold)>0&&!zn(z.gp))||(zn(z.silver)>0&&!zn(z.sp))))o+=`<div class="banner" style="margin-top:8px">Your ${zn(z.gold)>0&&!zn(z.gp)?'gold':'silver'} is counted as 0 until you type its price per gram.</div>`;
   else{o+=`<div class="line row sp"><span>Nisab (${z.basis}, ${z.basis==='gold'?ZK.goldG:ZK.silverG} g)</span><b>${inr(c.nisab)}</b></div>
    <div class="card" style="margin:10px 0 0;text-align:center"><div class="muted">${c.reached?'Your net reaches the nisab':'Your net is below the nisab'}</div><div class="big" style="font-size:1.7rem">${c.reached?inr(c.due):inr(0)}</div><div class="muted">${c.reached?'2.5% of the net':'No zakat shown by this sum'}</div></div>`;
    if(c.reached)o+=`<div class="line row sp"><span>Paid in the last 12 months</span><b>${inr(paid)}</b></div><div class="line row sp"><span>Still to give</span><b>${inr(Math.max(0,c.due-paid))}</b></div>`}
@@ -1370,9 +1411,24 @@ function homeTodayCard(){const H=homeState();
 let histKey='';
 const histSnap=()=>({t:UI.tab,j:UI.jsub||null,l:UI.lsub||null,r:UI.trip||null,m:UI.mview?1:0});
 const histId=()=>JSON.stringify(histSnap());
-function histPush(){try{const k=histId();if(k!==histKey){history.pushState(histSnap(),'');histKey=k}}catch(e){}}
-window.addEventListener('popstate',e=>{const s=e.state;if(!s||!s.t)return;UI.tab=s.t;UI.jsub=s.j||undefined;UI.lsub=s.l||undefined;UI.trip=s.r||null;UI.mview=!!s.m;histKey=histId();UI.enter=true;window.scrollTo(0,0);render()});
-try{history.replaceState(histSnap(),'');histKey=histId()}catch(e){}
+const HNAV=[];let HOWN=0,HPEND=null;
+const hLvl=s=>s.t==='today'&&!s.r&&!s.m?0:(MORE_PAGES.includes(s.t)||s.r||s.m)?2:1;
+function histApply(s){UI.tab=s.t;UI.jsub=s.j||undefined;UI.lsub=s.l||undefined;UI.trip=s.r||null;UI.mview=!!s.m;histKey=histId()}
+function histPush(){histNav()}
+function histNav(){try{const s=histSnap(),k=JSON.stringify(s);if(k===histKey)return;
+  const lv=hLvl(s),top=HNAV[HNAV.length-1],idx=HNAV.findIndex(x=>JSON.stringify(x)===k);
+  if(idx>=0&&idx<HNAV.length-1){HOWN++;history.go(idx-(HNAV.length-1));HNAV.length=idx+1}
+  else if(lv===0&&HNAV.length>1){HOWN++;history.go(-(HNAV.length-1));HNAV.length=1;HNAV[0]=s}
+  else if(lv===1&&HNAV.length>2){HOWN++;HPEND=s;history.go(-(HNAV.length-2));HNAV.length=2;HNAV[1]=s}
+  else if(lv===1&&HNAV.length===2&&hLvl(top)>=1){history.replaceState(s,'');HNAV[1]=s}
+  else{history.pushState(s,'');HNAV.push(s)}
+  histKey=k}catch(e){}}
+window.addEventListener('popstate',e=>{
+  if(HOWN>0){HOWN--;if(HPEND){try{history.replaceState(HPEND,'')}catch(x){}HPEND=null}return}
+  const s=e.state;if(!s||!s.t)return;
+  const i=HNAV.findIndex(x=>JSON.stringify(x)===JSON.stringify(s));if(i>=0)HNAV.length=i+1;else HNAV.splice(0,HNAV.length,s);
+  histApply(s);UI.enter=true;window.scrollTo(0,0);render()});
+try{const s0=histSnap();history.replaceState(s0,'');HNAV.push(s0);histKey=histId()}catch(e){}
 
 /* ---------- routines: self-care and baby care (batch 6) ---------- */
 const RT={
@@ -1454,7 +1510,12 @@ function showGate(){applyTheme();const o=document.createElement('div');o.classNa
 function gateCard(){if(!GATE.h)return '';return `<div class="card"><h2>Access code</h2><div class="muted">This phone was approved with the access code. If you hand the phone to someone else, you can make it ask for the code again.</div><div style="margin-top:8px"><button class="btn ghost small" data-a="gateForget">Ask for the code again</button></div></div>`}
 
 /* ---------- render ---------- */
-function render(){
+function render(){try{render0()}catch(e){showErr(e)}}
+function showErr(e){try{const m=(e&&e.message)||String(e);console.error(e);
+  $('#app').innerHTML='<div class="wrap"><div class="card"><h2>Something went wrong on this page</h2><div class="muted">Your saved data is safe. Tap Today to carry on. If it keeps happening, send a screenshot of this message.</div><div class="muted" style="margin-top:8px;font-size:.8rem;word-break:break-all">'+esc(m)+'</div><div style="margin-top:10px"><button class="btn" data-a="tab" data-x="today">Today</button></div></div></div>'}catch(x){}}
+window.addEventListener('error',e=>{try{toast('Something went wrong. Your data is safe.')}catch(x){}});
+window.addEventListener('unhandledrejection',e=>{try{console.error(e.reason)}catch(x){}});
+function render0(){
   if(GATED)return;
   applyTheme();
   const views={today:vToday,care:()=>vRoutine('care'),bcare:()=>vRoutine('bcare'),journal:vJournal,faith:vFaith,create:vCreate,lists:vLists,more:vMore,week:vWeek,year:vYear,baby:vBaby,share:vShare,ramadan:vRamadan,me:vMe,profile:vProfile,vax:vVax,expenses:vExpenses,zakat:vZakat};
@@ -1468,18 +1529,29 @@ function render(){
   loadPhotos();
   buildNav();
   if(UI.tab==='share')drawShare($('#shc'));
+  restoreDrafts();
   const rg=$('#rg');if(rg){requestAnimationFrame(()=>requestAnimationFrame(()=>{rg.style.strokeDashoffset=(RC*(1-UI.ringTo/100)).toFixed(2)}));UI.prevRing=UI.ringTo}
   if(enter)document.querySelectorAll('[data-count]').forEach(countUp);
   if(UI.pop){const p=UI.pop;UI.pop=null;const e=document.querySelector('[data-a="'+p.a+'"][data-x="'+p.x+'"]'+(p.dir?'[data-dir="'+p.dir+'"]':''));if(e)e.classList.add('pop')}
 }
-setInterval(()=>{const e=$('#cd');if(e&&UI.date===todayStr())e.textContent=cdText();const e2=$('#cd2');if(e2)e2.textContent=fastCountdown()},30000);
+function typing(){const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+let LASTDAY=todayStr(),LASTNEXT='';
+function tick30(force){if(GATED)return;const t=todayStr();let need=false;
+  if(t!==LASTDAY){if(UI.date===LASTDAY)UI.date=t;if(UI.month===LASTDAY.slice(0,7))UI.month=t.slice(0,7);if(UI.mdate===LASTDAY)UI.mdate=t;LASTDAY=t;need=true}
+  let nx='';try{nx=nextPrayer().k}catch(e){}if(nx!==LASTNEXT){if(LASTNEXT&&UI.tab==='today')need=true;LASTNEXT=nx}
+  if(need&&!typing()&&!document.hidden)render();
+  const e=$('#cd');if(e&&UI.date===todayStr())e.textContent=cdText();const e2=$('#cd2');if(e2)e2.textContent=fastCountdown()}
+setInterval(tick30,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick30()});
+window.addEventListener('focus',()=>tick30());
 
 /* ---------- actions ---------- */
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const A={
-  undo(){const sn=UNDO.pop();if(!sn){toast('Nothing to undo');return 'norender'}
-    try{const [a,b]=JSON.parse(sn,clean);S=mergeState(a);if(b&&VK&&P)P=b}catch(e){toast('Could not undo');return 'norender'}
-    hideUndoToast();toast('Undone')},
+  undo(){const u=UNDO.pop();if(!u){toast('Nothing to undo');return 'norender'}
+    if(u.priv&&!(VK&&P)){UNDO.push(u);toast('Unlock first to undo a private change');return 'norender'}
+    let miss=0;try{miss=undoOps(u.ops);S=sane(S)}catch(e){toast('Could not undo');return 'norender'}
+    hideUndoToast();toast(miss?'Undone (some parts were changed again later and were kept)':'Undone')},
   edOpen(x){UI.ed=UI.ed===x?null:x},
   yearshift(x){UI.yr=+x===0?curYear():yrSel()+(+x>0?1:-1)},
   psub(x){UI.psub=x==='baby'?'baby':'me'},
@@ -1497,17 +1569,18 @@ const A={
   extra(x){const d=day(UI.date);d.extra=d.extra||{};d.extra[x]=!d.extra[x]},
   rest(){const d=day(UI.date);d.rest=!d.rest},
   water(x){day(UI.date).water=clamp(+x,0,30)},
-  sleep(x,e){const d=day(UI.date);d.sleep=clamp((d.sleep||0)+0.5*+e.dir,0,16)},
+  sleep(x,e){const d=day(UI.date);d.sleep=d.sleep==null||d.sleep===''?(+e.dir>0?7:6.5):clamp(+d.sleep+0.5*+e.dir,0,16)},
   mood(x){const d=day(UI.date);d.mood=d.mood===+x?0:+x},
   habit(x){const d=day(UI.date);d.habits=d.habits||{};d.habits[x]=!d.habits[x]},
   quran(x,e){const d=day(UI.date);d.quran=clamp((d.quran||0)+ +e.dir,0,300)},
   ad(x){const d=day(UI.date);d[x]=!d[x]},
   cnt(x,e){const d=day(UI.date);d[x]=clamp((d[x]||0)+ +e.dir,0,99)},
   task(x){const d=day(UI.date);d.tasks=d.tasks||[{},{},{}];d.tasks[x]=d.tasks[x]||{};d.tasks[x].d=!d.tasks[x].d},
-  tasbih(){const d=day(UI.date);d.tasbih=((d.tasbih||0)+1)%100},
+  tasbih(){const d=day(UI.date);d.tasbih=Math.min(99999,(d.tasbih||0)+1)},
   tasbihReset(){day(UI.date).tasbih=0},
   fast(x){day(UI.date).fast=x},
   sunnahToggle(){S.set.sunnah=!S.set.sunnah},
+  khatmNew(){if(!confirm('Start a new khatm from today? Your daily page counts stay saved.'))return 'norender';const q=S.quran;q.done=(q.done||[]);q.done.push({from:quranFrom(),to:todayStr(),pages:quranTotal()});q.from=todayStr();q.by=addDays(todayStr(),364);q.startPages=0},
   heat(x){UI.heat=x},
   uiset(x){const [k,v]=x.split(':'),u=S.set.ui;if(k==='pal'){u.pal=v;u.accent=''}else if(k==='fs'||k==='ws')u[k]=+v;else u[k]=v},
   uitoggle(x){const u=S.set.ui;u[x]=!u[x]},
@@ -1588,7 +1661,7 @@ const A={
     copyText('Shopping list\n'+SHOP_CATS.filter(c=>open.some(i=>i.c===c)).map(c=>'\n'+c+'\n'+open.filter(i=>i.c===c).map(i=>'- '+i.t+(i.q?' ('+i.q+')':'')).join('\n')).join('\n'),'List copied');return 'norender'},
   mealshift(x){UI.mdate=addDays(UI.mdate||todayStr(),+x)},
   mealToList(){const ws=weekStart(UI.mdate||todayStr());let added=0,miss=[];
-    for(let i=0;i<7;i++){const m=S.meals[addDays(ws,i)]||{};for(const nm of [m.l,m.d]){if(!nm||!nm.trim())continue;const d=S.create.dishes.find(x=>x.name.trim().toLowerCase()===nm.trim().toLowerCase());
+    for(let i=0;i<7;i++){const m=S.meals[addDays(ws,i)]||{};for(const nm of [m.b,m.l,m.s,m.d]){if(!nm||!nm.trim())continue;const d=S.create.dishes.find(x=>x.name.trim().toLowerCase()===nm.trim().toLowerCase());
       if(!d||!(d.ing||'').trim()){if(!miss.includes(nm.trim()))miss.push(nm.trim());continue}
       d.ing.split('\n').map(s=>s.trim()).filter(Boolean).forEach(l=>{if(addShop(l,''))added++})}}
     toast(added+' item'+(added===1?'':'s')+' added'+(miss.length?'. No ingredients for: '+miss.slice(0,3).join(', '):''))},
@@ -1707,10 +1780,24 @@ document.addEventListener('click',e=>{
   UI.pop=['tab','dayshift','weekshift','monthshift','daytoday'].includes(act)?null:{a:act,x:t.dataset.x,dir:t.dataset.dir};
   if(act!=='tab')buzz(8);
   const snap=(QUIET.has(act)||NOSNAP.test(act))?null:snapState();
-  const r=f(t.dataset.x,{dir:t.dataset.dir});if(r==='norender'){UI.pop=null;return}
-  if(snap){const after=snapState();if(after&&after!==snap){UNDO.push(snap);if(UNDO.length>30)UNDO.shift();if(SHOWUNDO.test(act))undoToast(undoLabel(act))}}
-  save();celebrate(act);render();histPush();
+  const drafts=grabDrafts();
+  const r=f(t.dataset.x,{dir:t.dataset.dir});drafts.done();if(r==='norender'){UI.pop=null;return}
+  if(snap){const after=snapState();if(after&&after!==snap){try{const [b0,b1]=JSON.parse(snap),[a0,a1]=JSON.parse(after);
+      const ops=jdiff({S:b0,P:b1},{S:a0,P:a1},[],[]);if(ops.length){UNDO.push({ops,priv:ops.some(o=>o.p[0]==='P')});if(UNDO.length>30)UNDO.shift();if(SHOWUNDO.test(act))undoToast(undoLabel(act))}}catch(x){}}}
+  save();celebrate(act);render();drafts.restore();histNav();
 });
+/* text typed in a box that is not saved yet: kept (also across pages) until an action uses it */
+const DRAFTS={};
+function grabDrafts(){const list=[];const proto=k=>Object.getOwnPropertyDescriptor(k.prototype,'value');
+  document.querySelectorAll('#app input[id]:not([data-f]),#app textarea[id]:not([data-f])').forEach(el=>{
+    if(/^(file|checkbox|radio|password|hidden)$/.test(el.type)||/^(pp|rc|n1|n2|gcode|jqi)$/.test(el.id))return;
+    if(!el.value){delete DRAFTS[el.id];return}
+    DRAFTS[el.id]=el.value;
+    const d=proto(el.tagName==='TEXTAREA'?HTMLTextAreaElement:HTMLInputElement),rec={id:el.id,used:false};
+    try{Object.defineProperty(el,'value',{configurable:true,get(){rec.used=true;return d.get.call(this)},set(v){rec.used=true;d.set.call(this,v)}})}catch(e){}
+    list.push({el,rec})});
+  return{done(){for(const {el,rec} of list){try{delete el.value}catch(e){}if(rec.used)delete DRAFTS[rec.id]}},restore(){restoreDrafts()}}}
+function restoreDrafts(){for(const id in DRAFTS){const e=document.getElementById(id);if(e&&!e.dataset.f&&!e.value)e.value=DRAFTS[id]}}
 document.addEventListener('change',e=>{
   if(e.target.id==='phf'){const fl=e.target.files[0];if(!fl||!UI.ph)return;const {k,id}=UI.ph;
     shrink(fl).then(async b=>{const it=findItem(k,id);if(!it)return;const enc=k==='jr',pid=(enc?'e':'p')+Date.now();await (enc?putEncPhoto(pid,b):PH.put(pid,b));if(it.photo)PH.del(it.photo);it.photo=pid;save();render()}).catch(()=>alert('That photo could not be saved.'));return}
