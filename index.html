@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UO6/OswSTr8n0Tcr+Y3EHsbveC2Uh8bZ/sRJZKz5TnM='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sfSGUUvwGz5LPEAKiE/IY/ibiBN6p8rrvH7fHbaG9bA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -185,12 +185,12 @@ function defaults(){return{
   goals:[],create:{dishGoal:12,dishes:[],art:[],supplies:[]},chefs:[],reasons:[],kind:'',weeks:{},
   habits:[{id:'h1',name:'Stretch or walk, 10 min'},{id:'h2',name:'15 minutes just for me'},{id:'h3',name:'Phone down by 10 pm'},{id:'h4',name:'Vitamins'}],
   days:{},months:{},milestones:[],shop:{items:[],hist:[],master:null},trips:[],meals:{},ram:{charity:[]},duas:[],
-  makeup:{owed:0},vax:{},vaxg:{},exp:{items:[],budget:'',cats:[]},home:{items:[],done:{}},
+  makeup:{owed:0},vax:{},vaxg:{},exp:{items:[],budget:'',cats:[]},home:{items:[],done:{}},care:{on:false,items:[],done:{},prods:[]},bcare:{on:false,items:[],done:{},prods:[]},
   quran:{goalPages:604,startPages:0},
   set:{dark:false,waterGoal:8,place:'chennai',lat:13.0827,lng:80.2707,tz:5.5,method:'karachi',asr:2,verses:true,
        adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijriAdj:0,sunnah:false,
        sec:{on:false,lockApp:false,auto:60},share:{prayers:true,quran:true,water:true,create:true,habits:false,fasts:false,name:false,intent:false},
-       ui:{pal:'sage',accent:'',mode:'auto',fs:1,radius:'soft',anim:'full',glass:true,pattern:true,confetti:true,haptics:true,h24:false,gentle:false,ws:1,glassMl:250,tabs:{faith:true,create:true},order:[],hide:{}}}
+       ui:{pal:'sage',accent:'',mode:'auto',fs:1,radius:'soft',anim:'full',glass:true,pattern:true,confetti:true,haptics:true,h24:false,gentle:false,showExcuse:false,ws:1,glassMl:250,tabs:{faith:true,create:true},order:[],hide:{}}}
 }}
 let S=load();
 function mergeState(o){const d=defaults();const os=o.set||{};const ui=Object.assign({},d.set.ui,os.ui||{});if(!os.ui&&os.dark)ui.mode='dark';ui.tabs=Object.assign({},d.set.ui.tabs,(os.ui||{}).tabs||{});return Object.assign(d,o,{set:Object.assign(d.set,os,{ui,adj:Object.assign(d.set.adj,os.adj||{}),sec:Object.assign({},defaults().set.sec,os.sec||{}),share:Object.assign({},defaults().set.share,os.share||{})})})}
@@ -264,7 +264,7 @@ Object.assign(ICONS,{
   share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7h14v-7"/>',
   ramadan:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M17 4v3M15.5 5.5h3"/>'});
 const TABS=[['today','Today'],['journal','Journal'],['faith','Faith'],['create','Create'],['lists','Lists'],['more','More']];
-const MORE_PAGES=['week','year','baby','vax','expenses','zakat','share','ramadan','me'];
+const MORE_PAGES=['week','year','baby','care','bcare','vax','expenses','zakat','share','ramadan','me'];
 const navTab=()=>MORE_PAGES.includes(UI.tab)?'more':UI.tab;
 function visTabs(){const t=S.set.ui.tabs;return TABS.filter(x=>x[0]==='today'||x[0]==='more'||t[x[0]]!==false)}
 function buildNav(){
@@ -274,7 +274,7 @@ function buildNav(){
   let i=tabs.findIndex(t=>t[0]===navTab());if(i<0)i=0;n.style.setProperty('--i',i);
   [...n.querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',j===i));
 }
-const TODAY_CARDS=[['mot','Daily line'],['focus','Focus'],['prayers','Prayers'],['water','Water'],['body','Sleep and mood'],['habits','Habits'],['faith','Faith quick'],['baby','Little one'],['home','Home goals'],['tasks','Three things']];
+const TODAY_CARDS=[['mot','Daily line'],['focus','Focus'],['prayers','Prayers'],['water','Water'],['body','Sleep and mood'],['habits','Habits'],['faith','Faith quick'],['baby','Little one'],['home','Home goals'],['care','Self-care'],['bcare','Baby care'],['tasks','Three things']];
 function todayOrder(){const o=(S.set.ui.order||[]).filter(k=>TODAY_CARDS.some(c=>c[0]===k));TODAY_CARDS.forEach(c=>{if(!o.includes(c[0]))o.push(c[0])});return o}
 function fmt(h){if(isNaN(h))return '--';let m=Math.round(h*60);m=((m%1440)+1440)%1440;let H=Math.floor(m/60),M=m%60;if(S.set.ui.h24)return pad(H)+':'+pad(M);const ap=H>=12?'pm':'am';H=H%12||12;return H+':'+pad(M)+' '+ap}
 function dur(h){let m=Math.max(0,Math.round(h*60));const H=Math.floor(m/60),M=m%60;return H?H+'h '+M+'m':M+' min'}
@@ -447,7 +447,7 @@ async function tryUnlock(secret,rec){
   else{noteFail();UI.pin='';UI.shake=true;const w=waitLeft();UI.lockMsg=w?'Wrong. Wait '+w+' seconds before trying again.':'That did not match. Try again.'}
   render();
 }
-const BT={name:'string',habits:'array',goals:'array',chefs:'array',reasons:'array',milestones:'array',trips:'array',duas:'array',days:'object',months:'object',weeks:'object',create:'object',shop:'object',meals:'object',ram:'object',baby:'object',vision:'object',quran:'object',makeup:'object',vax:'object',vaxg:'object',exp:'object',home:'object',set:'object'};
+const BT={name:'string',habits:'array',goals:'array',chefs:'array',reasons:'array',milestones:'array',trips:'array',duas:'array',days:'object',months:'object',weeks:'object',create:'object',shop:'object',meals:'object',ram:'object',baby:'object',vision:'object',quran:'object',makeup:'object',vax:'object',vaxg:'object',exp:'object',home:'object',care:'object',bcare:'object',set:'object'};
 function validBackup(o){for(const [k,t] of Object.entries(BT)){const v=o[k];if(v===undefined)continue;if(t==='array'?!Array.isArray(v):t==='object'?(!v||typeof v!=='object'||Array.isArray(v)):typeof v!==t)return false}return true}
 const B64=/^[A-Za-z0-9+/]+={0,2}$/;
 function validVault(t){try{if(typeof t!=='string')return false;const v=JSON.parse(t,clean);return !!v&&v.v===1&&(v.len===0||v.len===6)&&Number.isInteger(v.it)&&v.it>=100000&&v.it<=2000000&&['salt','rsalt','iv','d'].every(k=>typeof v[k]==='string'&&B64.test(v[k]))&&['wp','wr'].every(k=>v[k]&&typeof v[k].iv==='string'&&typeof v[k].k==='string'&&B64.test(v[k].iv)&&B64.test(v[k].k))}catch(e){return false}}
@@ -544,9 +544,9 @@ function vToday(){
   <label class="small">This week</label><input type="text" data-f="wk.intent" value="${esc((S.weeks[ws]||{}).intent)}" placeholder="My intention for the week"></div>`};
   C.prayers=()=>{const st=streak();
     let o=`<div class="card"><div class="row sp"><h2>Prayers</h2><span class="muted">${u.gentle?prayersDone(d)+' of 5':'Streak: '+st+' day'+(st===1?'':'s')}</span></div>`;
-    if(d.rest)o+=`<div class="muted" style="margin-bottom:8px">Rest day. Prayers are paused and your streak is kept.</div>`;
+    if(d.rest)o+=`<div class="muted" style="margin-bottom:8px">Prayers are excused today. Your streak is kept.</div>`;
     for(const [k,n] of PRAYERS)o+=`<div class="line row ${nextKey===k?'next':''}">${tick(d.prayers&&d.prayers[k],'prayer',k,d.rest?'disabled style="opacity:.35"':'')}<div class="grow"><b>${n}</b>${nextKey===k?' <span class="muted">next</span>':''}</div><span>${fmt(times[k])}</span></div>`;
-    return o+`<div class="row sp" style="margin-top:8px"><span class="muted">Sunrise ${fmt(times.sunrise)}</span><button class="chip ${d.rest?'on':''}" data-a="rest">Rest day</button></div></div>`};
+    return o+`<div class="row sp" style="margin-top:8px"><span class="muted">Sunrise ${fmt(times.sunrise)}</span>${(u.showExcuse||d.rest)?`<button class="chip ${d.rest?'on':''}" data-a="rest">${d.rest?'Prayers excused (tap to undo)':'Prayers excused'}</button>`:''}</div></div>`};
   C.water=()=>{const g=S.set.waterGoal,w=d.water||0,ml=+u.glassMl||250;let gl='';for(let i=1;i<=g;i++)gl+=`<button class="glass" data-a="water" data-x="${i}" aria-label="glass ${i}"><i style="height:${i<=w?100:0}%"></i></button>`;
     return `<div class="card"><div class="row sp"><h2>Water</h2><span class="muted">${w} of ${g} glasses &middot; ${(w*ml/1000).toFixed(2)} L</span></div><div class="wrapflex">${gl}</div>
   <div class="row" style="margin-top:10px"><button class="btn ghost small" data-a="water" data-x="${Math.max(0,w-1)}">-1</button><button class="btn small" data-a="water" data-x="${w+1}">+1 glass</button></div></div>`};
@@ -569,7 +569,7 @@ function vToday(){
     return `<div class="card"><h2>Today, three things</h2>`+[0,1,2].map(i=>`<div class="line row">${tick(tk[i]&&tk[i].d,'task',i)}<input type="text" data-f="task.${i}" value="${esc(tk[i]&&tk[i].t)}" placeholder="Task ${i+1}"></div>`).join('')+
     `<label class="small">One thing I am thankful for</label><input type="text" data-f="day.thanks" value="${esc(d.thanks)}"></div>`};
 
-  C.home=homeTodayCard;
+  C.home=homeTodayCard;C.care=()=>careTodayCard('care');C.bcare=()=>careTodayCard('bcare');
   /* hero */
   let out=`<div class="card hero"><div class="heroTop"><div class="grow"><h1>${isToday?greet:'Another day'}${S.name?', <span class="grad">'+esc(S.name)+'</span>':''}</h1>
   <div class="muted">${DOW[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]} ${dt.getFullYear()}${h?'<br>'+h.text:''}</div></div>
@@ -590,7 +590,7 @@ function vWeek(){
   const head=days.map(x=>`<th>${DOW[parse(x).getDay()]}<br><span class="muted">${parse(x).getDate()}</span></th>`).join('');
   const cell=(x,fn)=>`<td>${fn(dget(x),x)}</td>`;
   const dot=on=>`<span class="mini ${on?'on':''}"></span>`;
-  let rows=`<tr><td>Prayers</td>${days.map(x=>cell(x,d=>d.rest?'rest':prayersDone(d)+'/5')).join('')}</tr>`;
+  let rows=`<tr><td>Prayers</td>${days.map(x=>cell(x,d=>d.rest?'-':prayersDone(d)+'/5')).join('')}</tr>`;
   rows+=`<tr><td>Water</td>${days.map(x=>cell(x,d=>(d.water||0))).join('')}</tr>`;
   rows+=`<tr><td>Quran pages</td>${days.map(x=>cell(x,d=>d.quran||0)).join('')}</tr>`;
   rows+=`<tr><td>Sleep h</td>${days.map(x=>cell(x,d=>d.sleep||'-')).join('')}</tr>`;
@@ -609,7 +609,7 @@ function vFaith(){
   /* prayer stats */
   const yr=dt.getFullYear();let full=0,all=0;for(const k in S.days){if(k.startsWith(yr+'')){const x=S.days[k];if(!x.rest){all+=prayersDone(x);if(prayersDone(x)===5)full++}}}
   out+=`<div class="card"><h2>Prayer</h2><div class="row sp">${S.set.ui.gentle?'':`<div><div class="big">${streak()}</div><div class="muted">day streak</div></div>`}<div><div class="big">${full}</div><div class="muted">full days in ${yr}</div></div><div><div class="big">${all}</div><div class="muted">prayers logged</div></div></div>
-  <div class="muted" style="margin-top:8px">Tick the five prayers on the Today tab. Use Rest day there when prayers are paused.</div>
+  <div class="muted" style="margin-top:8px">Tick the five prayers on the Today tab. Days marked as excused are not counted.</div>
   <div class="line row"><div class="grow">Show extra prayers</div><button class="chip ${S.set.sunnah?'on':''}" data-a="sunnahToggle">${S.set.sunnah?'On':'Off'}</button></div>`;
   if(S.set.sunnah){const ex=[['duha','Duha'],['rawatib','Sunnah (rawatib)'],['witr','Witr'],['tahajjud','Tahajjud']];
     out+=ex.map(([k,n])=>`<div class="line row">${tick(d.extra&&d.extra[k],'extra',k)}<div class="grow">${n}</div></div>`).join('')}
@@ -700,7 +700,7 @@ function vMe(){
    <div class="muted" style="margin-top:10px">Text size</div>${seg('fs',[[0.9,'Small'],[1,'Medium'],[1.12,'Large'],[1.25,'Extra']])}
    <div class="muted" style="margin-top:10px">Corners</div>${seg('radius',[['sharp','Sharp'],['soft','Soft'],['round','Round']])}
    <div class="muted" style="margin-top:10px">Motion</div>${seg('anim',[['full','Full'],['calm','Calm'],['off','Off']])}
-   ${tg('glass','Frosted glass cards','Looks softer. Turn off if the phone feels slow.')}${tg('pattern','Geometric pattern background')}${tg('confetti','Small celebration when a goal is done')}${tg('haptics','Gentle vibration on tap')}${tg('h24','24-hour clock')}${tg('gentle','Gentle mode','Hides streak counts so nothing feels like pressure.')}
+   ${tg('glass','Frosted glass cards','Looks softer. Turn off if the phone feels slow.')}${tg('pattern','Geometric pattern background')}${tg('confetti','Small celebration when a goal is done')}${tg('haptics','Gentle vibration on tap')}${tg('h24','24-hour clock')}${tg('showExcuse','Show the "Prayers excused" button on Today','Off by default. Days can still be marked from the cycle log.')}${tg('gentle','Gentle mode','Hides streak counts so nothing feels like pressure.')}
    <div class="muted" style="margin-top:10px">Week starts on</div>${seg('ws',[[1,'Monday'],[0,'Sunday'],[6,'Saturday']])}
    <label class="small">One glass of water is (ml)</label><input type="number" min="100" max="1000" step="50" data-f="s.set.ui.glassMl" value="${u.glassMl}">
    <h3>Tabs to show</h3><div class="wrapflex">${[['faith','Faith'],['create','Create']].map(([k,n])=>`<button class="chip ${u.tabs[k]!==false?'on':''}" data-a="tabToggle" data-x="${k}">${n}</button>`).join('')}</div></div>
@@ -727,6 +727,7 @@ function vMe(){
   <label class="small">Hijri date shift (moon sighting can differ by a day)</label><select data-f="s.set.hijriAdj">${[-1,0,1].map(v=>`<option value="${v}" ${+st.hijriAdj===v?'selected':''}>${v>0?'+':''}${v} day</option>`).join('')}</select>
   <h3>Backup</h3><div class="muted">Everything, photos included, is stored only on this phone. Save a backup file now and then. If the app data is cleared or the phone is replaced, the backup brings it all back.</div>
   <div class="row" style="margin-top:8px"><button class="btn small" data-a="export">Save backup</button><button class="btn ghost small" data-a="import">Restore backup</button><input type="file" id="imp" accept=".json" class="hide"></div></div>`;
+  out+=gateCard();
   out+=`<div class="card"><h2>About the religious content</h2>
   <div class="muted">Quran lines are in Saheeh International English. Each was compared word for word with at least two of these: alquran.cloud (en.sahih), quran.com (translation 20) and the fawazahmed0 Quran API. Some lines are one sentence of a longer verse and say "part". Tap the source under a line to read the whole verse.</div>
   <h3>Other things the page says</h3>
@@ -897,8 +898,8 @@ function vCycle(){
   <label class="small">Note</label><input type="text" data-f="pc.note" value="${esc(lg.note)}"></div>`;
   const ps=C.periods.slice().sort((a,b)=>a.s<b.s?-1:1).reverse(),lens=cycleLens().filter(x=>x>=15&&x<=90);
   out+=`<div class="card"><h2>History</h2>${lens.length?`<div class="muted">Average cycle ${Math.round(lens.reduce((a,b)=>a+b,0)/lens.length)} days over ${lens.length} cycle${lens.length>1?'s':''}.</div>`:''}`
-   +(ps.length?ps.map(p=>`<div class="line row sp"><div><b>${fmtDate(p.s)}</b><div class="muted">${p.e?'to '+fmtDate(p.e)+' ('+(Math.round((parse(p.e)-parse(p.s))/864e5)+1)+' days)':'still going'}</div></div><div class="row"><button class="btn ghost small" data-a="pRest" data-x="${p.id}">Mark prayer rest days</button><button class="btn ghost small" data-a="pDel" data-x="${p.id}">x</button></div></div>`).join(''):`<div class="muted">No periods logged yet.</div>`)
-   +`<div class="muted" style="margin-top:10px">"Mark prayer rest days" sets the Rest day button on Today for those dates, and offers to add any Ramadan days to your make-up fasts. You decide what counts, the app applies no rulings. Rest day is stored outside the lock.</div>
+   +(ps.length?ps.map(p=>`<div class="line row sp"><div><b>${fmtDate(p.s)}</b><div class="muted">${p.e?'to '+fmtDate(p.e)+' ('+(Math.round((parse(p.e)-parse(p.s))/864e5)+1)+' days)':'still going'}</div></div><div class="row"><button class="btn ghost small" data-a="pRest" data-x="${p.id}">Mark prayers excused</button><button class="btn ghost small" data-a="pDel" data-x="${p.id}">x</button></div></div>`).join(''):`<div class="muted">No periods logged yet.</div>`)
+   +`<div class="muted" style="margin-top:10px">"Mark prayers excused" marks those dates as excused on Today, and offers to add any Ramadan days to your make-up fasts. You decide what counts, the app applies no rulings. The excused days are stored outside the lock.</div>
    <div style="margin-top:10px"><button class="btn ghost small" data-a="cycleErase">Delete all cycle data</button></div></div>`;
   return out;
 }
@@ -1105,7 +1106,7 @@ function vShare(){
 
 /* ---------- more hub ---------- */
 function vMore(){
-  const tiles=[['week','Week','Your week in one table'],['year','Year','Heatmap and goals'],['baby',(S.baby.name||'Baby'),'Growth, firsts, check-ups'],['share','Share my week','A card for friends'],['ramadan','Ramadan','Countdown, Quran plan, charity'],['vax','Vaccines','IAP card, due dates'],['expenses','Expenses','Spending and budget'],['zakat','Zakat','Private yearly sums'],['me','Settings','Look, lock, prayer times, backup']];
+  const tiles=[['week','Week','Your week in one table'],['year','Year','Heatmap and goals'],['baby',(S.baby.name||'Baby'),'Growth, firsts, check-ups'],['care','Self-care','Skincare and routines'],['bcare','Baby care','Routine and charts'],['share','Share my week','A card for friends'],['ramadan','Ramadan','Countdown, Quran plan, charity'],['vax','Vaccines','IAP card, due dates'],['expenses','Expenses','Spending and budget'],['zakat','Zakat','Private yearly sums'],['me','Settings','Look, lock, prayer times, backup']];
   return `<h1>More</h1><div class="tiles">${tiles.map(t=>`<button class="tile" data-a="tab" data-x="${t[0]}"><svg viewBox="0 0 24 24">${ICONS[t[0]]}</svg><b>${esc(t[1])}</b><span>${t[2]}</span></button>`).join('')}</div>`;
 }
 /* my duas (Faith tab) */
@@ -1132,7 +1133,7 @@ function privacyCard(){
   return out;
 }
 
-Object.assign(ICONS,{vax:'<path d="M18 2l4 4M15 5l4 4M7 13l8-8 4 4-8 8H7zM7 17l-4 4"/>',expenses:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',zakat:'<circle cx="12" cy="12" r="9"/><path d="M12 6v12M9.5 9.5c0-1 1.1-1.8 2.5-1.8s2.5.8 2.5 1.8-1.1 1.6-2.5 1.9-2.5.9-2.5 1.9 1.1 1.8 2.5 1.8 2.5-.8 2.5-1.8"/>'});
+Object.assign(ICONS,{care:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',bcare:'<path d="M9 3h6M10 3v3h4V3M8 8h8v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM8 12h8"/>',vax:'<path d="M18 2l4 4M15 5l4 4M7 13l8-8 4 4-8 8H7zM7 17l-4 4"/>',expenses:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',zakat:'<circle cx="12" cy="12" r="9"/><path d="M12 6v12M9.5 9.5c0-1 1.1-1.8 2.5-1.8s2.5.8 2.5 1.8-1.1 1.6-2.5 1.9-2.5.9-2.5 1.9 1.1 1.8 2.5 1.8 2.5-.8 2.5-1.8"/>'});
 /* ---------- vaccines (IAP card), expenses, zakat (batch 3) ---------- */
 const VAX=[
  {id:'birth',l:'Birth',off:{d:0},it:[['bcg','BCG'],['opv0','OPV'],['hepb1','Hep B 1']]},
@@ -1293,10 +1294,90 @@ function histPush(){try{const k=histId();if(k!==histKey){history.pushState(histS
 window.addEventListener('popstate',e=>{const s=e.state;if(!s||!s.t)return;UI.tab=s.t;UI.jsub=s.j||undefined;UI.lsub=s.l||undefined;UI.trip=s.r||null;UI.mview=!!s.m;histKey=histId();UI.enter=true;window.scrollTo(0,0);render()});
 try{history.replaceState(histSnap(),'');histKey=histId()}catch(e){}
 
+/* ---------- routines: self-care and baby care (batch 6) ---------- */
+const RT={
+ care:{title:'Self-care',starter:[['Cleanser','day','AM'],['Moisturiser','day','AM'],['Sunscreen','day','AM'],['Cleanser','day','PM'],['Night cream or serum','day','PM'],['Lip balm','day',''],['10 minutes just for me','day',''],
+  ['Face mask','week','',1],['Gentle exfoliation','week','',1],['Hair oil massage','week','',1],['Hair mask','week','',1],['Nail care','week','',1],['Walk or stretch','week','',3],
+  ['Eyebrows','month','',1],['Haircut or trim','month','',1],['Facial or deep cleanse','month','',1],['Check skincare expiry dates','month','',1],['A treat or outing for me','month','',1]]},
+ bcare:{title:'Baby care',starter:[['Bath','day'],['Oil massage','day'],['Moisturiser','day'],['Tummy time','day'],['Clean gums after feeds','day'],['Sterilise bottles','day'],['Play and talk time','day'],['Vitamin drops (only if the doctor advised)','day'],
+  ['Nail trim','week','',1],['Hair wash','week','',2],['Wash bedding','week','',1],['Wash toys','week','',1],['Check skin for dryness or rash','week','',2],
+  ['Weight and height','month','',1],['Photo of the month','month','',1],['Restock diapers, wipes and creams','month','',1],['Check expiry on creams and medicines','month','',1]]}};
+const RT_F=[['day','Every day'],['week','Every week'],['month','Every month']];
+function rtState(k){const R=S[k]=(S[k]&&typeof S[k]==='object'&&!Array.isArray(S[k]))?S[k]:{};
+  R.items=(Array.isArray(R.items)?R.items:[]).filter(x=>x&&typeof x==='object'&&x.t).map(x=>({id:String(x.id||'r'+Math.random().toString(36).slice(2,9)),t:String(x.t).slice(0,80),f:['day','week','month'].includes(x.f)?x.f:'day',n:Math.max(1,Math.min(31,parseInt(x.n)||1)),p:['AM','PM'].includes(x.p)?x.p:''}));
+  R.done=(R.done&&typeof R.done==='object'&&!Array.isArray(R.done))?R.done:{};
+  R.prods=(Array.isArray(R.prods)?R.prods:[]).filter(x=>x&&typeof x==='object'&&x.n).map(x=>({id:String(x.id||'p'+Math.random().toString(36).slice(2,9)),n:String(x.n).slice(0,60),o:/^\d{4}-\d{2}-\d{2}$/.test(x.o||'')?x.o:'',m:Math.max(1,Math.min(60,parseInt(x.m)||12))}));
+  R.on=!!R.on;return R}
+const rtKey=(it,date)=>(it.f==='day'?'d:'+date:it.f==='week'?'w:'+weekStart(date):'m:'+date.slice(0,7))+':'+it.id;
+const rtMet=(R,it,date)=>(R.done[rtKey(it,date)]|0)>=it.n;
+function rtStats(k,date){const R=rtState(k),r={day:[0,0],week:[0,0],month:[0,0]};R.items.forEach(i=>{r[i.f][1]++;if(rtMet(R,i,date))r[i.f][0]++});return r}
+function rtRow(k,it,date,ed){
+  if(ed)return `<div class="vx"><input type="text" data-f="rt.${k}.${it.id}.t" value="${esc(it.t)}" aria-label="Item"><div class="row" style="gap:8px;margin-top:6px"><select data-f="rt.${k}.${it.id}.f" aria-label="How often">${RT_F.map(([v,l])=>`<option value="${v}" ${it.f===v?'selected':''}>${l}</option>`).join('')}</select><input type="number" min="1" max="31" style="width:64px" data-f="rt.${k}.${it.id}.n" value="${it.n}" aria-label="Times"><span class="muted">times</span>${k==='care'?`<select data-f="rt.${k}.${it.id}.p" aria-label="Time of day"><option value="" ${it.p===''?'selected':''}>Any time</option><option value="AM" ${it.p==='AM'?'selected':''}>Morning</option><option value="PM" ${it.p==='PM'?'selected':''}>Evening</option></select>`:''}<button class="btn ghost small" data-a="rtDel" data-x="${k}:${esc(it.id)}">Delete</button></div></div>`;
+  const R=rtState(k),c=R.done[rtKey(it,date)]|0;
+  if(it.n>1)return `<div class="line row sp"><div class="grow">${esc(it.t)}<div class="muted">${c} of ${it.n} ${it.f==='day'?'today':it.f==='week'?'this week':'this month'}</div></div>${stepper(c,'rtInc',k+':'+it.id)}</div>`;
+  const dn=c>=1;return `<div class="line row">${tick(dn,'rtTick',k+':'+it.id)}<div class="grow ${dn?'done':''}">${esc(it.t)}</div></div>`}
+function rtUseBy(p){if(!p.o)return '';const d=parse(p.o);d.setMonth(d.getMonth()+p.m);return ymd(d)}
+function rtProds(k){const R=rtState(k),today=todayStr();
+  return `<div class="card"><h2>${k==='care'?'Product shelf':'Creams and supplies'}</h2><div class="muted">Add the date you opened a product and how many months it lasts after opening (often printed on the jar). The page works out the use-by date.</div>`+
+  R.prods.map(p=>{const ub=rtUseBy(p),late=ub&&ub<today,soon=ub&&!late&&ub<=addDays(today,30);return `<div class="line row sp"><div class="grow">${esc(p.n)}<div class="muted">${p.o?'Opened '+fmtDate(p.o)+', '+p.m+' months, use by '+fmtDate(ub):'Opened date not set'}${late?' - past the use-by date':soon?' - use soon':''}</div></div><button class="btn ghost small" data-a="rtProdDel" data-x="${k}:${esc(p.id)}">x</button></div>`}).join('')+
+  `<input type="text" id="rpn_${k}" placeholder="Product name" style="margin-top:10px"><div class="row" style="gap:8px;margin-top:8px"><input type="date" id="rpo_${k}" aria-label="Opened on"><input type="number" id="rpm_${k}" value="12" min="1" max="60" style="width:70px" aria-label="Months"><span class="muted">months</span></div><div style="margin-top:8px"><button class="btn small" data-a="rtProdAdd" data-x="${k}">Add product</button></div></div>`}
+function rtChart(k){const R=rtState(k),its=R.items.filter(i=>i.f==='day');if(!its.length)return '';
+  const today=todayStr(),days=[...Array(14)].map((_,i)=>addDays(today,i-13)),g='display:grid;grid-template-columns:minmax(70px,1.5fr) repeat(14,1fr);gap:3px;align-items:center';
+  const cell=on=>`<i style="display:block;aspect-ratio:1;border-radius:4px;background:${on?'var(--acc)':'var(--line)'};opacity:${on?1:.55}"></i>`;
+  let o=`<div class="card"><h2>Last 14 days</h2><div style="${g};margin-bottom:4px"><span></span>${days.map(x=>`<span class="muted" style="font-size:.62rem;text-align:center">${DOW[parse(x).getDay()][0]}</span>`).join('')}</div>`;
+  its.forEach(i=>{o+=`<div style="${g};margin-bottom:3px"><span style="font-size:.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.t)}</span>${days.map(x=>cell(rtMet(R,i,x))).join('')}</div>`});
+  const pct=days.map(x=>Math.round(its.filter(i=>rtMet(R,i,x)).length/its.length*100));
+  o+=`<div style="${g};margin-top:8px;align-items:end"><span class="muted" style="font-size:.7rem">Day total</span>${pct.map(p=>`<div style="height:34px;display:flex;align-items:flex-end"><b style="display:block;width:100%;height:${Math.max(4,Math.round(p*.34))}px;border-radius:3px;background:var(--gold);opacity:${p?1:.3}"></b></div>`).join('')}</div>`;
+  o+=`<div class="muted" style="margin-top:8px">On average ${Math.round(pct.reduce((a,b)=>a+b,0)/14)}% of the daily list over these 14 days.</div></div>`;
+  const wk=R.items.filter(i=>i.f==='week');
+  if(wk.length){const ws=[...Array(6)].map((_,i)=>addDays(weekStart(today),(i-5)*7));
+    o+=`<div class="card"><h2>Weekly targets, last 6 weeks</h2><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:84px">${ws.map(w=>{const n=wk.filter(i=>rtMet(R,i,w)).length,p=Math.round(n/wk.length*100);return `<div style="display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:.64rem">${n}/${wk.length}</span><b style="display:block;width:100%;height:${Math.max(4,Math.round(p*.6))}px;border-radius:4px;background:var(--acc);opacity:${p?1:.3}"></b></div>`}).join('')}</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${ws.map(w=>`<span class="muted" style="font-size:.62rem;text-align:center">${parse(w).getDate()} ${MONTHS[parse(w).getMonth()].slice(0,3)}</span>`).join('')}</div></div>`}
+  return o}
+function babyCountsChart(){const today=todayStr(),days=[...Array(7)].map((_,i)=>addDays(today,i-6)),ks=[['feeds','Feeds'],['naps','Naps'],['diapers','Diapers']];
+  if(!days.some(x=>ks.some(([k])=>dget(x)[k])))return '';
+  const lab=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${days.map(x=>`<span class="muted" style="font-size:.62rem;text-align:center">${DOW[parse(x).getDay()][0]}</span>`).join('')}</div>`;
+  return `<div class="card"><h2>Little one, last 7 days</h2>`+ks.map(([k,l])=>{const v=days.map(x=>+(dget(x)[k])||0),mx=Math.max(1,...v);return `<div class="muted" style="margin-top:8px">${l}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;height:58px">${v.map(n=>`<div style="display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:.62rem">${n||''}</span><b style="display:block;width:100%;height:${Math.max(3,Math.round(n/mx*38))}px;border-radius:3px;background:var(--acc);opacity:${n?1:.25}"></b></div>`).join('')}</div>${lab}`}).join('')+`</div>`}
+function vRoutine(k){const R=rtState(k),date=UI.date||todayStr(),ed=!!UI['red_'+k];
+  let out=`<h1>${RT[k].title}</h1>`;
+  if(!R.on)return out+`<div class="card"><div class="muted">${k==='care'?'Daily, weekly and monthly routines for you: skincare, hair, nails, walks and small treats. Everything can be edited.':'Daily, weekly and monthly care for the baby: bath, massage, skin care, nails and more. A chart shows how the routine went.'}</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn small" data-a="rtSeed" data-x="${k}:starter">Start with a starter routine</button><button class="btn ghost small" data-a="rtSeed" data-x="${k}:empty">Start empty</button></div></div>`;
+  const st=rtStats(k,date);
+  out+=`<div class="card"><h2>Progress</h2>`+[['day','Today'],['week','This week'],['month','This month']].map(([f,l])=>`<div class="row sp" style="margin-top:6px"><span>${l}</span><b>${st[f][0]} of ${st[f][1]}</b></div><div class="bar" style="margin:4px 0"><b style="width:${st[f][1]?Math.round(st[f][0]/st[f][1]*100):0}%"></b></div>`).join('')+`</div>`;
+  if(k==='bcare')out+=babyCountsChart();
+  const groups=k==='care'?[['day','AM','Morning'],['day','PM','Evening'],['day','','Daily, any time'],['week','*','Every week'],['month','*','Every month']]:[['day','*','Every day'],['week','*','Every week'],['month','*','Every month']];
+  groups.forEach(([f,p,l])=>{const its=R.items.filter(i=>i.f===f&&(p==='*'||i.p===p));if(its.length)out+=`<div class="card"><h2>${l}</h2>${its.map(i=>rtRow(k,i,date,ed)).join('')}</div>`});
+  if(R.items.length)out+=`<div style="margin:8px 0"><button class="btn ghost small" data-a="rtEdit" data-x="${k}">${ed?'Done editing':'Edit the list'}</button></div>`;
+  out+=`<div class="card"><h2>Add</h2><input type="text" id="rtn_${k}" placeholder="${k==='care'?'For example: serum at night':'For example: cut nails'}"><div class="row" style="gap:8px;margin-top:8px"><select id="rtf_${k}">${RT_F.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><input type="number" id="rtt_${k}" value="1" min="1" max="31" style="width:64px" aria-label="Times"><span class="muted">times</span>${k==='care'?`<select id="rtp_${k}"><option value="">Any time</option><option value="AM">Morning</option><option value="PM">Evening</option></select>`:''}</div><div style="margin-top:8px"><button class="btn small" data-a="rtAdd" data-x="${k}">Add</button></div></div>`;
+  return out+rtChart(k)+rtProds(k)}
+function careTodayCard(k){const R=rtState(k),date=UI.date||todayStr(),t=RT[k].title;
+  if(!R.on||!R.items.length)return `<div class="card"><div class="row sp"><h2>${t}</h2><button class="btn ghost small" data-a="rtGo" data-x="${k}">Set up</button></div><div class="muted">${k==='care'?'Skincare and self-care, daily, weekly and monthly.':'Bath, massage, skin care and more for the little one.'}</div></div>`;
+  const dayIts=R.items.filter(i=>i.f==='day'),st=rtStats(k,date),grp=k==='care'?[['AM','Morning'],['PM','Evening'],['','Any time']]:[['*','']];
+  let o=`<div class="card"><div class="row sp"><h2>${t}</h2><button class="btn ghost small" data-a="rtGo" data-x="${k}">Open</button></div>`;
+  grp.forEach(([p,l])=>{const its=dayIts.filter(i=>p==='*'||i.p===p);if(!its.length)return;if(l)o+=`<div class="muted" style="margin-top:6px">${l}</div>`;o+=its.map(i=>rtRow(k,i,date,false)).join('')});
+  return o+`<div class="muted" style="margin-top:8px">This week ${st.week[0]} of ${st.week[1]} &middot; this month ${st.month[0]} of ${st.month[1]}</div></div>`}
+
+/* ---------- simple access code (batch 6): a gate before the app, remembered per phone ---------- */
+const GATE={s:'eacbe2ef55790021dd4b87f593332d91',h:'a6983bab0c4a37c79d9224ec1b57750db501ae908fc82b07151cc527d77b7748',i:600000};
+var GATED=false;
+const gateNorm=c=>String(c||'').normalize('NFKC').toLowerCase().trim().replace(/[\s_-]+/g,'-');
+const gateTag=()=>GATE.h.slice(0,16);
+function gatePassed(){if(!GATE.h)return true;try{const v=localStorage.getItem('planner2027_gate');if(v===gateTag())return true;if(v==='forgotten')return false;if(localStorage.getItem('planner2027_v1')){localStorage.setItem('planner2027_gate',gateTag());return true}}catch(e){}return false}
+async function gateCheck(code){const m=await crypto.subtle.importKey('raw',_enc.encode(gateNorm(code)),'PBKDF2',false,['deriveBits']);const salt=Uint8Array.from(GATE.s.match(/../g).map(x=>parseInt(x,16)));
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:GATE.i},m,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===GATE.h}
+function showGate(){applyTheme();const o=document.createElement('div');o.className='overlay lockov';o.id='gate';
+  o.innerHTML=`<div class="wrap" style="text-align:center;padding-top:9vh"><div style="font-size:2.4rem;color:var(--gold)">&#9790;</div><h1>My tracker</h1><div class="muted" style="margin:8px 0 18px">Enter the access code you were given. This phone will be remembered.</div><input type="text" id="gcode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Access code" style="text-align:center"><div id="gmsg" class="muted" style="min-height:24px;margin-top:10px"></div><button class="btn" id="gbtn" style="margin-top:6px">Open</button></div>`;
+  document.body.appendChild(o);let bad=0,busy=false;
+  const go=async()=>{if(busy)return;const v=$('#gcode').value;if(!v.trim())return;busy=true;$('#gmsg').textContent='Checking...';let ok=false;
+    try{ok=await gateCheck(v)}catch(e){$('#gmsg').textContent='This browser cannot check the code. Please open the link in Chrome.';busy=false;return}
+    if(ok){try{localStorage.setItem('planner2027_gate',gateTag())}catch(e){}GATED=false;o.remove();UI.locked=hasVault()&&!!S.set.sec.lockApp;render();return}
+    bad++;const wait=bad>=4?Math.min(60,5*Math.pow(2,bad-4)):0;$('#gmsg').textContent=wait?'Wrong code. Please wait '+wait+' seconds.':'That code did not work. Check it and try again.';setTimeout(()=>{busy=false},wait*1000)};
+  $('#gbtn').addEventListener('click',go);$('#gcode').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+function gateCard(){if(!GATE.h)return '';return `<div class="card"><h2>Access code</h2><div class="muted">This phone was approved with the access code. If you hand the phone to someone else, you can make it ask for the code again.</div><div style="margin-top:8px"><button class="btn ghost small" data-a="gateForget">Ask for the code again</button></div></div>`}
+
 /* ---------- render ---------- */
 function render(){
+  if(GATED)return;
   applyTheme();
-  const views={today:vToday,journal:vJournal,faith:vFaith,create:vCreate,lists:vLists,more:vMore,week:vWeek,year:vYear,baby:vBaby,share:vShare,ramadan:vRamadan,me:vMe,vax:vVax,expenses:vExpenses,zakat:vZakat};
+  const views={today:vToday,care:()=>vRoutine('care'),bcare:()=>vRoutine('bcare'),journal:vJournal,faith:vFaith,create:vCreate,lists:vLists,more:vMore,week:vWeek,year:vYear,baby:vBaby,share:vShare,ramadan:vRamadan,me:vMe,vax:vVax,expenses:vExpenses,zakat:vZakat};
   if(S.set.ui.tabs[UI.tab]===false)UI.tab='today';
   const enter=UI.enter&&animLevel()!=='off';UI.enter=false;
   const locked=UI.locked&&hasVault()&&!VK;
@@ -1391,7 +1472,7 @@ const A={
   pDel(x){if(confirm('Remove this period?'))P.cycle.periods=P.cycle.periods.filter(p=>p.id!==x)},
   pRest(x){const p=P.cycle.periods.find(i=>i.id===x);if(!p)return 'norender';const end=p.e||p.s;let n=0,rm=0;
     for(let k=p.s;k<=end;k=addDays(k,1)){n++;const h=hijri(k);if(h&&h.m===9)rm++}
-    if(!confirm('Set Rest day on Today for '+n+' day'+(n>1?'s':'')+'? This is saved outside the lock.'))return 'norender';
+    if(!confirm('Mark prayers excused on Today for '+n+' day'+(n>1?'s':'')+'? This is saved outside the lock.'))return 'norender';
     for(let k=p.s;k<=end;k=addDays(k,1))day(k).rest=true;
     if(rm&&!p.rr&&confirm(rm+' of these days fall in Ramadan. Add '+rm+' to your make-up fasts owed? You decide what counts.')){S.makeup.owed=(+S.makeup.owed||0)+rm;p.rr=true}toast('Done')},
   cycleErase(){if(confirm('Delete all cycle data? This cannot be undone.'))P.cycle={periods:[],log:{}}},
@@ -1492,6 +1573,17 @@ const A={
   supDel(x){S.create.supplies=S.create.supplies.filter(i=>i.id!==x)},
   apptAdd(){const t=$('#at').value.trim(),dd=$('#ad').value;if(!t||!dd)return;(S.baby.appts=S.baby.appts||[]).push({id:'p'+Date.now(),t,d:dd})},
   apptDel(x){if(confirm('Remove this check-up?'))S.baby.appts=(S.baby.appts||[]).filter(a=>a.id!==x)},
+  rtGo(k){if(!RT[k])return 'norender';UI.tab=k;UI.enter=true;window.scrollTo(0,0)},
+  rtSeed(x){const [k,m]=String(x).split(':');if(!RT[k])return 'norender';const R=rtState(k);R.on=true;if(m==='starter')R.items=RT[k].starter.map(([t,f,p,n])=>({id:'r'+Math.random().toString(36).slice(2,9),t,f,p:p||'',n:n||1}))},
+  rtTick(x){const [k,id]=String(x).split(':');if(!RT[k])return 'norender';const R=rtState(k),it=R.items.find(i=>i.id===id);if(!it)return 'norender';const key=rtKey(it,UI.date||todayStr());if((R.done[key]|0)>=it.n)delete R.done[key];else R.done[key]=it.n},
+  rtInc(x,e){const [k,id]=String(x).split(':');if(!RT[k])return 'norender';const R=rtState(k),it=R.items.find(i=>i.id===id);if(!it)return 'norender';const key=rtKey(it,UI.date||todayStr()),v=clamp((R.done[key]|0)+ +e.dir,0,99);if(v)R.done[key]=v;else delete R.done[key]},
+  rtEdit(k){if(RT[k])UI['red_'+k]=!UI['red_'+k]},
+  rtDel(x){const [k,id]=String(x).split(':');if(!RT[k]||!confirm('Delete this item?'))return 'norender';const R=rtState(k);R.items=R.items.filter(i=>i.id!==id);Object.keys(R.done).forEach(q=>{if(q.endsWith(':'+id))delete R.done[q]})},
+  rtAdd(k){if(!RT[k])return 'norender';const t=((($('#rtn_'+k)||{}).value)||'').trim().slice(0,80),f=($('#rtf_'+k)||{}).value,n=parseInt(($('#rtt_'+k)||{}).value)||1,p=k==='care'?(($('#rtp_'+k)||{}).value||''):'';if(!t){toast('Type the item first');return 'norender'}
+    const R=rtState(k);R.on=true;R.items.push({id:'r'+Date.now(),t,f:['day','week','month'].includes(f)?f:'day',n:Math.max(1,Math.min(31,n)),p:['AM','PM'].includes(p)?p:''});toast('Added')},
+  rtProdAdd(k){if(!RT[k])return 'norender';const n=((($('#rpn_'+k)||{}).value)||'').trim().slice(0,60),o=($('#rpo_'+k)||{}).value||'',m=parseInt(($('#rpm_'+k)||{}).value)||12;if(!n){toast('Type the product name first');return 'norender'}rtState(k).prods.push({id:'p'+Date.now(),n,o:/^\d{4}-\d{2}-\d{2}$/.test(o)?o:'',m:Math.max(1,Math.min(60,m))});toast('Added')},
+  rtProdDel(x){const [k,id]=String(x).split(':');if(!RT[k])return 'norender';const R=rtState(k);R.prods=R.prods.filter(p=>p.id!==id)},
+  gateForget(){if(!confirm('Ask for the access code again on this phone?'))return 'norender';try{localStorage.setItem('planner2027_gate','forgotten')}catch(e){}location.reload();return 'norender'},
   homeGo(){UI.tab='lists';UI.lsub='home';UI.enter=true;window.scrollTo(0,0)},
   homeEdit(){UI.hedit=!UI.hedit},
   homeTick(x){const H=homeState(),it=H.items.find(i=>i.id===x);if(!it)return 'norender';const k=hmKey(it);if(H.done[k])delete H.done[k];else H.done[k]=true},
@@ -1557,6 +1649,7 @@ function field(el,rerender){
   else if(f.startsWith('vx.')){const [,id,key]=f.split('.');if(/^[a-z0-9]+$/.test(id)&&/^[gb]$/.test(key)){S.vax=S.vax||{};(S.vax[id]=S.vax[id]||{})[key]=v}}
   else if(f.startsWith('vg.')){const [,id,key]=f.split('.');if(/^[a-z0-9]+$/.test(id)&&/^(due|w|h|c)$/.test(key)){S.vaxg=S.vaxg||{};(S.vaxg[id]=S.vaxg[id]||{})[key]=v}}
   else if(f.startsWith('pz.')){if(P&&P.zakat){const k=f.slice(3);if(k!=='log'&&k!=='basis'&&k!=='metals'&&k in zdef())P.zakat[k]=v;const r=$('#zres');if(r)r.innerHTML=zakatResult()}}
+  else if(f.startsWith('rt.')){const [,k,id,key]=f.split('.');if(RT[k]){const it=rtState(k).items.find(i=>i.id===id);if(it){if(key==='t')it.t=String(v).slice(0,80);else if(key==='f'&&['day','week','month'].includes(v))it.f=v;else if(key==='n')it.n=Math.max(1,Math.min(31,parseInt(v)||1));else if(key==='p'&&['','AM','PM'].includes(v))it.p=v}}}
   else if(f.startsWith('mm.')){const [,id,key]=f.split('.');const M=masterState();const it=M&&M.find(i=>i.id===id);if(it&&key==='t')it.t=String(v).slice(0,80)}
   else if(f.startsWith('hm.')){const [,id,key]=f.split('.');const it=homeState().items.find(i=>i.id===id);if(it){if(key==='t'||key==='a')it[key]=String(v).slice(0,key==='t'?120:30);else if(key==='f'&&HOME_FREQ[v])it.f=v}}
   else if(f.startsWith('ml.')){const [,k,key]=f.split('.');(S.meals[k]=S.meals[k]||{})[key]=v}
@@ -1564,7 +1657,8 @@ function field(el,rerender){
   save();if(f.startsWith('s.set.ui'))applyTheme();if(rerender)render();else if(/^s\.(quran|makeup)/.test(f)||/^s\.set\.(adj|lat|lng|tz|waterGoal)/.test(f)){/* numbers: no re-render while typing */}
 }
 UI.locked=hasVault()&&!!S.set.sec.lockApp;
-render();
+GATED=!gatePassed();
+if(GATED)showGate();else render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
