@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LkKf5ARajgnxzHUMWLRFRiZ6aS1BDiQpA8it1/hXuS0='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eqWy+swPOro8KZd31QOPxq6M2SQoowAfX0Pw+EipLiA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -314,7 +314,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.0.0';
+const VERSION='2.0.1';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -476,6 +476,7 @@ function sane(s){
   if(!s.people.some(p=>p.id===s.me))s.me=s.people[0]?s.people[0].id:'';
   s.d=objOf(s.d);for(const k of Object.keys(s.d))if(!isPO(s.d[k]))delete s.d[k];s.d.home=objOf(s.d.home);
   s.homeOn=objOf(s.homeOn);s.cf=objOf(s.cf);
+  if(!isDate(s.lastBackup))delete s.lastBackup;if(!isDate(s.bkSnooze))delete s.bkSnooze;
   for(const b of Object.keys(s.d))for(const m of Object.keys(s.d[b])){const M=MODS[m];if(!M)continue;s.d[b][m]=saneMod(M,s.d[b][m])}
   return s}
 function saneMod(M,v){try{return M.sane(Object.assign(M.defaults(),objOf(v)))}catch(e){console.error('sane '+M.id,e);return isPO(v)?v:M.defaults()}}
@@ -967,6 +968,7 @@ function vToday(){
   ${sc==null?'':`<div class="hring" title="Today so far"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="rg" cx="42" cy="42" r="36" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="${(RC*(1-sc/100)).toFixed(2)}"/></svg><div class="t"><span data-count="${sc}">${sc}</span><small style="font-size:.6rem;margin-top:6px">%</small></div></div>`}</div>
   ${heroExtra}
   ${weekStrip(d)}</div>`;
+  if(isT)out+=backupNag();
   const hide=S.set.ui.hide||{};let n=0;
   for(const t of todayCards()){if(hide[t.key])continue;let html='';try{html=t.M[t.f](ctx(t.M.id,t.pid))||''}catch(e){console.error(e);html=card(esc(t.label),'<div class="muted">This card could not be shown.</div>')}
     if(html){out+=html;n++}}
@@ -1064,7 +1066,11 @@ function prayerCard(){if(!S.people.some(p=>isOn(p.id,'faith')))return '';const s
   ${fieldL('Hijri date shift (moon sighting can differ by a day)',`<select data-f="$set.hijriAdj" data-n data-rr>${[-1,0,1].map(v=>`<option value="${v}" ${+st.hijriAdj===v?'selected':''}>${v>0?'+':''}${v} day</option>`).join('')}</select>`)}`)}
 function backupCard(){const last=S.lastBackup;return card('Backup',`<div class="muted">Everything, photos included, is stored only on this phone. Save a backup file now and then and keep it somewhere safe (for example send it to yourself). If the phone is lost or the app data is cleared, the backup brings it all back.</div>
   <div class="muted" style="margin-top:6px">${last?'Last backup: '+fmtDate(last):'No backup saved yet.'}</div>
-  <div class="row" style="margin-top:8px"><button class="btn small" data-a="export">Save backup</button><button class="btn ghost small" data-a="import">Restore backup</button><input type="file" id="imp" accept=".json,application/json" class="hide"></div>`)}
+  <div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="export">Save to Downloads</button><button class="btn ghost small" data-a="import">Restore backup</button><input type="file" id="imp" accept=".json,.txt,application/json,text/plain" class="hide"></div>`)}
+function bkSendBtn(){return UI.bkFile?'<button class="btn small" data-a="exportSendNow">Send it now</button>':'<button class="btn small" data-a="exportSend">Send backup</button>'}
+/* Today: a gentle reminder when the last backup is 7 or more days old (Later = 3 days quiet) */
+function backupNag(){const t=todayStr(),last=S.lastBackup;if(S.bkSnooze&&S.bkSnooze>t)return '';const n=last?daysBetween(last,t):null;if(n!=null&&n<7)return '';
+  return card('Backup',`<div class="muted">${n==null?'No backup saved yet.':'Last backup '+n+' days ago.'} Everything lives only on this phone. Send a copy to Google Drive or to yourself on WhatsApp.</div><div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="exportLater">Later</button></div>`)}
 function vSettings(){let out=subHead('Settings','More')+undoCard()+privacyCard()+lookCard()+prayerCard()+backupCard()+gateCard();
   const ab=App.about.filter(a=>MOD_LIST.some(M=>M.id===a.mod&&S.people.some(p=>isOn(p.id,M.id))||M.id===a.mod&&M.scope==='home'&&isOn(null,M.id)));
   out+=card('About',`<div class="muted">My tracker ${VERSION}. Works offline. Nothing you type is sent anywhere.</div><div style="margin-top:8px"><button class="btn ghost small" data-a="core.checkUpdate">Check for a new version</button></div>`+ab.map(a=>`<h3>${esc(a.title)}</h3><div class="muted">${a.html}</div>`).join(''));
@@ -1146,16 +1152,27 @@ const CORE_ACT={
     clearTimeout(privTimer);VK=null;P=null;vqRun(async()=>{await wipeEnc();localStorage.removeItem(VKEY);localStorage.removeItem(FKEY)}).then(()=>{UI.locked=false;S.set.sec.lockApp=false;save();render();toast('Erased')});return 'norender'},
   gateForget(){if(!confirm('Ask for the access code again on this phone?'))return 'norender';try{localStorage.setItem('planner2027_gate','forgotten')}catch(e){}location.reload();return 'norender'},
   export(){exportBackup();return 'norender'},
+  exportSend(){sendBackup();return 'norender'},
+  exportSendNow(){if(UI.bkFile)shareBackupFile(UI.bkFile);else sendBackup();return 'norender'},
+  exportLater(){S.bkSnooze=addDays(todayStr(),3);save();render();return 'norender'},
   import(){const f=$('#imp');if(f){f.value='';f.click()}return 'norender'}
 };
 
 /* ---------- backup: one file with everything (photos, and the vault in its locked form) ---------- */
 function blobToData(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
-function exportBackup(){flushPriv().then(()=>PH.all()).then(async keys=>{const ph={};for(const k of keys){const b=await PH.get(k);if(b)ph[k]=await blobToData(b)}
-    S.lastBackup=todayStr();save();
-    const b=new Blob([JSON.stringify(Object.assign({},S,{app:'mytracker',_photos:ph,_vault:localStorage.getItem(VKEY)||undefined}))],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mytracker-backup-'+todayStr()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup saved to Downloads');render()})
+function backupBlob(){return flushPriv().then(()=>PH.all()).then(async keys=>{const ph={};for(const k of keys){const b=await PH.get(k);if(b)ph[k]=await blobToData(b)}
+    return new Blob([JSON.stringify(Object.assign({},S,{app:'mytracker',_photos:ph,_vault:localStorage.getItem(VKEY)||undefined}))],{type:'application/json'})})}
+function backupDone(msg){S.lastBackup=todayStr();delete S.bkSnooze;UI.bkFile=null;save();toast(msg);render()}
+function exportBackup(){backupBlob().then(b=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mytracker-backup-'+todayStr()+'.json';document.body.appendChild(a);a.click();a.remove();backupDone('Backup saved to Downloads')})
   .catch(()=>alert('The backup could not be made.'))}
+/* Send: the phone's share sheet (Google Drive, WhatsApp to herself). A .txt name, because Android Chrome does not share .json files; Restore reads both. */
+function shareBackupFile(f){return navigator.share({files:[f],title:'My tracker backup'}).then(()=>backupDone('Backup sent'),e=>{
+    if(e&&e.name==='AbortError'){UI.bkFile=null;toast('Not sent');render();return}
+    UI.bkFile=f;render();toast('Backup is ready. Tap "Send it now".')})}
+function sendBackup(){backupBlob().then(b=>{const f=new File([b],'mytracker-backup-'+todayStr()+'.txt',{type:'text/plain'});
+    if(!(navigator.canShare&&navigator.canShare({files:[f]}))){exportBackup();toast('This phone cannot share files here, so the backup was saved to Downloads.');return}
+    return shareBackupFile(f)}).catch(()=>alert('The backup could not be made.'))}
 function validV2(o){return isPO(o)&&o.v===2&&Array.isArray(o.people)&&isPO(o.d)&&isPO(o.set)}
 function validV1(o){if(!isPO(o)||o.v!==1)return false;const T={name:'string',habits:'array',goals:'array',days:'object',set:'object',baby:'object',create:'object',shop:'object'};
   for(const [k,t] of Object.entries(T)){const v=o[k];if(v===undefined)continue;if(t==='array'?!Array.isArray(v):t==='object'?!isPO(v):typeof v!==t)return false}return true}
