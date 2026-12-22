@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eqWy+swPOro8KZd31QOPxq6M2SQoowAfX0Pw+EipLiA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UTZ0i3HhxD64oovVF+kZxoj9WLqAFI/6koJlZ0vwcJA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -314,7 +314,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.0.1';
+const VERSION='2.0.2';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -797,7 +797,10 @@ window.addEventListener('popstate',e=>{
   histApply(s);UI.enter=true;window.scrollTo(0,0);render()});
 
 /* ---------- render ---------- */
-function render(){try{render0()}catch(e){showErr(e)}}
+/* A redraw can make the phone fire 'change'/'blur' on the box being removed, which asks for another redraw.
+   Doing that inside the first one crashes on Android Chrome (bug 23 Dec 2026), so it waits for the first to finish. */
+let RENDERING=false,REPEND=false;
+function render(){if(RENDERING){REPEND=true;return}RENDERING=true;try{render0()}catch(e){showErr(e)}finally{RENDERING=false}if(REPEND){REPEND=false;setTimeout(render,0)}}
 function showErr(e){try{const m=(e&&e.message)||String(e);console.error(e);
   $('#app').innerHTML='<div class="wrap"><div class="card"><h2>Something went wrong on this page</h2><div class="muted">Your saved data is safe. Tap Today to carry on. If it keeps happening, send a screenshot of this message.</div><div class="muted" style="margin-top:8px;font-size:.8rem;word-break:break-all">'+esc(m)+'</div><div style="margin-top:10px"><button class="btn" data-a="nav" data-x="today">Today</button></div></div></div>';buildNav()}catch(x){}}
 window.addEventListener('error',()=>{try{toast('Something went wrong. Your data is safe.')}catch(x){}});
@@ -1616,6 +1619,9 @@ const faPr=x=>x&&x.pr?FA_KEYS.filter(k=>x.pr[k]==='on'||x.pr[k]==='late').length
 function faSetCount(x,set){const a=(x&&x.ad&&x.ad[set])||{},items=faItems(set);let n=0;for(const it of items)if((+a[it.id]||0)>=it.n)n++;return[n,items.length]}
 const faSetDone=(x,set)=>{const [n,t]=faSetCount(x,set);return t>0&&n===t};
 const faNl=s=>esc(s).replace(/\n/g,'<br>');
+/* Period logged in Journal > Cycle and not ended yet: every day from its start to today is excused (at most 15 days). */
+function faFillOpen(d){if(d.autoRest===false||!isDate(d.openRest))return false;const t=todayStr();let ch=false;
+  for(let k=d.openRest,i=0;k<=t&&i<15;k=addDays(k,1),i++){const x=isPO(d.days[k])?d.days[k]:(d.days[k]={});if(x.rest!==true){x.rest=true;ch=true}}return ch}
 function faStreak(c){let k=c.date,n=0,g=0;const full=d=>faPr(faR(c,d))===5,ex=d=>!!faR(c,d).rest;
   if(!full(k)&&!ex(k))k=addDays(k,-1);
   while(g<4000){g++;if(ex(k)){k=addDays(k,-1);continue}if(!full(k))break;n++;k=addDays(k,-1)}return n}
@@ -1660,7 +1666,7 @@ App.def({
     tasbih:{sel:'guided',custom:[]},dhikr:jcl(FA_DHIKR0),
     deen:{items:FA_DEEN0.map(([id,t,auto])=>({id,t,auto})),weeks:{}}}),
   sane(d){
-    d.days=objOf(d.days);
+    d.days=objOf(d.days);d.openRest=isDate(d.openRest)?d.openRest:'';d.autoRest=d.autoRest!==false;faFillOpen(d);
     for(const k of Object.keys(d.days)){if(!isDate(k)||!isPO(d.days[k])){delete d.days[k];continue}
       const x=d.days[k];x.pr=objOf(x.pr);for(const p of Object.keys(x.pr))if(!FA_KEYS.includes(p)||!['on','late','missed'].includes(x.pr[p]))delete x.pr[p];
       x.ex=objOf(x.ex);for(const p of Object.keys(x.ex))if(!x.ex[p])delete x.ex[p];
@@ -1704,7 +1710,7 @@ App.def({
     let strip=FA_KEYS.map(k=>{const s=(x.pr||{})[k]||'';return `<button class="chip faPr ${s==='on'||s==='late'?'on':''} ${s}" data-a="faith.pr" data-x="${k}" data-p="${c.pid}" aria-pressed="${s==='on'||s==='late'?'true':'false'}">${esc(PRAYERS.find(p=>p[0]===k)[1])}<small>${fmt(t[k])}</small></button>`}).join('');
     const [mn,mt]=faSetCount(x,'m'),[en,et]=faSetCount(x,'e');
     const fn=faFastNote(c),deen=faDeenCount(c,faWeek({d:c.d,date:c.date,ui:{wk:0}}).days);
-    return card('Faith',(x.rest?`<div class="row sp" style="margin-bottom:6px"><span class="muted">Prayers are excused today.</span><button class="btn ghost small" data-a="faith.rest" data-p="${c.pid}">Not excused</button></div>`:'')+
+    return card('Faith',(x.rest?`<div class="row sp" style="margin-bottom:6px"><span class="muted">Prayers are excused ${c.date===todayStr()?'today':'on this day'}.</span><button class="btn ghost small" data-a="faith.rest" data-p="${c.pid}">Not excused</button></div>`:'')+
       `<div class="faStrip">${strip}</div>
       <div class="row sp" style="margin-top:10px"><button class="btn ghost small" data-a="faith.goSet" data-x="m" data-p="${c.pid}">Morning ${mn} of ${mt}</button><button class="btn ghost small" data-a="faith.goSet" data-x="e" data-p="${c.pid}">Evening ${en} of ${et}</button></div>
       <div class="line row sp" style="margin-top:6px"><span>Quran today</span>${stepper(x.quran||0,'faith.qp','',' p',P)}</div>
@@ -1724,12 +1730,13 @@ App.def({
     let nextKey='';if(isT){const now=new Date(),h=now.getHours()+now.getMinutes()/60;for(const k of FA_KEYS)if(t[k]>h){nextKey=k;break}}
     const rest=!!x.rest;let rows='';
     for(const k of FA_KEYS){const n=PRAYERS.find(p=>p[0]===k)[1],s=(x.pr||{})[k]||'',done=s==='on'||s==='late';
-      rows+=`<div class="line ${nextKey===k?'next':''}"><div class="row"><div style="${rest?'opacity:.35;':''}">${tick(done,'faith.pr',k,n+' prayed',P)}</div><div class="grow"><b>${n}</b>${s==='late'?' <small class="muted">late</small>':s==='missed'?' <small class="muted">missed</small>':nextKey===k?' <small class="muted">next</small>':''}</div>
-      <button class="chip small ${s==='late'?'on':''}" data-a="faith.prs" data-x="${k}" data-s="late" data-p="${c.pid}">Late</button><button class="chip small ${s==='missed'?'on':''}" data-a="faith.prs" data-x="${k}" data-s="missed" data-p="${c.pid}">Missed</button><span style="min-width:52px;text-align:right">${fmt(t[k])}</span></div>
-      ${s==='missed'?`<div style="margin:4px 0 0 44px"><button class="btn ghost small" data-a="faith.qadaAdd" data-x="${k}" data-p="${c.pid}">Add to my make-up count</button></div>`:''}</div>`}
+      rows+=`<div class="line ${nextKey===k?'next':''}"><div class="row">${rest?'':`<div>${tick(done,'faith.pr',k,n+' prayed',P)}</div>`}<div class="grow"><b>${n}</b>${s==='late'?' <small class="muted">late</small>':s==='missed'?' <small class="muted">missed</small>':nextKey===k?' <small class="muted">next</small>':''}</div>
+      ${rest?'':`<button class="chip small ${s==='late'?'on':''}" data-a="faith.prs" data-x="${k}" data-s="late" data-p="${c.pid}">Late</button><button class="chip small ${s==='missed'?'on':''}" data-a="faith.prs" data-x="${k}" data-s="missed" data-p="${c.pid}">Missed</button>`}<span style="min-width:52px;text-align:right">${fmt(t[k])}</span></div>
+      ${s==='missed'&&!rest?`<div style="margin:4px 0 0 44px"><button class="btn ghost small" data-a="faith.qadaAdd" data-x="${k}" data-p="${c.pid}">Add to my make-up count</button></div>`:''}</div>`}
     const ys=faYearStats(c),st=faStreak(c);
-    let out=card(esc(fmtDate(c.date)),(rest?`<div class="row sp" style="margin-bottom:8px"><span class="muted">Prayers are excused today. Nothing here is counted.</span><button class="btn small" data-a="faith.rest" data-p="${c.pid}">Not excused</button></div>`:'')+rows+
+    let out=card(esc(fmtDate(c.date)),(rest?`<div class="row sp" style="margin-bottom:8px"><span class="muted">Prayers are excused ${c.date===todayStr()?'today':'on this day'}. Nothing here is counted.${c.d.openRest&&c.d.autoRest!==false?' Period logged from '+esc(fmtDate(c.d.openRest))+': this stays on until you tap Period ended (Journal, Cycle).':''}</span><button class="btn small" data-a="faith.rest" data-p="${c.pid}">Not excused</button></div>`:'')+rows+
       `<div class="row sp" style="margin-top:10px"><span class="muted">Sunrise ${fmt(t.sunrise)}</span>${(u.showExcuse&&!rest)?`<button class="chip" data-a="faith.rest" data-p="${c.pid}">Prayers excused</button>`:''}</div>`);
+    out+=card('Period days',toggle(c.d.autoRest!==false,'faith.autoRest','','Excuse prayers on period days','From Period started to Period ended in Journal, Cycle',P));
     out+=card('Extra prayers',toggle(c.d.showExtra,'faith.extraToggle','','Show extra prayers','Duha, sunnah, witr, tahajjud',P)+(c.d.showExtra?FA_EXTRA.map(([k,n])=>`<div class="line row">${tick(x.ex&&x.ex[k],'faith.ex',k,n,P)}<div class="grow">${n}</div></div>`).join(''):''));
     out+=ys.all===0?'':card('This year',`<div class="row sp">${u.gentle?'':`<div><div class="big">${st}</div><div class="muted">days in a row</div></div>`}<div><div class="big">${ys.full}</div><div class="muted">full days in ${esc(ys.y)}</div></div><div><div class="big">${ys.all}</div><div class="muted">prayers logged</div></div></div><div class="muted" style="margin-top:8px">Excused days are not counted. Prayer times are worked out on this phone from the sun.</div>`);
     return out},
@@ -1850,7 +1857,8 @@ App.def({
       d.pr[x]=d.pr[x]==='on'?undefined:'on';if(!d.pr[x])delete d.pr[x];if(faPr(d)===5)App.celebrate(c,'prayers','All five prayers done')},
     prs(c,x,e){const s=e.el.dataset.s;if(!FA_KEYS.includes(x)||!['late','missed'].includes(s))return 'norender';const d=faW(c,c.date);if(d.rest){toast('Prayers are excused today');return 'norender'}
       if(d.pr[x]===s)delete d.pr[x];else d.pr[x]=s;if(faPr(d)===5)App.celebrate(c,'prayers','All five prayers done')},
-    rest(c){const d=faW(c,c.date);d.rest=!d.rest;if(!d.rest)delete d.rest},
+    rest(c){const d=faW(c,c.date);d.rest=!d.rest;if(!d.rest){delete d.rest;if(c.d.openRest&&c.date>=c.d.openRest){c.d.openRest='';toast('Prayers count from this day. Remember to tap Period ended in Journal, Cycle.')}}},
+    autoRest(c){c.d.autoRest=c.d.autoRest===false},
     ex(c,x){if(!FA_EXTRA.some(a=>a[0]===x))return 'norender';const d=faW(c,c.date);if(d.ex[x])delete d.ex[x];else d.ex[x]=true},
     extraToggle(c){c.d.showExtra=!c.d.showExtra},
     /* make-up prayers */
@@ -1962,6 +1970,8 @@ App.about.push({mod:'faith',title:'Faith: where the words come from',html:`<div 
 /* Keep stored data in its tidy form after every action (empty day pieces are removed), so Undo restores exactly. */
 for(const n of Object.keys(MODS.faith.act)){const f=MODS.faith.act[n];
   MODS.faith.act[n]=function(c,x,e){const r=f(c,x,e);try{MODS.faith.sane(c.d)}catch(err){console.error(err)}return r}}
+/* new day while a period is open: excuse the new day too */
+MODS.faith.tick=function(){const fd=S.d[S.me]&&S.d[S.me].faith;if(isPO(fd)&&faFillOpen(fd)){save();return true}return false};
 
 /* ==== modules/30_baby.js ==== */
 /* Baby and child: feeds, naps, diapers, solids, growth, firsts, check-ups, vaccines (IAP card), care routines.
@@ -3092,6 +3102,11 @@ function predict(C){const l=cLens(C).filter(x=>x>=15&&x<=90);if(l.length<3)retur
   return{avg,from:addDays(st,Math.min(...last)),to:addDays(st,Math.max(...last)),n:last.length}}
 /* empty days are kept as empty entries: the core Undo cannot put back a deleted object key */
 const isEmptyDay=l=>!l||!(l.flow>0||(l.sym&&l.sym.length)||l.note);
+/* period days excuse prayers on the Faith page (Faith > Prayers > Period days can switch it off). Dates sit outside the lock, like before. */
+const fdAuto=()=>{const fd=faithDays();return fd&&fd.autoRest!==false?fd:null};
+const openDays=s=>{const a=[],t=todayStr();for(let k=s,i=0;k<=t&&i<15;k=addDays(k,1),i++)a.push(k);return a};
+const restSet=(fd,days,on)=>{fd.days=objOf(fd.days);days.forEach(k=>{if(on){const o=isPO(fd.days[k])?fd.days[k]:(fd.days[k]={});o.rest=true}else if(isExcused(fd,k))delete fd.days[k].rest})};
+const restOff=(fd,p)=>{restSet(fd,p.e?dateRange(p):openDays(p.s),false);if(fd.openRest===p.s)fd.openRest=''};
 const dateRange=p=>{const a=[],end=p.e&&p.e>=p.s?p.e:p.s;for(let k=p.s,i=0;k<=end&&i<40;k=addDays(k,1),i++)a.push(k);return a};
 function faithDays(){const fd=S.d[S.me]&&S.d[S.me].faith;return MODS.faith&&isPO(fd)?fd:null}
 const isExcused=(fd,k)=>!!(fd&&isPO(fd.days)&&isPO(fd.days[k])&&fd.days[k].rest===true);
@@ -3236,15 +3251,17 @@ const M=App.def({
     cday(c,x){if(isDate(x))c.ui.cdate=x},
     cpp(c){if(!c.P)return 'norender';const C=cz(c);C.pp=C.pp===false},
     pstart(c){if(!c.P)return 'norender';const C=cz(c),d=cSel(c);if(d>todayStr()){toast('That day has not come yet');return 'norender'}
-      if(C.periods.some(p=>p.s===d)){toast('Already marked as a start');return 'norender'}C.periods.push({id:uid('pd'),s:d,e:'',rr:false})},
-    pend(c){if(!c.P)return 'norender';const C=cz(c),d=cSel(c),o=C.periods.filter(p=>p.s<=d&&!p.e).sort((a,b)=>a.s<b.s?1:-1)[0];if(!o){toast('Start a period first');return 'norender'}o.e=d},
-    punstart(c){if(!c.P)return 'norender';const C=cz(c),d=cSel(c);C.periods=C.periods.filter(p=>p.s!==d)},
-    punend(c){if(!c.P)return 'norender';const C=cz(c),d=cSel(c);C.periods.forEach(p=>{if(p.e===d)p.e=''})},
+      if(C.periods.some(p=>p.s===d)){toast('Already marked as a start');return 'norender'}C.periods.push({id:uid('pd'),s:d,e:'',rr:false});
+      const fd=fdAuto();if(fd){fd.openRest=d;restSet(fd,openDays(d),true);toast('Period started. Prayers are excused until you tap Period ended.')}},
+    pend(c){if(!c.P)return 'norender';const C=cz(c),d=cSel(c),o=C.periods.filter(p=>p.s<=d&&!p.e).sort((a,b)=>a.s<b.s?1:-1)[0];if(!o){toast('Start a period first');return 'norender'}o.e=d;
+      const fd=fdAuto();if(fd){if(fd.openRest===o.s){restSet(fd,openDays(addDays(d,1)),false);fd.openRest=''}restSet(fd,dateRange(o),true);toast('Period ended. Prayers count again from the next day.')}},
+    punstart(c){if(!c.P)return 'norender';const C=cz(c),d=cSel(c),fd=fdAuto();if(fd)C.periods.filter(p=>p.s===d).forEach(p=>restOff(fd,p));C.periods=C.periods.filter(p=>p.s!==d)},
+    punend(c){if(!c.P)return 'norender';const C=cz(c),d=cSel(c),fd=fdAuto();C.periods.forEach(p=>{if(p.e===d){if(fd)restSet(fd,dateRange(p),false);p.e='';if(fd){fd.openRest=p.s;restSet(fd,openDays(p.s),true)}}})},
     cflow(c,x){if(!c.P)return 'norender';const C=cz(c),k=cSel(c);if(!C.log[k]&&!(+x>0))return 'norender';const l=C.log[k]||(C.log[k]={flow:0,sym:[],note:''});l.flow=(+x>0&&l.flow===+x)?0:clamp(+x||0,0,3)},
     csym(c,x){if(!c.P)return 'norender';const C=cz(c),k=cSel(c),l=C.log[k]||(C.log[k]={flow:0,sym:[],note:''}),i=l.sym.indexOf(x);if(i<0)l.sym.push(x);else l.sym.splice(i,1)},
     cclear(c){if(!c.P)return 'norender';const C=cz(c),k=cSel(c);if(C.log[k])C.log[k]={flow:0,sym:[],note:''}},
     pedit(c,x){c.ui.pe=c.ui.pe===x?null:x},
-    pdel(c,x){if(!c.P)return 'norender';const C=cz(c);C.periods=C.periods.filter(p=>p.id!==x);if(c.ui.pe===x)c.ui.pe=null},
+    pdel(c,x){if(!c.P)return 'norender';const C=cz(c),fd=fdAuto();if(fd)C.periods.filter(p=>p.id===x).forEach(p=>restOff(fd,p));C.periods=C.periods.filter(p=>p.id!==x);if(c.ui.pe===x)c.ui.pe=null},
     prest(c,x){if(!c.P)return 'norender';const C=cz(c),p=C.periods.find(i=>i.id===x),fd=faithDays();if(!p)return 'norender';
       if(!fd){toast('Switch on the Faith page first, then try again');return 'norender'}
       const D=fd.days=objOf(fd.days);const days=dateRange(p);days.forEach(k=>{const o=isPO(D[k])?D[k]:(D[k]={});o.rest=true});toast('Prayers excused on '+days.length+' day'+(days.length>1?'s':''))},
