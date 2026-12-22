@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UnDgEgsE6X0gMXH4XsbEmyg1no7+VM0yK275Aign5YQ='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3feI4Mc45I0G6FDGr/jNvrS1uUvgXJVa1l9E3A+nepI='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -396,7 +396,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.2.2';
+const VERSION='2.2.3';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -1052,6 +1052,7 @@ window.addEventListener('focus',()=>tick30());
    2. What's new: after an update, Today shows what changed once. Kept in its own key, so a restored backup does not show it again. */
 const LOGKEY='mytracker_log',SEENKEY='mytracker_seen',TAPS=[];
 const WHATSNEW=[
+  ['2.2.3',['Moving to a new phone: "Restore it" on the first screen now takes the backup file you sent, also one locked with a password.']],
   ['2.2.2',['The bottom bar is now Today, Faith, Me, Baby, More on every phone. To change it: More > People and what to track > Bottom bar.',
     'Bigger buttons and clearer small text.',
     'The prayer line: the marker moves from Maghrib to Isha with the time, and waits before Fajr at night.']],
@@ -1197,7 +1198,7 @@ function vPeople(){const ed=UI.pedit;let out=subHead('People and what to track',
 function vSetup(){const st=UI.setupStep||1,me=S.people[0];
   if(st===1)return `<div style="text-align:center;padding-top:6vh"><div style="font-size:2.4rem;color:var(--gold)">&#9790;</div><h1>My tracker</h1><div class="muted" style="margin-bottom:14px">A calm place for your days. Everything stays on this phone.</div></div>`+
     card('About you',fieldL('Your name',`<input type="text" id="su_n" value="${esc(me?me.name:'')}" placeholder="Your name">`)+fieldL('You are',`<select id="su_k"><option value="adult" ${!me||me.kind==='adult'?'selected':''}>An adult</option><option value="student" ${me&&me.kind==='student'?'selected':''}>A student</option></select>`)+
-      `<div style="margin-top:12px"><button class="btn" data-a="core.setup1">Next</button></div><div class="muted" style="margin-top:10px">Already have a backup file? <button class="btn ghost small" data-a="import">Restore it</button><input type="file" id="imp" accept=".json" class="hide"></div>`);
+      `<div style="margin-top:12px"><button class="btn" data-a="core.setup1">Next</button></div><div class="muted" style="margin-top:10px">Already have a backup file? <button class="btn ghost small" data-a="import">Restore it</button>${impBox()}</div>${UI.bkLocked?bkPwPanel():''}`);
   if(st===2){const ks=kidsOf();return `<h1>Who else?</h1><div class="muted" style="margin-bottom:10px">Add the people you look after or want to track: children, your husband or wife. You can skip this and add them later.</div>`+
     ks.map(p=>card(esc(nameOf(p)),`<div class="row sp"><span class="muted">${esc([KINDS.find(k=>k[0]===p.kind)[1],ageText(p.dob)].filter(Boolean).join(', '))}</span>${delBtn('core.personDel',p.id)}</div>`)).join('')+
     card('Add someone',personForm(null,'pa')+`<div style="margin-top:10px"><button class="btn small" data-a="core.personAdd">Add</button></div>`)+
@@ -1229,7 +1230,7 @@ function privacyCard(){
 function lookCard(){const u=S.set.ui,sg=(key,opts)=>seg(opts,u[key],'core.uiset',{p:''}).replace(/data-x="/g,'data-x="'+key+':');
   const tg=(key,l,sub)=>toggle(u[key],'core.uitoggle',key,l,sub);
   return card('Look and feel',`<div class="muted">Colour theme</div><div class="wrapflex" style="margin:8px 0">${Object.entries(PALS).map(([k,p])=>`<button class="sw ${u.pal===k&&!u.accent?'on':''}" data-a="core.uiset" data-x="pal:${k}" title="${p.n}" aria-label="${p.n}" style="background:linear-gradient(135deg,${p.L[3]} 50%,${p.L[5]} 50%)"></button>`).join('')}</div>
-   <div class="row" style="margin:8px 0"><input type="color" data-f="$set.ui.accent" data-rr value="${esc(u.accent||PALS[u.pal].L[3])}"><div class="grow muted">Or pick your own accent colour</div>${u.accent?'<button class="btn ghost small" data-a="core.accentClear">Reset</button>':''}</div>
+   <div class="row" style="margin:8px 0"><input type="color" aria-label="Your own accent colour" data-f="$set.ui.accent" data-rr value="${esc(u.accent||PALS[u.pal].L[3])}"><div class="grow muted">Or pick your own accent colour</div>${u.accent?'<button class="btn ghost small" data-a="core.accentClear">Reset</button>':''}</div>
    <div class="muted">Mode</div>${sg('mode',[['auto','Auto'],['light','Light'],['dark','Dark']])}
    <div class="muted" style="margin-top:10px">Text size</div>${sg('fs',[[0.9,'Small'],[1,'Medium'],[1.12,'Large'],[1.25,'Extra']])}
    <div class="muted" style="margin-top:10px">Corners</div>${sg('radius',[['sharp','Sharp'],['soft','Soft'],['round','Round']])}
@@ -1250,8 +1251,10 @@ function prayerCard(){if(!S.people.some(p=>isOn(p.id,'faith')))return '';const s
   ${fieldL('Hijri date shift (moon sighting can differ by a day)',`<select data-f="$set.hijriAdj" data-n data-rr>${[-1,0,1].map(v=>`<option value="${v}" ${+st.hijriAdj===v?'selected':''}>${v>0?'+':''}${v} day</option>`).join('')}</select>`)}`)}
 function backupCard(){const last=S.lastBackup;return card('Backup',`<div class="muted">Everything, photos included, is stored only on this phone. Save a backup file now and then and keep it somewhere safe (for example send it to yourself). If the phone is lost or the app data is cleared, the backup brings it all back.</div>
   <div class="muted" style="margin-top:6px">${last?'Last backup: '+fmtDate(last):'No backup saved yet.'}</div>
-  <div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="export">Save to Downloads</button><button class="btn ghost small" data-a="import">Restore backup</button><input type="file" id="imp" accept=".json,.txt,application/json,text/plain" class="hide"></div>${bkPwPanel()}
+  <div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="export">Save to Downloads</button><button class="btn ghost small" data-a="import">Restore backup</button>${impBox()}</div>${bkPwPanel()}
   ${toggle(!!S.set.bkLock,'core.exportLock','','Lock backups with a password','The file you send or save can then be opened only with that password. Off: anyone who gets the file can read it, except the journal, cycle and zakat part, which stays locked by your PIN.')}`)}
+/* the ONE file box behind every Restore button: it must take each type the app makes (.json from Save, .txt from Send). Checked by tests/gates/formats.js */
+function impBox(){return `<input type="file" id="imp" accept=".json,.txt,application/json,text/plain" class="hide">`}
 function bkPwPanel(){if(UI.bkLocked)return `<div class="line"><b>This backup is locked</b><div class="muted">Type the password it was saved with.</div><input type="password" id="bkr" autocomplete="off" placeholder="Backup password" style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="btn small" data-a="importOpen">Open backup</button><button class="btn ghost small" data-a="importCancel">Cancel</button></div></div>`;
   if(!UI.bkAsk)return '';return `<div class="line"><b>Password for this backup</b><div class="muted">At least 8 characters. Write it down: without it this backup cannot be opened.</div><input type="password" id="bkp1" autocomplete="new-password" placeholder="Password" style="margin-top:6px"><input type="password" id="bkp2" autocomplete="new-password" placeholder="Type it again" style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="btn small" data-a="exportPw">${UI.bkAsk==='save'?'Lock and save':'Lock and send'}</button><button class="btn ghost small" data-a="exportPwCancel">Cancel</button></div></div>`}
 function bkSendBtn(){return UI.bkFile?'<button class="btn small" data-a="exportSendNow">Send it now</button>':'<button class="btn small" data-a="exportSend">Send backup</button>'}
@@ -1393,7 +1396,7 @@ function validV2(o){return isPO(o)&&o.v===2&&Array.isArray(o.people)&&isPO(o.d)&
 function validV1(o){if(!isPO(o)||o.v!==1)return false;const T={name:'string',habits:'array',goals:'array',days:'object',set:'object',baby:'object',create:'object',shop:'object'};
   for(const [k,t] of Object.entries(T)){const v=o[k];if(v===undefined)continue;if(t==='array'?!Array.isArray(v):t==='object'?!isPO(v):typeof v!==t)return false}return true}
 function importBackup(fl){if(!fl)return;const rd=new FileReader();rd.onload=()=>{let o;try{o=JSON.parse(rd.result,clean)}catch(x){alert('That file is not a backup from this app.');return}
-    if(isLockedFile(o)){UI.bkLocked=o;UI.page='core:settings';render();toast('This backup is locked. Type its password.');return}
+    if(isLockedFile(o)){UI.bkLocked=o;if(S.setup)UI.page='core:settings';render();toast('This backup is locked. Type its password.');return}
     restoreObj(o)};
   rd.readAsText(fl)}
 function restoreObj(o){{
