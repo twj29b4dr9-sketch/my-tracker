@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a+acHTQUi47fUWwHYRZi5xc1KHp6y+tZ3GOZFGC1Ktw='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0VAUPY6VgBgfIv1PhI+oDxFGNvO53McY1INTXDZCZ5M='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -193,6 +193,59 @@ button,.btn,.chip{overflow-wrap:normal;flex-shrink:0}
 .row:not(.sp){flex-wrap:wrap}
 .big,.ring span,.hring .t,.wkstrip b,.stepper b,b{font-variant-numeric:lining-nums tabular-nums}
 .ring span,.hring .t,.big{font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+/* ---- Today redesign, direction A "Lavender diary" (23 Dec 2026) ---- */
+.qlog{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.ql{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:8px 4px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;box-shadow:0 6px 14px -10px var(--shd);cursor:pointer}
+.ql svg{width:24px;height:24px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ql b{color:var(--acc)}.ql.on{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-color:var(--acc)}
+.ql:active{transform:scale(.96)}
+.foldrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:12px 14px;min-height:56px}
+.foldrow svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.foldrow b{display:block;font-weight:600}.foldrow small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.foldrow .chev{font-style:normal;font-size:1.5rem;color:var(--muted);line-height:1}
+.foldbar{display:flex;justify-content:flex-end;margin:-6px 4px 6px}
+.foldbar .btn{min-height:36px}
+/* bigger tap targets everywhere (WCAG 2.5.8 asks 24 px; Material and Apple ask 48 / 44) */
+.btn,.chip,.seg button,.stepper button{min-height:44px}
+.btn.small{min-height:40px}
+/* sub-tabs: one scrolling row of pills instead of tiny squeezed buttons */
+.seg{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;white-space:nowrap;padding:9px 14px}
+/* Quran bookmark */
+.qbook{position:relative;height:64px;margin:12px 0 6px}
+.qbook .qpages,.qbook .qread{position:absolute;left:0;top:16px;bottom:14px;border-radius:8px}
+.qbook .qpages{right:0;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--acc) 12%,var(--card)) 0 6px,color-mix(in srgb,var(--acc) 22%,var(--card)) 6px 7px)}
+.qbook .qread{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--acc) 45%,var(--card)) 0 6px,color-mix(in srgb,var(--acc) 60%,var(--card)) 6px 7px);transition:width .3s ease-out}
+.qbook .qrib{position:absolute;top:4px;width:14px;height:56px;margin-left:-7px;background:var(--gold,#b08d57);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);transition:left .3s ease-out}
+/* shelves */
+.shelf{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;padding:8px 6px 0;margin-top:8px}
+.board{height:11px;border-radius:4px;margin:0 -4px;background:linear-gradient(#cfa77c,#a07650);box-shadow:0 5px 8px -5px #5a3e2466}
+.jar{display:flex;flex-direction:column;align-items:center;width:50px}
+.jar .jb{position:relative;width:42px;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px 12px 7px 7px;background:color-mix(in srgb,var(--card) 70%,#fff);overflow:hidden}
+.jar .lid{position:absolute;top:0;left:7px;right:7px;height:7px;border-radius:0 0 3px 3px;background:#a67c52;z-index:1}
+.jar .fill{position:absolute;left:0;right:0;bottom:0;transition:height .3s ease-out}
+.jar.soon .jb{border-color:#d9894f}.jar.past .jb{border-color:#c25b5b;border-style:dashed}.jar.none .fill{opacity:.35}
+.jar small{font-size:.7rem;color:var(--muted);margin-top:3px;max-width:50px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shelf.books{gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.book{display:flex;align-items:flex-end;justify-content:center;flex:none;width:24px;border-radius:3px 3px 1px 1px;box-shadow:inset -3px 0 0 #0000001a}
+.book span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 .62rem/1 system-ui,sans-serif;color:#3a2f45cc;padding:6px 0;overflow:hidden;max-height:100%}
+.book.idea{background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent)}
+.book.slot{height:74px;background:none;border:1.5px dashed color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:none}
+@media (prefers-reduced-motion:reduce){.jar .fill,.qbook .qread,.qbook .qrib{transition:none}}
+.shelf.jars{flex-wrap:nowrap;justify-content:space-around;margin-top:14px}
+.subrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px -2px;padding:2px}.subrow::-webkit-scrollbar{display:none}
+.subrow .chip{flex:none;white-space:nowrap}
+/* Year page: 12 month tiles (review F6) */
+.ovyear{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ovtile{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:14px;background:none;font:inherit;color:var(--ink);cursor:pointer;min-height:44px}
+.ovtile.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.ovtile b{font-weight:600;font-size:.85rem}.ovtile small{color:var(--muted);font-size:.72rem}
+.ovmini{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.ovmini i{aspect-ratio:1;border-radius:2px}.ovmini i.e{background:none}.ovmini i.t{outline:1.5px solid var(--acc)}
+.seg button{padding:9px 10px}
+@media (max-width:380px){.seg button{padding:8px 7px;font-size:.88rem}}
+.subrow{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:40px}
+.ovtile.on{background:none;box-shadow:inset 0 0 0 1px var(--acc)}
 
 /* Lavender look (her choice, 2026-12-20, from the lavender launcher reference): dusty lavender light,
    ivory cards with soft deep shadows, serif headings, spaced small capitals, sprigs drawn in SVG (own drawing). */
@@ -321,7 +374,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.0.4';
+const VERSION='2.1.0';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -439,7 +492,10 @@ Object.assign(ICONS,{
   layout:'<rect x="4" y="3" width="16" height="5" rx="2"/><rect x="4" y="10" width="16" height="5" rx="2"/><rect x="4" y="17" width="10" height="4" rx="2"/>',
   syringe:'<path d="M18 2l4 4M20 4l-9 9M14 7l3 3M6 15l3 3M9 12l-6 6v3h3l6-6"/>',
   chart:'<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
-  sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>'
+  sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
+  diaper:'<path d="M3 7h18v3a9 9 0 0 1-18 0z"/><path d="M8 7v3M16 7v3"/>',
 });
 
 /* ==== core/14_state.js ==== */
@@ -453,7 +509,7 @@ function defaults(){return{
   v:2,created:todayStr(),setup:false,people:[],me:'',d:{home:{}},homeOn:{},cf:{},
   set:{bkLock:false,place:'chennai',lat:13.0827,lng:80.2707,tz:5.5,method:'karachi',asr:2,adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijriAdj:0,
        sec:{on:false,lockApp:false,auto:60},share:{},
-       ui:{pal:'lavender',accent:'',mode:'auto',fs:1,radius:'round',anim:'full',glass:true,pattern:true,confetti:true,haptics:true,h24:false,gentle:false,ws:1,pins:null,order:[],hide:{}}}}}
+       ui:{pal:'lavender',accent:'',mode:'auto',fs:1,radius:'round',anim:'full',glass:true,pattern:true,confetti:true,haptics:true,h24:false,gentle:false,ws:1,pins:null,order:[],hide:{},fold:{}}}}}
 let LOADFAIL=false,MIGRATED=false;
 function rescueCopy(k,raw){try{if(raw)localStorage.setItem(k+'_rescue',raw)}catch(e){}}
 function load(){
@@ -807,7 +863,7 @@ window.addEventListener('popstate',e=>{
 /* A redraw can make the phone fire 'change'/'blur' on the box being removed, which asks for another redraw.
    Doing that inside the first one crashes on Android Chrome (bug 23 Dec 2026), so it waits for the first to finish. */
 let RENDERING=false,REPEND=false;
-function render(){if(RENDERING){REPEND=true;return}RENDERING=true;try{render0()}catch(e){showErr(e)}finally{RENDERING=false}if(REPEND){REPEND=false;setTimeout(render,0)}}
+function render(){if(RENDERING){REPEND=true;return}RENDERING=true;try{render0();for(const r of document.querySelectorAll('.subrow,.seg')){const o=r.querySelector('.on');if(o&&r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,o.offsetLeft-16)}}catch(e){showErr(e)}finally{RENDERING=false}if(REPEND){REPEND=false;setTimeout(render,0)}}
 function showErr(e){try{const m=(e&&e.message)||String(e);console.error(e);
   $('#app').innerHTML='<div class="wrap"><div class="card"><h2>Something went wrong on this page</h2><div class="muted">Your saved data is safe. Tap Today to carry on. If it keeps happening, send a screenshot of this message.</div><div class="muted" style="margin-top:8px;font-size:.8rem;word-break:break-all">'+esc(m)+'</div><div style="margin-top:10px"><button class="btn" data-a="nav" data-x="today">Today</button></div></div></div>';buildNav()}catch(x){}}
 window.addEventListener('error',()=>{try{toast('Something went wrong. Your data is safe.')}catch(x){}});
@@ -900,7 +956,7 @@ const take=id=>{const e=document.getElementById(id);if(!e)return '';const v=e.va
 /* ---------- taps ---------- */
 /* review F2: these are logs of what happened, so they cannot be ticked on a future day (meals, lists and plans still can) */
 const FUTURE_NO=/^(body\.(water|sleep|mood|habit)|faith\.(pr|prs|ex|rest|adTap|adAll|adMinus|tbTap|dkStep|dkTik|qp|qpToday|fast|tar)|selfcare\.tick|baby\.(feedNow|nap|diaper))$/;
-const CORE_QUIET=new Set(['nav','back','undo','core.who','core.uiset','core.uitoggle','core.dayshift','core.daytoday','core.dayset','core.peopleEdit','core.setupStep']);
+const CORE_QUIET=new Set(['core.todayFold','nav','back','undo','core.who','core.uiset','core.uitoggle','core.dayshift','core.daytoday','core.dayset','core.peopleEdit','core.setupStep']);
 const NOSNAP=/^(pinKey|rec(Unlock|Toggle|Saved)|doSetup|setupMode|sec[A-Z]|gate|lock|unlock|export|import|undo|nav|back)/;
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
@@ -956,6 +1012,25 @@ setInterval(tick30,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick30()});
 window.addEventListener('focus',()=>tick30());
 
+/* ==== core/65_shelves.js ==== */
+/* Shelves (redesign 23 Dec 2026, direction A + B's shelves, user's pick).
+   jarShelf: products as jars on a wooden shelf. Fill = share of the time left before the use-by date.
+   bookShelf: dishes or paintings as books; solid = done, faint dashed = still an idea, empty slots up to the year's goal.
+   Pictures only: every row below the shelf stays as it was, so nothing is lost and every action still works. */
+const SHELF_COL=['#c9a7d8','#e3b6a8','#b8cfa8','#f0d494','#a9c3d9','#d9a6b8','#c6b8e6','#e8c4a0'];
+const hashN=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+function jarShelf(prods,useByFn){if(!prods.length)return '';const t=todayStr();
+  const jars=prods.map(p=>{const ub=useByFn(p);let f=1,st='fine';
+    if(ub&&p.o){const tot=Math.max(1,daysBetween(p.o,ub)),left=daysBetween(t,ub);f=clamp(left/tot,0,1);st=ub<t?'past':ub<=addDays(t,30)?'soon':'fine'}else st='none';
+    const h=48+hashN(p.id)%22,nm=p.n.length>9?p.n.slice(0,8)+'.':p.n;
+    return `<div class="jar ${st}" role="img" aria-label="${esc(p.n)}: ${st==='none'?'no opened date yet':st==='past'?'past its use-by date':st==='soon'?'use soon':'fine'}"><div class="jb" style="height:${h}px"><i class="lid"></i><i class="fill" style="height:${Math.round(f*100)}%;background:${SHELF_COL[hashN(p.n)%SHELF_COL.length]}"></i></div><small>${esc(nm)}</small></div>`});
+  const soon=prods.filter(p=>{const ub=useByFn(p);return ub&&p.o&&ub>=t&&ub<=addDays(t,30)}).length,past=prods.filter(p=>{const ub=useByFn(p);return ub&&p.o&&ub<t}).length;
+  const J=jars;let rows='';for(let i=0;i<J.length;i+=5)rows+=`<div class="shelf jars">${J.slice(i,i+5).join('')}</div><div class="board"></div>`;
+  return `${rows}<div class="muted" style="margin-top:6px">Each jar shows the time left before its use-by date.${past?` <b>${past} past</b>.`:''}${soon?` <b>${soon} to use soon</b>.`:''}</div>`}
+function bookShelf(items,goal,label){const n=items.filter(b=>b.done).length,slots=Math.max(0,(goal||0)-n);
+  const bk=items.slice(-24).map(b=>`<i class="book ${b.done?'':'idea'}" style="height:${62+hashN(b.id)%26}px;${b.done?'background:'+SHELF_COL[hashN(b.t)%SHELF_COL.length]:''}" title="${esc(b.t)}"><span>${esc(b.t.slice(0,14))}</span></i>`).join('')+'<i class="book slot"></i>'.repeat(Math.min(slots,12));
+  return `<div class="shelf books" role="img" aria-label="${esc(label)}">${bk}</div><div class="board"></div>`}
+
 /* ==== core/70_pages.js ==== */
 /* week strip: 7 day pills of the week being viewed; a dot marks days with something saved */
 function dayHas(k){for(const pid of Object.keys(S.d))for(const m of Object.values(objOf(S.d[pid])))if(isPO(m)&&isPO(m.days)&&isPO(m.days[k])&&Object.keys(m.days[k]).length)return true;return false}
@@ -969,6 +1044,17 @@ function todayCards(){const out=[],me=mePerson();
   for(const M of homeMods())if(M.today)out.push({key:'home:'+M.id,label:M.title,M,pid:me.id,f:'today'});
   for(const k of kidsOf())for(const M of onMods(k.id))if(M.todayKid)out.push({key:k.id+':'+M.id,label:nameOf(k)+': '+M.title,M,pid:k.id,f:'todayKid'});
   const o=S.set.ui.order||[];return out.sort((a,b)=>{const i=o.indexOf(a.key),j=o.indexOf(b.key);if(i>=0&&j>=0)return i-j;if(i>=0)return -1;if(j>=0)return 1;return 0})}
+/* Today redesign (23 Dec 2026, direction A "Lavender diary"): a quick-log row, and cards fold into one-line rows.
+   Faith stays open by default; the others start folded. Her choice per card is kept in S.set.ui.fold. */
+const TODAY_OPEN=['faith'];
+function tOpen(t){const f=objOf(S.set.ui.fold);return t.key in f?!!f[t.key]:TODAY_OPEN.includes(t.M.id)}
+function quickLog(d){if(d>todayStr())return '';const me=mePerson();let h='';
+  if(isOn(me.id,'body')){const c=ctx('body',me.id),w=(c.d.days[d]||{}).water||0;h+=`<button class="ql" data-a="body.water" data-x="${Math.min(30,w+1)}" data-p="${esc(me.id)}">${icon('drop')}<span>Water <b>${w}</b>/${c.d.waterGoal}</span></button>`}
+  const k=kidsOf().find(k=>isOn(k.id,'baby'));if(k)h+=MODS.baby.quickBtns(ctx('baby',k.id));
+  return h?`<div class="qlog">${h}</div>`:''}
+function foldRow(t,c){let b='';try{b=t.M.brief?t.M.brief(c):''}catch(e){}
+  if(!b&&t.M.score)try{const v=t.M.score(c,c.date);if(v!=null&&isFinite(v))b=v>0?Math.round(clamp(v,0,1)*100)+'% done today':'Nothing ticked yet'}catch(e){}
+  return `<button class="card foldrow" data-a="core.todayFold" data-x="${esc(t.key)}" aria-expanded="false">${icon(t.M.icon||'more')}<span class="grow"><b>${esc(t.label)}</b>${b?`<small>${esc(b)}</small>`:''}</span><i class="chev">&rsaquo;</i></button>`}
 function vToday(){
   const me=mePerson(),d=UI.date,isT=d===todayStr(),dt=parse(d),h=hijri(d),hr=new Date().getHours();
   const hello=hr<4?'Good night':hr<12?'Good morning':hr<17?'Good afternoon':hr<21?'Good evening':'Good night';
@@ -981,10 +1067,11 @@ function vToday(){
   ${sc==null?'':`<div class="hring" title="Today so far"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="rg" cx="42" cy="42" r="36" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="${(RC*(1-sc/100)).toFixed(2)}"/></svg><div class="t"><span data-count="${sc}">${sc}</span><small style="font-size:.6rem;margin-top:6px">%</small></div></div>`}</div>
   ${heroExtra}
   ${weekStrip(d)}</div>`;
+  out+=quickLog(d);
   if(isT)out+=backupNag();
   const hide=S.set.ui.hide||{};let n=0;
-  for(const t of todayCards()){if(hide[t.key])continue;let html='';try{html=t.M[t.f](ctx(t.M.id,t.pid))||''}catch(e){console.error(e);html=card(esc(t.label),'<div class="muted">This card could not be shown.</div>')}
-    if(html){out+=html;n++}}
+  for(const t of todayCards()){if(hide[t.key])continue;const tc=ctx(t.M.id,t.pid);if(!tOpen(t)){out+=foldRow(t,tc);n++;continue}let html='';try{html=t.M[t.f](tc)||''}catch(e){console.error(e);html=card(esc(t.label),'<div class="muted">This card could not be shown.</div>')}
+    if(html){out+=html+`<div class="foldbar"><button class="btn ghost small" data-a="core.todayFold" data-x="${esc(t.key)}" aria-expanded="true">Show less</button></div>`;n++}}
   if(!n)out+=card('Nothing here yet','<div class="muted">Switch on the things you want to track.</div><div style="margin-top:8px"><button class="btn small" data-a="core.page" data-x="people">Choose what to track</button></div>');
   out+=`<div style="text-align:center;margin:14px 0 4px"><button class="btn ghost small" data-a="core.page" data-x="todayedit">Change this screen</button></div>`;
   return out}
@@ -1167,6 +1254,7 @@ const CORE_ACT={
     if((prompt('Type ERASE to confirm')||'').trim()!=='ERASE')return 'norender';
     clearTimeout(privTimer);VK=null;P=null;vqRun(async()=>{await wipeEnc();localStorage.removeItem(VKEY);localStorage.removeItem(FKEY)}).then(()=>{UI.locked=false;S.set.sec.lockApp=false;save();render();toast('Erased')});return 'norender'},
   gateForget(){if(!confirm('Ask for the access code again on this phone?'))return 'norender';try{localStorage.setItem('planner2027_gate','forgotten')}catch(e){}location.reload();return 'norender'},
+  todayFold(x){const t=todayCards().find(t=>t.key===x);if(!t)return 'norender';const f=S.set.ui.fold=objOf(S.set.ui.fold);f[x]=!tOpen(t)},
   export(){if(needPw('save'))return 'norender';exportBackup();return 'norender'},
   exportSend(){if(needPw('send'))return 'norender';sendBackup();return 'norender'},
   exportPw(){const a=take('bkp1'),b=take('bkp2'),k=UI.bkAsk;if(a.length<8){toast('Use at least 8 characters');return 'norender'}if(a!==b){toast('The two passwords are not the same');return 'norender'}
@@ -1249,6 +1337,7 @@ App.def({
     <div class="line row sp" style="margin-top:10px"><div>Sleep last night<div class="muted">Add up broken sleep. First tap starts at 7 h.</div></div>${stepper(x.sleep==null?'-':x.sleep,'body.sleep','',' h',{p:c.pid})}</div>
     <div style="margin-top:8px">Mood</div>${chips(moods.map((m,i)=>[i+1,m]),x.mood||'','body.mood',{p:c.pid})}
     ${c.d.habits.length?'<div style="margin-top:10px"><b>Habits</b></div>'+c.d.habits.map(h=>`<div class="line row">${tick(x.habits&&x.habits[h.id],'body.habit',h.id,h.name,{p:c.pid})}<div class="grow ${x.habits&&x.habits[h.id]?'done':''}">${esc(h.name)}</div></div>`).join(''):''}`},
+  brief(c){const x=c.d.days[c.date]||{},m=['Tired','Low','Okay','Good','Great'][(x.mood|0)-1];return [`Water ${x.water||0} of ${c.d.waterGoal}`,x.sleep!=null?`sleep ${x.sleep} h`:'',m?m.toLowerCase()+' mood':'',c.d.habits.length?`habits ${c.d.habits.filter(h=>x.habits&&x.habits[h.id]).length} of ${c.d.habits.length}`:''].filter(Boolean).join(' · ')},
   today(c){return card('Body and mood',MODS.body.card(c)+`<div style="margin-top:8px"><button class="btn ghost small" data-a="core.open" data-x="body" data-p="${c.pid}">Habits and history</button></div>`)},
   page(c){const sub=c.ui.sub||'day',M=MODS.body;
     let out=`<h1>Body and mood</h1>`+seg([['day','Today'],['habits','Habits'],['history','Last 14 days']],sub,'body.sub');
@@ -1656,6 +1745,9 @@ const faNl=s=>esc(s).replace(/\n/g,'<br>');
 /* Period logged in Journal > Cycle and not ended yet: every day from its start to today is excused (at most 15 days). */
 function faFillOpen(d){if(d.autoRest===false||!isDate(d.openRest))return false;const t=todayStr();let ch=false;
   for(let k=d.openRest,i=0;k<=t&&i<15;k=addDays(k,1),i++){const x=isPO(d.days[k])?d.days[k]:(d.days[k]={});if(x.rest!==true){x.rest=true;ch=true}}return ch}
+/* Quran progress as a book with a bookmark ribbon (redesign 23 Dec 2026, direction A) */
+function faBook(n,goal){const f=goal?clamp(n/goal,0,1):0,pc=Math.round(f*100);
+  return `<div class="qbook" role="img" aria-label="${pc}% of the Quran read in this khatm"><div class="qpages"></div><div class="qread" style="width:${(f*100).toFixed(1)}%"></div><div class="qrib" style="left:${(f*100).toFixed(1)}%"></div></div><div class="row sp" style="margin-top:2px"><b>${pc}% read</b><span class="muted">page ${n} of ${goal}</span></div>`}
 function faStreak(c){let k=c.date,n=0,g=0;const full=d=>faPr(faR(c,d))===5,ex=d=>!!faR(c,d).rest;
   if(!full(k)&&!ex(k))k=addDays(k,-1);
   while(g<4000){g++;if(ex(k)){k=addDays(k,-1);continue}if(!full(k))break;n++;k=addDays(k,-1)}return n}
@@ -1755,7 +1847,7 @@ App.def({
   page(c){const sub=c.ui.sub||'pr',M=MODS.faith;
     const main=['pr','adhkar','tasbih','quran','fast'];
     let out='<h1>Faith</h1>'+seg([['pr','Prayers'],['adhkar','Adhkar'],['tasbih','Tasbih'],['quran','Quran'],['fast','Fasting']],main.includes(sub)?sub:'','faith.sub',{p:c.pid})+
-      `<div class="wrapflex" style="margin:8px 0">`+[['dhikr','Daily dhikr'],['deen','Deen week'],['qada','Make-up prayers'],['ram','Ramadan'],['duas','My duas']].map(a=>`<button class="chip ${sub===a[0]?'on':''}" data-a="faith.sub" data-x="${a[0]}" data-p="${c.pid}">${a[1]}</button>`).join('')+`</div>`;
+      `<div class="subrow" role="tablist" aria-label="More in Faith">`+[['dhikr','Daily dhikr'],['deen','Deen week'],['qada','Make-up prayers'],['ram','Ramadan'],['duas','My duas']].map(a=>`<button class="chip ${sub===a[0]?'on':''}" data-a="faith.sub" data-x="${a[0]}" data-p="${c.pid}">${a[1]}</button>`).join('')+`</div>`;
     const f={pr:M.pPrayers,adhkar:M.pAdhkar,tasbih:M.pTasbih,quran:M.pQuran,fast:M.pFast,dhikr:M.pDhikr,deen:M.pDeen,qada:M.pQada,ram:M.pRam,duas:M.pDuas}[sub]||M.pPrayers;
     return out+f(c)},
 
@@ -1840,7 +1932,7 @@ App.def({
   pQuran(c){const q=c.d.quran,x=faR(c,c.date),P={p:c.pid},tot=faQTotal(c),goal=q.goalPages,from=faQFrom(c),by=faQBy(c),left=Math.max(1,daysBetween(todayStr(),by)+1),need=Math.max(0,goal-tot)/left,fin=tot>=goal,late=by<todayStr();
     const jn=Object.keys(q.juz).length;
     let out=card('Quran',`<div class="row sp"><span>Pages on ${esc(fmtShort(c.date))}</span>${stepper(x.quran||0,'faith.qp','',' pages',P)}</div>
-      <div style="margin-top:10px">${bar(Math.min(tot,goal),goal)}</div>
+      ${faBook(Math.min(tot,goal),goal)}
       <div class="muted" style="margin-top:6px">${Math.min(tot,goal)} of ${goal} pages (about ${(Math.min(tot,goal)/goal*30).toFixed(1)} of 30 juz). ${fin?'Khatm complete. Masha Allah.':late?'The finish date has passed. Pick a new one below.':'To finish by '+esc(fmtDate(by))+' you need about '+need.toFixed(1)+' pages a day.'}</div>
       <div class="row" style="gap:8px;margin-top:8px"><div class="grow">${fieldL('This khatm started on',`<input type="date" data-f="faith.quran.from" data-rr data-p="${c.pid}" value="${esc(from)}">`)}</div><div class="grow">${fieldL('Finish by',`<input type="date" data-f="faith.quran.by" data-rr data-p="${c.pid}" value="${esc(by)}">`)}</div></div>
       ${fieldL('Pages already read before the start date',`<input type="number" min="0" data-f="faith.quran.startPages" data-n data-rr data-p="${c.pid}" value="${q.startPages}">`)}
@@ -2088,7 +2180,7 @@ function rtRow(c,it,date,ed){const R=c.d.care,p={p:c.pid},B='baby.care.items.#'+
   return `<div class="line row">${tick(n>=1,'baby.cTick',it.id,it.t,p)}<div class="grow ${n>=1?'done':''}">${esc(it.t)}</div></div>`}
 function rtUseBy(p){if(!isDate(p.o))return '';return addMonthsClamp(p.o,p.m)}
 function rtProds(c){const R=c.d.care,today=todayStr(),p={p:c.pid};
-  return card('Creams and supplies',`<div class="muted">Add the date you opened a product and how many months it lasts after opening (often printed on the jar). The page works out the use-by date.</div>`+
+  return card('Creams and supplies',jarShelf(R.prods,rtUseBy)+`<div class="muted" style="margin-top:10px">Add the date you opened a product and how many months it lasts after opening (often printed on the jar). The page works out the use-by date.</div>`+
   R.prods.map(q=>{const ub=rtUseBy(q),late=ub&&ub<today,soon=ub&&!late&&ub<=addDays(today,30),B='baby.care.prods.#'+esc(q.id)+'.';
     return `<div class="vx"><div class="row sp"><div class="grow">${esc(q.n)}<div class="muted">${ub?'Opened '+fmtDate(q.o)+', '+q.m+' months, use by '+fmtDate(ub):'Opened date not set'}${late?' - past the use-by date':soon?' - use soon':''}</div></div>${delBtn('baby.cProdDel',q.id,p)}</div>
     <div class="bb-in"><input type="text" class="grow" data-f="${B}n" data-p="${esc(c.pid)}" value="${esc(q.n)}" aria-label="Product name"><input type="date" data-f="${B}o" data-p="${esc(c.pid)}" value="${esc(q.o)}" aria-label="Opened on"><input type="number" min="1" max="60" data-n data-f="${B}m" data-p="${esc(c.pid)}" value="${q.m}" aria-label="Months"></div></div>`}).join('')+
@@ -2162,6 +2254,8 @@ const M=App.def({
     R.done=objOf(R.done);for(const k of Object.keys(R.done)){const v=Math.round(num(R.done[k]));if(!(v>0)||v>99)delete R.done[k];else R.done[k]=v}
     R.prods=ids(R.prods,'q').map(x=>({id:x.id,n:strOf(x.n,60),o:isDate(x.o)?x.o:'',m:clamp(Math.round(num(x.m))||12,1,60)}));
     d.care=R;return d},
+  brief(c){const di=dayInfo(c.d,c.date),lf=lastFeed(c.d),on=openNap(c.d);return [pl(di.feeds,'feed'),pl(di.naps,'nap'),pl(di.diapers,'diaper'),on?'napping now':c.date===todayStr()&&lf&&c.d.feeds.some(f=>f.date===c.date)?'last feed '+ago(atMs(lf.date,lf.time)):''].filter(Boolean).join(' · ')},
+  quickBtns(c){const p=esc(c.pid),on=openNap(c.d);return `<button class="ql" data-a="baby.feedNow" data-p="${p}">${icon('baby')}<span>Feed</span></button><button class="ql${on?' on':''}" data-a="baby.nap" data-p="${p}">${icon('moon')}<span>${on?'Nap ends':'Nap'}</span></button><button class="ql" data-a="baby.diaper" data-x="wet" data-p="${p}">${icon('diaper')}<span>Diaper</span></button>`},
   todayKid(c){const p=c.p,age=ageText(p.dob);
     return card(`${esc(nameOf(p))}${age?` <span class="muted" style="font-weight:400;font-size:.8rem">${esc(age)}</span>`:''}`,quick(c,true)+healthLines(c)+
       `<div class="kidrow"><button class="btn ghost small" data-a="core.open" data-x="baby" data-p="${esc(c.pid)}">Open</button></div>`)},
@@ -2538,7 +2632,7 @@ const M=App.def({
     return out},
 
   dishesPage(c){const d=c.d,show=c.ui.show||'tried',n=dishYear(d),list=d.dishes.filter(x=>x.status===show).slice().reverse(),want=d.dishes.filter(x=>x.status==='want').length,tried=d.dishes.filter(x=>x.status==='tried').length;
-    let out=`<div class="card"><div class="row sp"><h2>New dishes</h2><span class="muted">${n} of ${d.dishGoal} in ${curYear()}</span></div>${bar(n,d.dishGoal)}
+    let out=`<div class="card"><div class="row sp"><h2>New dishes</h2><span class="muted">${n} of ${d.dishGoal} in ${curYear()}</span></div>${bookShelf(d.dishes.filter(x=>x.status==='want'||x.date.startsWith(String(curYear()))).map(x=>({id:x.id,t:x.name,done:x.status==='tried'})),d.dishGoal,n+' of '+d.dishGoal+' new dishes tried this year')}
       <div class="wrapflex" style="margin-top:12px"><button class="chip ${show==='tried'?'on':''}" data-a="food.show" data-x="tried">Tried (${tried})</button><button class="chip ${show==='want'?'on':''}" data-a="food.show" data-x="want">Want to try (${want})</button></div>`;
     if(!list.length)out+=empty(show==='tried'?'Nothing logged yet. Add the first dish below.':'Nothing on the list yet.');
     for(const x of list)out+=M.dishCard(c,x);
@@ -3379,7 +3473,7 @@ const M=App.def({
     return out},
 
   shelfPage(c){const d=c.d,t=todayStr();
-    return card('Product shelf',`<div class="muted">Add the date you opened a product and how many months it lasts after opening (often printed on the jar). The page works out the use-by date.</div>`+
+    return card('Product shelf',jarShelf(d.prods,useBy)+`<div class="muted" style="margin-top:10px">Add the date you opened a product and how many months it lasts after opening (often printed on the jar). The page works out the use-by date.</div>`+
       (d.prods.length?d.prods.map(p=>{const ub=useBy(p),late=ub&&ub<t,soon=ub&&!late&&ub<=addDays(t,30);
         return `<div class="line"><div class="row"><input type="text" class="grow" data-f="selfcare.prods.#${p.id}.n" data-p="${c.pid}" value="${esc(p.n)}" aria-label="Product name">${delBtn('selfcare.pdel',p.id,{p:c.pid})}</div>
           <div class="row" style="gap:8px;margin-top:6px"><input type="date" data-f="selfcare.prods.#${p.id}.o" data-rr data-p="${c.pid}" value="${esc(p.o)}" aria-label="Opened on"><input type="number" min="1" max="60" style="width:70px" data-f="selfcare.prods.#${p.id}.m" data-n data-rr data-p="${c.pid}" value="${p.m}" aria-label="Months"><span class="muted">months</span></div>
@@ -3674,6 +3768,7 @@ const M=App.def({
     const done=d.art.filter(a=>a.status==='done'&&(a.end||'').startsWith(yr)).length;
     let out=card('Today',`<div class="line row">${tick(on,'create.made',c.date,on?'Made something new: done':'Made something new',{p})}<div class="grow ${on?'done':''}">Made or cooked something new</div></div><div class="muted">${weekCount(c)} days this week &middot; ${done} finished this year</div>`);
     const list=d.art.filter(a=>!f||a.status===f);
+    if(d.art.length)out+=card('My art shelf',bookShelf(d.art.map(a=>({id:a.id,t:a.title||a.medium,done:a.status==='done'})),0,done+' paintings finished this year')+'<div class="muted" style="margin-top:6px">Coloured: finished. Faint: ideas and work in progress.</div>');
     out+=card('My art',chips([['','All'],...ST],f,'create.afilter',{p}));
     out+=list.map(a=>{const e=ed===a.id;
       let b=`<div class="row sp"><b>${esc(a.title)}</b>${editBtn('create.aedit',a.id,e,{p})}</div><div class="muted">${esc(a.medium)}${a.size?' &middot; '+esc(a.size):''}${a.start?' &middot; started '+esc(fmtShort(a.start)):''}${a.end?' &middot; finished '+esc(fmtShort(a.end)):''}</div>`;
@@ -3821,10 +3916,11 @@ function yearPage(c,d){const pid=c.pid,yr=+c.ui.yr||curYear(),sc=scorer(pid),t=t
   let ym=c.ui.ym;if(!isYM(ym)||+ym.slice(0,4)!==yr)ym=yr===curYear()?t.slice(0,7):yr+'-01';
   let out=`<div class="row sp"><h2 style="margin:0">${yr}</h2><div class="row"><button class="btn ghost small" data-a="overview.yr" data-x="-1" data-p="${pid}" aria-label="Year before">&lt;</button>${yr!==curYear()?`<button class="btn small" data-a="overview.yr" data-x="0" data-p="${pid}">This year</button>`:''}<button class="btn ghost small" data-a="overview.yr" data-x="1" data-p="${pid}" aria-label="Next year">&gt;</button></div></div>`;
   let rows='';for(let m=0;m<12;m++){const dim=new Date(yr,m+1,0).getDate();let cells='',n=0,sum=0;
-    for(let j=1;j<=dim;j++){const k=yr+'-'+pad(m+1)+'-'+pad(j),v=sc(k);if(v!=null&&v>0){n++;sum+=v}cells+=`<i style="background:${heatBg(v)}"></i>`}
+    const ws0=+S.set.ui.ws||0,lead=(new Date(yr,m,1).getDay()-ws0+7)%7;for(let i=0;i<lead;i++)cells+='<i class="e"></i>';
+    for(let j=1;j<=dim;j++){const k=yr+'-'+pad(m+1)+'-'+pad(j),v=sc(k);if(v!=null&&v>0){n++;sum+=v}cells+=`<i class="${k===t?'t':''}" style="background:${heatBg(v)}"></i>`}
     const key=yr+'-'+pad(m+1);
-    rows+=`<button class="ovmon ${key===ym?'on':''}" data-a="overview.ym" data-x="${key}" data-p="${pid}" aria-label="${MONTHS[m]} ${yr}"><span>${MONTHS[m].slice(0,3)}</span><div class="ovcells">${cells}</div><small>${n?Math.round(sum/n*100)+'%':'-'}</small></button>`}
-  out+=card('',`<div class="muted" style="margin-bottom:6px">Each square is a day. Darker means more done. Tap a month.</div>${rows}`).replace('<div class="card">','<div class="card" style="margin-top:10px">');
+    rows+=`<button class="ovtile ${key===ym?'on':''}" data-a="overview.ym" data-x="${key}" data-p="${pid}" aria-label="${MONTHS[m]} ${yr}${n?', '+Math.round(sum/n*100)+' percent on '+n+' days':''}"><span class="row sp"><b>${MONTHS[m].slice(0,3)}</b><small>${n?Math.round(sum/n*100)+'%':''}</small></span><span class="ovmini">${cells}</span></button>`}
+  out+=card('',`<div class="muted" style="margin-bottom:8px">Each small square is a day. Darker means more done. Tap a month to see it below.</div><div class="ovyear">${rows}</div>`).replace('<div class="card">','<div class="card" style="margin-top:10px">');
   /* month calendar */
   const [yy,mm]=ym.split('-').map(Number),first=new Date(yy,mm-1,1),dim=new Date(yy,mm,0).getDate(),ws=+S.set.ui.ws||0,pad0=(first.getDay()-ws+7)%7;
   const head=[...Array(7)].map((_,i)=>DOW[(ws+i)%7].slice(0,2)).map(x=>`<b>${x}</b>`).join('');let cal='';for(let i=0;i<pad0;i++)cal+='<span></span>';
