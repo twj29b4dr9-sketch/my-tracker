@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UTZ0i3HhxD64oovVF+kZxoj9WLqAFI/6koJlZ0vwcJA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p/CVnoMTCleT2SM8DWq1zpu5VPzTAo2zKrkYNDHCjLA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -48,7 +48,7 @@ button:active{transform:scale(.94)}
 .btn.small{padding:6px 12px;font-size:.875rem;border-radius:12px}
 .chip{border:1px solid var(--line);background:color-mix(in srgb,var(--soft) 80%,transparent);border-radius:999px;padding:7px 14px;font-size:.875rem}
 .chip.on{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 62%,var(--gold)));color:var(--on);border-color:transparent;font-weight:600}
-input[type=text],input[type=number],input[type=date],input[type=time],input[type=month],textarea,select{width:100%;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--bg) 70%,var(--card));border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:border-color .2s,box-shadow .2s;outline:0}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=month],textarea,select{width:100%;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--bg) 70%,var(--card));border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:border-color .2s,box-shadow .2s;outline:0}
 input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
 input[type=color]{width:48px;height:36px;padding:0;border:1px solid var(--line);border-radius:10px;background:none}
 textarea{min-height:90px;resize:vertical}
@@ -187,6 +187,12 @@ details summary{cursor:pointer;padding:6px 0}
 .glasses{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;justify-items:center}
 .glasses .glass{width:100%;max-width:40px}
 
+/* review 22 Dec 2026: long words wrap inside rows (F1); counts use lining figures so 0 never reads as "o" (F5) */
+.grow{overflow-wrap:anywhere;min-width:0}
+button,.btn,.chip{overflow-wrap:normal;flex-shrink:0}
+.big,.ring span,.hring .t,.wkstrip b,.stepper b,b{font-variant-numeric:lining-nums tabular-nums}
+.ring span,.hring .t,.big{font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+
 /* Lavender look (her choice, 2026-12-20, from the lavender launcher reference): dusty lavender light,
    ivory cards with soft deep shadows, serif headings, spaced small capitals, sprigs drawn in SVG (own drawing). */
 body[data-pal=lavender]{--sprig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200'%3E%3Cg fill='none' stroke='%237a6496' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M60 198C58 150 56 110 50 60'/%3E%3Cpath d='M62 198C66 150 74 112 86 70'/%3E%3Cpath d='M58 198C52 160 40 128 26 96'/%3E%3C/g%3E%3Cg fill='%239a84bd'%3E%3Cellipse cx='50' cy='58' rx='4' ry='6.5'/%3E%3Cellipse cx='45' cy='68' rx='4' ry='6' transform='rotate(-25 45 68)'/%3E%3Cellipse cx='55' cy='70' rx='4' ry='6' transform='rotate(25 55 70)'/%3E%3Cellipse cx='46' cy='80' rx='3.6' ry='5.6' transform='rotate(-25 46 80)'/%3E%3Cellipse cx='56' cy='82' rx='3.6' ry='5.6' transform='rotate(25 56 82)'/%3E%3Cellipse cx='48' cy='44' rx='3.4' ry='5.6'/%3E%3Cellipse cx='86' cy='68' rx='3.8' ry='6' transform='rotate(15 86 68)'/%3E%3Cellipse cx='81' cy='79' rx='3.6' ry='5.6' transform='rotate(-15 81 79)'/%3E%3Cellipse cx='91' cy='80' rx='3.6' ry='5.6' transform='rotate(35 91 80)'/%3E%3Cellipse cx='84' cy='56' rx='3.2' ry='5.4' transform='rotate(15 84 56)'/%3E%3Cellipse cx='26' cy='94' rx='3.6' ry='5.8' transform='rotate(-35 26 94)'/%3E%3Cellipse cx='22' cy='106' rx='3.4' ry='5.4' transform='rotate(-60 22 106)'/%3E%3Cellipse cx='32' cy='106' rx='3.4' ry='5.4' transform='rotate(-10 32 106)'/%3E%3Cellipse cx='22' cy='83' rx='3' ry='5' transform='rotate(-35 22 83)'/%3E%3C/g%3E%3C/svg%3E")}
@@ -314,7 +320,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.0.2';
+const VERSION='2.0.3';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -891,6 +897,8 @@ function restoreDrafts(){for(const id in DRAFTS){const e=document.getElementById
 const take=id=>{const e=document.getElementById(id);if(!e)return '';const v=e.value;e.value='';delete DRAFTS[id];return v.trim()};
 
 /* ---------- taps ---------- */
+/* review F2: these are logs of what happened, so they cannot be ticked on a future day (meals, lists and plans still can) */
+const FUTURE_NO=/^(body\.(water|sleep|mood|habit)|faith\.(pr|prs|ex|rest|adTap|adAll|adMinus|tbTap|dkStep|dkTik|qp|qpToday|fast|tar)|selfcare\.tick|baby\.(feedNow|nap|diaper))$/;
 const CORE_QUIET=new Set(['nav','back','undo','core.who','core.uiset','core.uitoggle','core.dayshift','core.daytoday','core.dayset','core.peopleEdit','core.setupStep']);
 const NOSNAP=/^(pinKey|rec(Unlock|Toggle|Saved)|doSetup|setupMode|sec[A-Z]|gate|lock|unlock|export|import|undo|nav|back)/;
 document.addEventListener('click',e=>{
@@ -902,6 +910,7 @@ document.addEventListener('click',e=>{
     else{M=MODS[m];if(!M||!M.act[n])return;c=ctx(m,t.dataset.p||UI.pid);fn=(xx,ee)=>M.act[n](c,xx,ee)}}
   else fn=CORE_ACT[a];
   if(!fn)return;
+  if(UI.date>todayStr()&&FUTURE_NO.test(a)){toast('This day has not come yet. Plans are fine, ticks wait for the day.');return}
   UI.pop=a==='nav'?null:{a,x};
   if(a!=='nav')buzz(8);
   const quiet=M?M.quietSet.has(name):CORE_QUIET.has(a);
@@ -961,7 +970,7 @@ function todayCards(){const out=[],me=mePerson();
   const o=S.set.ui.order||[];return out.sort((a,b)=>{const i=o.indexOf(a.key),j=o.indexOf(b.key);if(i>=0&&j>=0)return i-j;if(i>=0)return -1;if(j>=0)return 1;return 0})}
 function vToday(){
   const me=mePerson(),d=UI.date,isT=d===todayStr(),dt=parse(d),h=hijri(d),hr=new Date().getHours();
-  const hello=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  const hello=hr<4?'Good night':hr<12?'Good morning':hr<17?'Good afternoon':hr<21?'Good evening':'Good night';
   let heroExtra='',scores=[];
   for(const M of onMods(me.id)){const c=ctx(M.id,me.id);if(M.hero)try{heroExtra+=M.hero(c,isT)}catch(e){console.error(e)}
     if(M.score)try{const v=M.score(c,d);if(v!=null&&isFinite(v))scores.push(clamp(v,0,1))}catch(e){}}
@@ -2213,7 +2222,7 @@ const M=App.def({
     hview(c,x){c.ui.hv=x==='vax'?'vax':'checks'},
     goHealth(c){c.open('baby',c.pid);c.ui.sub='health'},
     kind(c,x){if(!FKS.includes(x))return 'norender';c.d.kind=c.d.kind===x?'':x},
-    feedNow(c){c.d.feeds.push({id:uid('f'),date:c.date,time:nowT(),kind:c.d.kind,ml:'',note:''});toast('Feed saved')},
+    feedNow(c){c.d.feeds.push({id:uid('f'),date:c.date,time:nowT(),kind:c.d.kind,ml:'',note:''})},
     feedAdd(c){const t=normT(take('bf_t'))||nowT(),ml=nb(take('bf_ml')),note=take('bf_n').slice(0,120);
       c.d.feeds.push({id:uid('f'),date:c.date,time:t,kind:c.d.kind,ml,note})},
     feedDel(c,x){c.d.feeds=c.d.feeds.filter(f=>f.id!==x)},
@@ -2253,7 +2262,7 @@ const M=App.def({
     cProdDel(c,x){c.d.care.prods=c.d.care.prods.filter(q=>q.id!==x)}
   },
   quiet:['sub','hview','goHealth','kind','vaxToggle','cEdit'],
-  toast:{feedDel:'Feed deleted',napDel:'Nap deleted',solDel:'Food deleted',grDel:'Measurement deleted',fDel:'Entry deleted',fPhotoDel:'Photo removed',chDel:'Check-up deleted',vaxUndo:'Marked as not given',vaxDueClear:'Date cleared',cDel:'Item deleted',cProdDel:'Product deleted'},
+  toast:{feedNow:'Feed saved',nap:'Nap saved',diaper:'Saved',feedDel:'Feed deleted',napDel:'Nap deleted',solDel:'Food deleted',grDel:'Measurement deleted',fDel:'Entry deleted',fPhotoDel:'Photo removed',chDel:'Check-up deleted',vaxUndo:'Marked as not given',vaxDueClear:'Date cleared',cDel:'Item deleted',cProdDel:'Product deleted'},
   fromV1(v1){const b=objOf(v1.baby),out=M.defaults();
     for(const [k,x] of Object.entries(objOf(v1.days))){if(!isDate(k)||!isPO(x))continue;const n={},g=v=>clamp(Math.round(num(v)),0,300);
       if(g(x.feeds))n.feeds=g(x.feeds);if(g(x.naps))n.naps=g(x.naps);if(g(x.diapers))n.diapers=g(x.diapers);const nt=strOf(x.babyNote,300);if(nt)n.note=nt;
@@ -2741,7 +2750,7 @@ const M=App.def({
       :`<div class="line row">${tick(!!H.done[hkey(i,c.date)],'lists.htick',i.id,'Done: '+i.t)}<div class="grow ${H.done[hkey(i,c.date)]?'done':''}">${esc(i.t)}${i.a?`<div class="muted">${esc(i.a)}</div>`:''}</div></div>`;
     let out=`<div class="muted" style="margin-bottom:8px">Goals for the house in your own words. Weekly ones start fresh each week and monthly ones each month.</div>`;
     out+=card('Focus',`${fieldL('House focus this month',`<input type="text" data-f="lists.home.focusM.${k}" value="${esc(H.focusM[k]||'')}" placeholder="For example: sort the store room">`)}${fieldL('House focus this week',`<input type="text" data-f="lists.home.focusW.${ws}" value="${esc(H.focusW[ws]||'')}" placeholder="One small thing">`)}`);
-    if(H.items.length)out+=card('Progress',`<div class="row sp"><span>This week</span><b>${st.week[0]} of ${st.week[1]}</b></div>${bar(st.week[0],st.week[1])}<div class="row sp" style="margin-top:8px"><span>This month</span><b>${st.month[0]} of ${st.month[1]}</b></div>${bar(st.month[0],st.month[1])}`);
+    if(H.items.length)out+=card('Progress',`<div class="row sp"><span>This week</span><b>${st.week[0]} of ${st.week[1]}</b></div>${bar(st.week[0],st.week[1])}${st.month[1]?`<div class="row sp" style="margin-top:8px"><span>This month</span><b>${st.month[0]} of ${st.month[1]}</b></div>${bar(st.month[0],st.month[1])}`:''}`);
     for(const f of Object.keys(FREQ)){const its=H.items.filter(i=>i.f===f);if(its.length)out+=card(FREQ[f],its.map(row).join(''))}
     if(!H.items.length)out+=empty('Nothing here yet. Add your own below, or tap an idea.');
     if(H.items.length)out+=`<div style="margin:8px 0"><button class="btn ghost small" data-a="lists.hedit">${ed?'Done editing':'Edit the list'}</button></div>`;
