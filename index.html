@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4iMtGP9/cYi+Cd/S9/x01ISnNdEKUuz0Vca+vz6C22g='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJdzDsmSgtqY4PYbHDXvzVUqysuiITFEAf9umkqFFSE='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -253,6 +253,12 @@ small,.muted,.tile small,.foldrow small{font-size:max(.8rem,13px)}
 .nav span,#nav span{font-size:max(.72rem,12px)}
 input[type=password][inputmode=numeric]{letter-spacing:.7em;text-align:center;font-size:1.4rem;padding-left:.7em}
 .news ul{margin:8px 0 10px;padding-left:20px;line-height:1.45}.news li{margin-bottom:4px}.news{border:1.5px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+/* largest text (23 Dec 2026): nothing may run off the screen */
+.wrapflex>.chip{white-space:normal;max-width:100%;flex-shrink:1;text-align:left}
+.btn{max-width:100%}
+.bb-in{flex-wrap:wrap}
+.juz{grid-template-columns:repeat(auto-fill,minmax(2.9em,1fr))}
+.juz>.chip{padding-left:0;padding-right:0;min-width:0;text-align:center}
 
 /* Lavender look (her choice, 2026-12-20, from the lavender launcher reference): dusty lavender light,
    ivory cards with soft deep shadows, serif headings, spaced small capitals, sprigs drawn in SVG (own drawing). */
@@ -371,6 +377,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 .cal .ovday{aspect-ratio:1;border-radius:12px;border:1px solid transparent;color:var(--ink);padding:0;font:inherit;font-size:.85rem;min-height:40px}
 .cal .ovday.today{border-color:var(--gold)}
 .ovcv{width:100%;border-radius:20px;margin-top:10px;display:block;aspect-ratio:1080/1350;background:var(--card)}
+.ovscroll{overflow-x:auto}.ovscroll>.ovgrid{min-width:max(100%,calc(5.2em + 7 * 2.4em))}
 </style>
 </head>
 <body>
@@ -381,7 +388,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.2.0';
+const VERSION='2.2.1';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -749,7 +756,7 @@ function unlockBox(){
   if(UI.busy)return `<div class="muted" style="text-align:center;padding:24px 0">Unlocking...</div>`;
   if(UI.rec)return `<div class="muted">Type the recovery code you saved when you set this up.</div><input type="text" id="rc" autocomplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" style="margin-top:8px;text-transform:uppercase"><div class="kmsg">${esc(UI.lockMsg||'')}</div>
     <div class="row" style="margin-top:8px"><button class="btn" data-a="recUnlock">Unlock</button><button class="btn ghost" data-a="recToggle">Back</button></div>`;
-  const body=v.len?keypad(v.len):`<input type="password" id="pp" autocomplete="off" placeholder="Passphrase" style="margin-top:8px"><div class="kmsg">${esc(UI.lockMsg||'')}</div><div style="margin-top:8px"><button class="btn" data-a="passUnlock">Unlock</button></div>`;
+  const body=v.len?keypad(v.len):`<input type="password" id="pp" autocomplete="off" placeholder="Passphrase" aria-label="Passphrase" style="margin-top:8px"><div class="kmsg">${esc(UI.lockMsg||'')}</div><div style="margin-top:8px"><button class="btn" data-a="passUnlock">Unlock</button></div>`;
   return body+`<div style="text-align:center;margin-top:10px"><button class="btn ghost small" data-a="recToggle">Forgot it? Use recovery code</button></div>`;
 }
 function lockOverlay(){return `<div class="overlay lockov"><div class="wrap" style="text-align:center;padding-top:9vh"><div style="font-size:2.4rem;color:var(--gold)">&#9790;</div><h1>My tracker</h1><div class="muted" style="margin-bottom:16px">Locked</div><div style="max-width:320px;margin:0 auto">${unlockBox()}</div></div></div>`}
@@ -760,8 +767,8 @@ function setupBox(){
   const m=UI.setupMode||'pin';
   return `<div class="card"><h2>Set up your private space</h2><div class="muted">Journal, letters, cycle log and their photos are locked with a PIN. They are scrambled (AES-256) on this phone, so even someone who opens the app files cannot read them without it.</div>
   <div class="seg"><button class="${m==='pin'?'on':''}" data-a="setupMode" data-x="pin">6-digit PIN</button><button class="${m==='pass'?'on':''}" data-a="setupMode" data-x="pass">Passphrase</button></div>
-  <label class="small">${m==='pin'?'Choose a 6-digit PIN':'Choose a passphrase (at least 10 characters, much stronger than a PIN)'}</label><input type="password" id="s1" ${m==='pin'?'inputmode="numeric" maxlength="6"':''} autocomplete="new-password">
-  <label class="small">Type it again</label><input type="password" id="s2" ${m==='pin'?'inputmode="numeric" maxlength="6"':''} autocomplete="new-password">
+  <label class="small">${m==='pin'?'Choose a 6-digit PIN':'Choose a passphrase (at least 10 characters, much stronger than a PIN)'}</label><input type="password" id="s1" aria-label="New PIN or passphrase" ${m==='pin'?'inputmode="numeric" maxlength="6"':''} autocomplete="new-password">
+  <label class="small">Type it again</label><input type="password" id="s2" aria-label="Type it again" ${m==='pin'?'inputmode="numeric" maxlength="6"':''} autocomplete="new-password">
   <div class="kmsg">${esc(UI.lockMsg||'')}</div>
   <div style="margin-top:10px"><button class="btn" data-a="doSetup" ${UI.busy?'disabled':''}>${UI.busy?'Setting up...':'Create'}</button></div>
   <div class="muted" style="margin-top:8px">There is no reset by email, because nothing is online. Choose something you will remember. A passphrase is far harder to break than a 6-digit PIN, so pick it if the journal is very private.</div></div>`;
@@ -826,7 +833,7 @@ const chips=(opts,cur,act,more)=>`<div class="wrapflex">${opts.map(o=>`<button c
 /* seg2: up to 4 main tabs in one row, the rest as a sliding row of chips under it (review F8: one row of up to 5) */
 const seg2=(main,extra,cur,act,more)=>seg(main,cur,act,more)+`<div class="subrow">${extra.map(o=>`<button class="chip ${String(cur)===String(o[0])?'on':''}" data-a="${act}"${attrs(Object.assign({x:o[0]},more||{}))}>${o[1]}</button>`).join('')}</div>`;
 const seg=(opts,cur,act,more)=>`<div class="seg">${opts.map(o=>`<button class="${String(cur)===String(o[0])?'on':''}" data-a="${act}"${attrs(Object.assign({x:o[0]},more||{}))}>${o[1]}</button>`).join('')}</div>`;
-const fieldL=(label,html)=>`<label class="small">${label}</label>${html}`;
+const fieldL=(label,html)=>{const n=String(label).replace(/<[^>]*>/g,'').replace(/"/g,'').trim();return `<label class="small">${label}</label>`+String(html).replace(/<(input|select|textarea)\b(?![^>]*aria-label)/,`<$1 aria-label="${n}"`)};
 const delBtn=(act,x,more)=>`<button class="btn ghost small del" data-a="${act}"${attrs(Object.assign({x},more||{}))} aria-label="Delete" title="Delete">&times;</button>`;
 const editBtn=(act,x,on,more)=>`<button class="btn ghost small" data-a="${act}"${attrs(Object.assign({x},more||{}))}>${on?'Done':'Edit'}</button>`;
 const empty=t=>`<div class="muted" style="margin:10px 0">${t}</div>`;
@@ -1914,7 +1921,7 @@ App.def({
     const fn=faFastNote(c),deen=faDeenCount(c,faWeek({d:c.d,date:c.date,ui:{wk:0}}).days);
     return card('Faith',(x.rest?`<div class="row sp" style="margin-bottom:6px"><span class="muted">Prayers are excused ${c.date===todayStr()?'today':'on this day'}.</span><button class="btn ghost small" data-a="faith.rest" data-p="${c.pid}">Not excused</button></div>`:'')+
       `<div class="faStrip">${strip}</div>
-      <div class="row sp" style="margin-top:10px"><button class="btn ghost small" data-a="faith.goSet" data-x="m" data-p="${c.pid}">Morning ${mn} of ${mt}</button><button class="btn ghost small" data-a="faith.goSet" data-x="e" data-p="${c.pid}">Evening ${en} of ${et}</button></div>
+      <div class="wrapflex" style="margin-top:10px"><button class="btn ghost small" data-a="faith.goSet" data-x="m" data-p="${c.pid}">Morning ${mn} of ${mt}</button><button class="btn ghost small" data-a="faith.goSet" data-x="e" data-p="${c.pid}">Evening ${en} of ${et}</button></div>
       <div class="line row sp" style="margin-top:6px"><span>Quran today</span>${stepper(x.quran||0,'faith.qp','',' p',P)}</div>
       ${fn&&c.d.fastRem?`<div class="muted">${esc(fn)}</div>`:''}
       <div class="wrapflex" style="margin-top:8px"><button class="btn ghost small" data-a="core.open" data-x="faith" data-p="${c.pid}">Open Faith</button><button class="btn ghost small" data-a="faith.goSub" data-x="deen" data-p="${c.pid}">Deen week</button></div>`)},
@@ -3986,7 +3993,7 @@ function weekPage(c){const ws=weekOf(c),days=[...Array(7)].map((_,i)=>addDays(ws
   let h=`<div class="ovgrid ovhead"><span></span>${days.map(k=>{const dt=parse(k);return `<button class="${k===t?'now':''}" data-a="overview.open" data-x="${k}" data-p="${pid}" aria-label="Open ${esc(fmtDate(k))}"><small>${DOW[dt.getDay()].slice(0,2)}</small><b>${dt.getDate()}</b></button>`}).join('')}</div>`;
   h+=R.length?R.map(r=>`<div class="ovgrid"><span class="ovl">${esc(r[0])}</span>${r[1].map(v=>`<span class="ovc ${v?'':'e'}">${v||'&middot;'}</span>`).join('')}</div>`).join(''):empty('Nothing to show yet. Switch on Faith or Body and mood in People.');
   const nav=`<div class="row sp" style="margin-top:10px"><button class="btn ghost small" data-a="overview.wk" data-x="-1" data-p="${pid}" aria-label="Week before">&lt; Week</button>${c.ui.wk?`<button class="btn small" data-a="overview.wk" data-x="0" data-p="${pid}">This week</button>`:'<span class="muted">This week</span>'}<button class="btn ghost small" data-a="overview.wk" data-x="1" data-p="${pid}" aria-label="Next week">Week &gt;</button></div>`;
-  return card(esc(fmtShort(ws))+' to '+esc(fmtShort(days[6])),h+nav+`<div class="muted" style="margin-top:8px">Tap a day to open it on Today.</div>`)}
+  return card(esc(fmtShort(ws))+' to '+esc(fmtShort(days[6])),`<div class="ovscroll">${h}</div>`+nav+`<div class="muted" style="margin-top:8px">Tap a day to open it on Today.</div>`)}
 
 function yearPage(c,d){const pid=c.pid,yr=+c.ui.yr||curYear(),sc=scorer(pid),t=todayStr();
   let ym=c.ui.ym;if(!isYM(ym)||+ym.slice(0,4)!==yr)ym=yr===curYear()?t.slice(0,7):yr+'-01';
