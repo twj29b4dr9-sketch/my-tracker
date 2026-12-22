@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zNwXeR9ZXbLUdulNb8sDqMNWTSZoTXiZXSvN1W7tYgM='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4iMtGP9/cYi+Cd/S9/x01ISnNdEKUuz0Vca+vz6C22g='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -252,6 +252,7 @@ button,.btn,.chip{overflow-wrap:normal;flex-shrink:0}
 small,.muted,.tile small,.foldrow small{font-size:max(.8rem,13px)}
 .nav span,#nav span{font-size:max(.72rem,12px)}
 input[type=password][inputmode=numeric]{letter-spacing:.7em;text-align:center;font-size:1.4rem;padding-left:.7em}
+.news ul{margin:8px 0 10px;padding-left:20px;line-height:1.45}.news li{margin-bottom:4px}.news{border:1.5px solid color-mix(in srgb,var(--acc) 40%,transparent)}
 
 /* Lavender look (her choice, 2026-12-20, from the lavender launcher reference): dusty lavender light,
    ivory cards with soft deep shadows, serif headings, spaced small capitals, sprigs drawn in SVG (own drawing). */
@@ -380,7 +381,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.1.1';
+const VERSION='2.2.0';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -881,8 +882,8 @@ window.addEventListener('popstate',e=>{
    Doing that inside the first one crashes on Android Chrome (bug 23 Dec 2026), so it waits for the first to finish. */
 let RENDERING=false,REPEND=false;
 function render(){if(RENDERING){REPEND=true;return}RENDERING=true;try{render0();for(const r of document.querySelectorAll('.subrow,.seg')){const o=r.querySelector('.on'),ov=r.scrollWidth>r.clientWidth+40;if(r.classList.contains('subrow'))r.classList.toggle('fits',!ov);if(o&&ov)r.scrollLeft=Math.max(0,o.offsetLeft-16)}}catch(e){showErr(e)}finally{RENDERING=false}if(REPEND){REPEND=false;setTimeout(render,0)}}
-function showErr(e){try{const m=(e&&e.message)||String(e);console.error(e);
-  $('#app').innerHTML='<div class="wrap"><div class="card"><h2>Something went wrong on this page</h2><div class="muted">Your saved data is safe. Tap Today to carry on. If it keeps happening, send a screenshot of this message.</div><div class="muted" style="margin-top:8px;font-size:.8rem;word-break:break-all">'+esc(m)+'</div><div style="margin-top:10px"><button class="btn" data-a="nav" data-x="today">Today</button></div></div></div>';buildNav()}catch(x){}}
+function showErr(e){try{const m=(e&&e.message)||String(e);logAdd(m,'crash');console.error(e);
+  $('#app').innerHTML='<div class="wrap"><div class="card"><h2>Something went wrong on this page</h2><div class="muted">Your saved data is safe. Tap Today to carry on. If it keeps happening, tap Send report and send it to your husband.</div><div class="muted" style="margin-top:8px;font-size:.8rem;word-break:break-all">'+esc(m)+'</div><div class="row" style="margin-top:10px"><button class="btn" data-a="nav" data-x="today">Today</button><button class="btn ghost" data-a="core.probSend">Send report</button></div></div></div>';buildNav()}catch(x){}}
 window.addEventListener('error',()=>{try{toast('Something went wrong. Your data is safe.')}catch(x){}});
 function pageHtml(){
   const pg=UI.page;
@@ -973,7 +974,7 @@ const take=id=>{const e=document.getElementById(id);if(!e)return '';const v=e.va
 /* ---------- taps ---------- */
 /* review F2: these are logs of what happened, so they cannot be ticked on a future day (meals, lists and plans still can) */
 const FUTURE_NO=/^(body\.(water|sleep|mood|habit)|faith\.(pr|prs|ex|rest|adTap|adAll|adMinus|tbTap|dkStep|dkTik|qp|qpToday|fast|tar)|selfcare\.tick|baby\.(feedNow|nap|diaper))$/;
-const CORE_QUIET=new Set(['core.todayFold','nav','back','undo','core.who','core.uiset','core.uitoggle','core.dayshift','core.daytoday','core.dayset','core.peopleEdit','core.setupStep']);
+const CORE_QUIET=new Set(['core.probSend','core.probCopy','core.probClear','core.newsOk','core.todayFold','nav','back','undo','core.who','core.uiset','core.uitoggle','core.dayshift','core.daytoday','core.dayset','core.peopleEdit','core.setupStep']);
 const NOSNAP=/^(pinKey|rec(Unlock|Toggle|Saved)|doSetup|setupMode|sec[A-Z]|gate|lock|unlock|export|import|undo|nav|back)/;
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
@@ -984,6 +985,7 @@ document.addEventListener('click',e=>{
     else{M=MODS[m];if(!M||!M.act[n])return;c=ctx(m,t.dataset.p||UI.pid);fn=(xx,ee)=>M.act[n](c,xx,ee)}}
   else fn=CORE_ACT[a];
   if(!fn)return;
+  tapLog(a);
   if(UI.date>todayStr()&&FUTURE_NO.test(a)){toast('This day has not come yet. Plans are fine, ticks wait for the day.');return}
   UI.pop=a==='nav'?null:{a,x};
   if(a!=='nav')buzz(8);
@@ -1028,6 +1030,51 @@ function tick30(){if(GATED)return;const t=todayStr();let need=false;
 setInterval(tick30,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick30()});
 window.addEventListener('focus',()=>tick30());
+
+/* ==== core/62_support.js ==== */
+/* Support (23 Dec 2026, app-studio "must" items):
+   1. Problem log: errors (also the ones the phone only prints to its console) are kept on this phone, last 20,
+      with the time, version and page, plus the names of the last taps. No typed text, no names, no data. Nothing is sent.
+      Settings > Report a problem: send it to WhatsApp (share sheet) or copy it.
+   2. What's new: after an update, Today shows what changed once. Kept in its own key, so a restored backup does not show it again. */
+const LOGKEY='mytracker_log',SEENKEY='mytracker_seen',TAPS=[];
+const WHATSNEW=[
+  ['2.2.0',['Bottom bar: Today, Faith, Me, Baby, More. Food and Lists are under More, and on Today.',
+    'Me: your water, sleep, mood and habits, with buttons to Self-care, Journal, Goals and your other pages.',
+    'Today is shorter: quick buttons for water, feed, nap and diaper at the top. Other cards fold into one line; tap to open, and it stays open.',
+    'Shelves: creams stand as jars (orange = use soon), dishes and paintings as books.',
+    'Quran shows a bookmark in a book. The Year page shows 12 small calendars.',
+    'Logging a period now excuses prayers until you tap Period ended. Switch: Faith > Prayers.',
+    'Backups can have a password: Settings > Backup.',
+    'Something not working? Settings > Report a problem sends a short note to your husband (no personal data in it).']]];
+function logRead(){try{const a=JSON.parse(localStorage.getItem(LOGKEY)||'[]');return Array.isArray(a)?a.filter(isPO):[]}catch(e){return []}}
+function logAdd(m,where){try{m=String(m||'').slice(0,300);if(!m)return;const a=logRead(),last=a[a.length-1],now=new Date();
+    if(last&&last.m===m&&now-new Date(last.t)<5000)return;
+    const pg=(typeof UI!=='undefined'&&UI.page?UI.page+((UI.m&&UI.page.startsWith('mod:')&&UI.m[UI.page.slice(4)]&&UI.m[UI.page.slice(4)].sub)?'/'+UI.m[UI.page.slice(4)].sub:''):'');
+    a.push({t:now.toISOString(),v:VERSION,pg,w:where||'',m,taps:TAPS.slice(-8)});localStorage.setItem(LOGKEY,JSON.stringify(a.slice(-20)))}catch(e){}}
+function tapLog(a){TAPS.push(a);if(TAPS.length>12)TAPS.shift()}
+(function(){const ce=console.error.bind(console);console.error=function(...x){ce(...x);try{const e=x.find(v=>v&&v.message)||x[0];logAdd(e&&e.message?e.message:typeof e==='string'?e:JSON.stringify(e),'console')}catch(z){}}})();
+window.addEventListener('error',e=>logAdd(e&&(e.message||(e.error&&e.error.message)),'page'));
+window.addEventListener('unhandledrejection',e=>logAdd(e&&e.reason&&(e.reason.message||String(e.reason)),'promise'));
+const lt=iso=>{const d=new Date(iso);return isNaN(d)?'':ymd(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function phoneInfo(){const u=navigator.userAgent,an=(u.match(/Android [\d.]+/)||[''])[0],ch=(u.match(/Chrome\/(\d+)/)||[])[1],ios=/iPhone|iPad/.test(u);
+  return [an||(ios?'iPhone':'not Android'),ch?'Chrome '+ch:'',screen.width+'x'+screen.height,matchMedia('(display-mode: standalone)').matches?'installed app':'in browser'].filter(Boolean).join(', ')}
+function reportText(){const a=logRead();
+  return `My tracker problem report\nVersion ${VERSION} | ${phoneInfo()} | ${new Date().toLocaleString()}\n`+
+    (a.length?a.slice(-6).map((x,i)=>`\n${i+1}. ${lt(x.t)} | ${x.v} | page ${x.pg||'-'} | ${x.w}\n   ${x.m}\n   last taps: ${(x.taps||[]).join(', ')||'-'}`).join('\n'):'\nNo errors saved on this phone.')+
+    `\n\nWhat were you doing? (write here)\n`}
+function sendReport(){const t=reportText();
+  if(navigator.share)navigator.share({title:'My tracker problem report',text:t}).then(()=>toast('Report sent'),e=>{if(!(e&&e.name==='AbortError'))copyReport()});else copyReport()}
+function copyReport(){const t=reportText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Report copied. Paste it in WhatsApp.'),()=>{UI.showReport=true;render();toast('Select the text below and copy it')})}
+function reportCard(){const a=logRead();
+  return card('Report a problem',`<div class="muted">If something goes wrong, send this short report to your husband. It has the app version, the phone type, the error messages and the names of the last buttons tapped. No names, notes or other data from the app.</div>
+  <div class="muted" style="margin-top:6px">${a.length?a.length+(a.length===1?' error':' errors')+' saved, last on '+esc(lt(a[a.length-1].t)):'No errors saved on this phone.'}</div>
+  <div class="row" style="margin-top:8px"><button class="btn small" data-a="core.probSend">Send report</button><button class="btn ghost small" data-a="core.probCopy">Copy</button>${a.length?'<button class="btn ghost small" data-a="core.probClear">Clear</button>':''}</div>
+  ${UI.showReport?`<textarea readonly rows="10" style="margin-top:8px;font-size:.8rem">${esc(reportText())}</textarea>`:''}`)}
+function seenVer(){try{return localStorage.getItem(SEENKEY)||''}catch(e){return ''}}
+function newsCard(){if(!S.setup)return '';const s=seenVer(),n=WHATSNEW.find(w=>w[0]===VERSION)||WHATSNEW[0];if(!n||s===n[0]||(s&&s>n[0]))return '';
+  return `<div class="card news"><div class="row sp"><h2 style="margin:0">What's new</h2><span class="muted">version ${esc(n[0])}</span></div><ul>${n[1].map(l=>`<li>${esc(l)}</li>`).join('')}</ul><div class="row"><button class="btn small" data-a="core.newsOk">Got it</button></div></div>`}
+function newsAll(){return card("What's new",WHATSNEW.map(w=>`<div class="line"><b>Version ${esc(w[0])}</b><ul>${w[1].map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join(''))}
 
 /* ==== core/65_shelves.js ==== */
 /* Shelves (redesign 23 Dec 2026, direction A + B's shelves, user's pick).
@@ -1084,6 +1131,7 @@ function vToday(){
   ${sc==null?'':`<div class="hring" title="Today so far"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="rg" cx="42" cy="42" r="36" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="${(RC*(1-sc/100)).toFixed(2)}"/></svg><div class="t"><span data-count="${sc}">${sc}</span><small style="font-size:.6rem;margin-top:6px">%</small></div></div>`}</div>
   ${heroExtra}
   ${weekStrip(d)}</div>`;
+  if(isT)out+=newsCard();
   out+=quickLog(d);
   if(d>todayStr())out+=card('',`<div class="muted">This day has not come yet. You can plan meals, lists and goals; ticks for water, prayers and habits wait for the day.</div>`);
   if(isT)out+=backupNag();
@@ -1192,9 +1240,9 @@ function bkSendBtn(){return UI.bkFile?'<button class="btn small" data-a="exportS
 /* Today: a gentle reminder when the last backup is 7 or more days old (Later = 3 days quiet) */
 function backupNag(){const t=todayStr(),last=S.lastBackup;if(S.bkSnooze&&S.bkSnooze>t)return '';const n=last?daysBetween(last,t):null;if(n!=null&&n<7)return '';
   return card('Backup',`<div class="muted">${n==null?'No backup saved yet.':'Last backup '+n+' days ago.'} Everything lives only on this phone. Send a copy to Google Drive or to yourself on WhatsApp.</div><div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="exportLater">Later</button></div>${bkPwPanel()}`)}
-function vSettings(){let out=subHead('Settings','More')+undoCard()+privacyCard()+lookCard()+prayerCard()+backupCard()+gateCard();
+function vSettings(){let out=subHead('Settings','More')+undoCard()+privacyCard()+lookCard()+prayerCard()+backupCard()+reportCard()+gateCard();
   const ab=App.about.filter(a=>MOD_LIST.some(M=>M.id===a.mod&&S.people.some(p=>isOn(p.id,M.id))||M.id===a.mod&&M.scope==='home'&&isOn(null,M.id)));
-  out+=card('About',`<div class="muted">My tracker ${VERSION}. Works offline. Nothing you type is sent anywhere.</div><div style="margin-top:8px"><button class="btn ghost small" data-a="core.checkUpdate">Check for a new version</button></div>`+ab.map(a=>`<h3>${esc(a.title)}</h3><div class="muted">${a.html}</div>`).join(''));
+  out+=newsAll();out+=card('About',`<div class="muted">My tracker ${VERSION}. Works offline. Nothing you type is sent anywhere.</div><div style="margin-top:8px"><button class="btn ghost small" data-a="core.checkUpdate">Check for a new version</button></div>`+ab.map(a=>`<h3>${esc(a.title)}</h3><div class="muted">${a.html}</div>`).join(''));
   return out}
 /* Me: her own page from the bottom bar. Body card first (water, sleep, mood, habits), then her other pages as big tiles. */
 function vMe(){const me=mePerson(),ms=onMods(me.id).filter(M=>ME_MODS(M.id));let out=`<h1>${esc(me.name||'Me')}</h1>`;
@@ -1278,6 +1326,10 @@ const CORE_ACT={
     if((prompt('Type ERASE to confirm')||'').trim()!=='ERASE')return 'norender';
     clearTimeout(privTimer);VK=null;P=null;vqRun(async()=>{await wipeEnc();localStorage.removeItem(VKEY);localStorage.removeItem(FKEY)}).then(()=>{UI.locked=false;S.set.sec.lockApp=false;save();render();toast('Erased')});return 'norender'},
   gateForget(){if(!confirm('Ask for the access code again on this phone?'))return 'norender';try{localStorage.setItem('planner2027_gate','forgotten')}catch(e){}location.reload();return 'norender'},
+  probSend(){sendReport();return 'norender'},
+  probCopy(){copyReport();return 'norender'},
+  probClear(){try{localStorage.removeItem(LOGKEY)}catch(e){}UI.showReport=false;toast('Report cleared')},
+  newsOk(){try{localStorage.setItem(SEENKEY,VERSION)}catch(e){}},
   todayFold(x){const t=todayCards().find(t=>t.key===x);if(!t)return 'norender';const f=S.set.ui.fold=objOf(S.set.ui.fold);f[x]=!tOpen(t)},
   export(){if(needPw('save'))return 'norender';exportBackup();return 'norender'},
   exportSend(){if(needPw('send'))return 'norender';sendBackup();return 'norender'},
