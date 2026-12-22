@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0VAUPY6VgBgfIv1PhI+oDxFGNvO53McY1INTXDZCZ5M='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zNwXeR9ZXbLUdulNb8sDqMNWTSZoTXiZXSvN1W7tYgM='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -246,6 +246,12 @@ button,.btn,.chip{overflow-wrap:normal;flex-shrink:0}
 @media (max-width:380px){.seg button{padding:8px 7px;font-size:.88rem}}
 .subrow{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:40px}
 .ovtile.on{background:none;box-shadow:inset 0 0 0 1px var(--acc)}
+.subrow.fits{-webkit-mask-image:none;mask-image:none;padding-right:2px}
+/* text sizes and help-text contrast (review F7: 13 px minimum, darker grey) */
+.muted{color:color-mix(in srgb,var(--ink) 68%,transparent)}
+small,.muted,.tile small,.foldrow small{font-size:max(.8rem,13px)}
+.nav span,#nav span{font-size:max(.72rem,12px)}
+input[type=password][inputmode=numeric]{letter-spacing:.7em;text-align:center;font-size:1.4rem;padding-left:.7em}
 
 /* Lavender look (her choice, 2026-12-20, from the lavender launcher reference): dusty lavender light,
    ivory cards with soft deep shadows, serif headings, spaced small capitals, sprigs drawn in SVG (own drawing). */
@@ -374,7 +380,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.1.0';
+const VERSION='2.1.1';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -816,6 +822,8 @@ const attrs=o=>Object.entries(o||{}).filter(([,v])=>v!=null&&v!=='').map(([k,v])
 const tick=(on,act,x,label,more)=>`<button class="tick ${on?'on':''}" data-a="${act}"${attrs(Object.assign({x},more||{}))} aria-label="${esc(label||'Tick')}" aria-pressed="${on?'true':'false'}"></button>`;
 const stepper=(val,act,x,unit,more)=>`<div class="step"><button data-a="${act}"${attrs(Object.assign({x,dir:-1},more||{}))} aria-label="Less">-</button><b style="min-width:46px;text-align:center">${esc(val)}${unit||''}</b><button data-a="${act}"${attrs(Object.assign({x,dir:1},more||{}))} aria-label="More">+</button></div>`;
 const chips=(opts,cur,act,more)=>`<div class="wrapflex">${opts.map(o=>`<button class="chip ${String(cur)===String(o[0])?'on':''}" data-a="${act}"${attrs(Object.assign({x:o[0]},more||{}))}>${o[1]}</button>`).join('')}</div>`;
+/* seg2: up to 4 main tabs in one row, the rest as a sliding row of chips under it (review F8: one row of up to 5) */
+const seg2=(main,extra,cur,act,more)=>seg(main,cur,act,more)+`<div class="subrow">${extra.map(o=>`<button class="chip ${String(cur)===String(o[0])?'on':''}" data-a="${act}"${attrs(Object.assign({x:o[0]},more||{}))}>${o[1]}</button>`).join('')}</div>`;
 const seg=(opts,cur,act,more)=>`<div class="seg">${opts.map(o=>`<button class="${String(cur)===String(o[0])?'on':''}" data-a="${act}"${attrs(Object.assign({x:o[0]},more||{}))}>${o[1]}</button>`).join('')}</div>`;
 const fieldL=(label,html)=>`<label class="small">${label}</label>${html}`;
 const delBtn=(act,x,more)=>`<button class="btn ghost small del" data-a="${act}"${attrs(Object.assign({x},more||{}))} aria-label="Delete" title="Delete">&times;</button>`;
@@ -827,12 +835,21 @@ const subHead=(title,backLabel)=>`<div class="row" style="margin-bottom:8px"><bu
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]||ICONS.more}</svg>`;
 
 /* ---------- navigation ---------- */
-function navPins(){const me=S.me,u=S.set.ui;
-  const ok=MOD_LIST.filter(M=>M.tab&&(M.scope==='home'?isOn(null,M.id):isOn(me,M.id))).map(M=>M.id);
-  let pins=Array.isArray(u.pins)?u.pins.filter(x=>ok.includes(x)):ok;return pins.slice(0,4)}
-function navTabs(){return [['today','Today','today'],...navPins().map(m=>['mod:'+m,MODS[m].title,MODS[m].icon]),['more','More','more']]}
+/* Bottom bar (review F9, 23 Dec 2026): default Today / Faith / Me / Baby / More. 'me' = her own page (body, self-care, journal, goals...),
+   'baby' = the first child's baby page. Other pages can still be pinned in Settings > Today screen > Bottom bar (up to 4). */
+const navKid=()=>kidsOf().find(k=>isOn(k.id,'baby'))||null;
+function navOk(){const me=S.me;return [...MOD_LIST.filter(M=>M.tab&&(M.scope==='home'?isOn(null,M.id):isOn(me,M.id))).map(M=>M.id),'me',...(navKid()?['baby']:[])]}
+function navPins(){const u=S.set.ui,ok=navOk();
+  const pins=Array.isArray(u.pins)?u.pins.filter(x=>ok.includes(x)):['faith','me','baby'].filter(x=>ok.includes(x));return pins.slice(0,4)}
+function navTab(m){if(m==='me')return ['core:me','Me','heart'];if(m==='baby'){const k=navKid();return ['kid:'+k.id,'Baby','baby']}return ['mod:'+m,MODS[m].title,MODS[m].icon]}
+function navTabs(){return [['today','Today','today'],...navPins().map(navTab),['more','More','more']]}
+const ME_MODS=m=>m!=='faith'&&MODS[m]&&MODS[m].scope!=='home';
 function curNav(){if(UI.page==='today')return 'today';const pins=navPins();
-  if(UI.page.startsWith('mod:')){const m=UI.page.slice(4);if(pins.includes(m)&&(MODS[m].scope==='home'||curPid()===S.me))return UI.page}
+  if(UI.page==='core:me')return pins.includes('me')?'core:me':'more';
+  if(UI.page.startsWith('mod:')){const m=UI.page.slice(4),k=navKid();
+    if(pins.includes(m)&&(MODS[m].scope==='home'||curPid()===S.me))return UI.page;
+    if(m==='baby'&&k&&curPid()===k.id&&pins.includes('baby'))return 'kid:'+k.id;
+    if(pins.includes('me')&&curPid()===S.me&&ME_MODS(m))return 'core:me'}
   return 'more'}
 function buildNav(){const tabs=navTabs(),sig=tabs.map(t=>t[0]+t[1]).join(),n=$('#nav');
   if(n.dataset.sig!==sig){n.dataset.sig=sig;n.innerHTML='<i class="ind"></i>'+tabs.map(t=>`<button data-a="nav" data-x="${t[0]}"><svg viewBox="0 0 24 24">${ICONS[t[2]]||ICONS.more}</svg><span>${esc(t[1])}</span></button>`).join('')}
@@ -842,7 +859,7 @@ function buildNav(){const tabs=navTabs(),sig=tabs.map(t=>t[0]+t[1]).join(),n=$('
 /* Android Back button: one step back inside the app; main tabs go back to Today; Today leaves the app */
 const HNAV=[];let HOWN=0,HPEND=null,histKey='';
 function histSnap(){const m=UI.page.startsWith('mod:')?UI.page.slice(4):null;return{pg:UI.page,pid:UI.pid||'',sub:m&&UI.m[m]?UI.m[m].sub||'':''}}
-const hLvl=s=>s.pg==='today'?0:(s.pg==='more'||(navPins().includes(s.pg.slice(4))&&!s.sub&&(!s.pid||s.pid===S.me||MODS[s.pg.slice(4)].scope==='home')))?1:2;
+const hLvl=s=>s.pg==='today'?0:(s.pg==='more'||s.pg==='core:me'||(s.pg==='mod:baby'&&!s.sub&&navKid()&&s.pid===navKid().id&&navPins().includes('baby'))||(navPins().includes(s.pg.slice(4))&&!s.sub&&(!s.pid||s.pid===S.me||MODS[s.pg.slice(4)].scope==='home')))?1:2;
 function histApply(s){UI.page=s.pg;UI.pid=s.pid||S.me;if(s.pg.startsWith('mod:')){const m=s.pg.slice(4);if(MODS[m])(UI.m[m]=UI.m[m]||{}).sub=s.sub||undefined;else UI.page='today'}histKey=JSON.stringify(histSnap())}
 function histNav(){try{const s=histSnap(),k=JSON.stringify(s);if(k===histKey)return;
   const lv=hLvl(s),idx=HNAV.findIndex(x=>JSON.stringify(x)===k);
@@ -863,7 +880,7 @@ window.addEventListener('popstate',e=>{
 /* A redraw can make the phone fire 'change'/'blur' on the box being removed, which asks for another redraw.
    Doing that inside the first one crashes on Android Chrome (bug 23 Dec 2026), so it waits for the first to finish. */
 let RENDERING=false,REPEND=false;
-function render(){if(RENDERING){REPEND=true;return}RENDERING=true;try{render0();for(const r of document.querySelectorAll('.subrow,.seg')){const o=r.querySelector('.on');if(o&&r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,o.offsetLeft-16)}}catch(e){showErr(e)}finally{RENDERING=false}if(REPEND){REPEND=false;setTimeout(render,0)}}
+function render(){if(RENDERING){REPEND=true;return}RENDERING=true;try{render0();for(const r of document.querySelectorAll('.subrow,.seg')){const o=r.querySelector('.on'),ov=r.scrollWidth>r.clientWidth+40;if(r.classList.contains('subrow'))r.classList.toggle('fits',!ov);if(o&&ov)r.scrollLeft=Math.max(0,o.offsetLeft-16)}}catch(e){showErr(e)}finally{RENDERING=false}if(REPEND){REPEND=false;setTimeout(render,0)}}
 function showErr(e){try{const m=(e&&e.message)||String(e);console.error(e);
   $('#app').innerHTML='<div class="wrap"><div class="card"><h2>Something went wrong on this page</h2><div class="muted">Your saved data is safe. Tap Today to carry on. If it keeps happening, send a screenshot of this message.</div><div class="muted" style="margin-top:8px;font-size:.8rem;word-break:break-all">'+esc(m)+'</div><div style="margin-top:10px"><button class="btn" data-a="nav" data-x="today">Today</button></div></div></div>';buildNav()}catch(x){}}
 window.addEventListener('error',()=>{try{toast('Something went wrong. Your data is safe.')}catch(x){}});
@@ -1068,6 +1085,7 @@ function vToday(){
   ${heroExtra}
   ${weekStrip(d)}</div>`;
   out+=quickLog(d);
+  if(d>todayStr())out+=card('',`<div class="muted">This day has not come yet. You can plan meals, lists and goals; ticks for water, prayers and habits wait for the day.</div>`);
   if(isT)out+=backupNag();
   const hide=S.set.ui.hide||{};let n=0;
   for(const t of todayCards()){if(hide[t.key])continue;const tc=ctx(t.M.id,t.pid);if(!tOpen(t)){out+=foldRow(t,tc);n++;continue}let html='';try{html=t.M[t.f](tc)||''}catch(e){console.error(e);html=card(esc(t.label),'<div class="muted">This card could not be shown.</div>')}
@@ -1105,7 +1123,7 @@ function vPeople(){const ed=UI.pedit;let out=subHead('People and what to track',
   out+=card('Add someone',`<div class="muted">A child, your husband or wife, or anyone you look after. Each person has their own pages. Everything stays on this phone.</div>`+personForm(null,'pa')+`<div style="margin-top:10px"><button class="btn small" data-a="core.personAdd">Add</button></div>`);
   const hm=MOD_LIST.filter(M=>M.scope==='home');
   if(hm.length)out+=card('Home (shared by everyone)',`<div class="wrapflex">${hm.map(M=>`<button class="chip ${isOn(null,M.id)?'on':''}" data-a="core.homeToggle" data-x="${M.id}">${esc(M.title)}</button>`).join('')}</div>`);
-  const pins=navPins(),can=MOD_LIST.filter(M=>M.tab&&(M.scope==='home'?isOn(null,M.id):isOn(S.me,M.id)));
+  const pins=navPins(),can=navOk().map(id=>id==='me'?{id,title:'Me'}:id==='baby'?{id,title:'Baby'}:MODS[id]);
   out+=card('Bottom bar',`<div class="muted">Pick up to 4 pages for the bar at the bottom. The rest are under More.</div><div class="wrapflex" style="margin-top:8px">${can.map(M=>`<button class="chip ${pins.includes(M.id)?'on':''}" data-a="core.pinToggle" data-x="${M.id}">${esc(M.title)}</button>`).join('')}</div>`);
   return out}
 
@@ -1178,7 +1196,13 @@ function vSettings(){let out=subHead('Settings','More')+undoCard()+privacyCard()
   const ab=App.about.filter(a=>MOD_LIST.some(M=>M.id===a.mod&&S.people.some(p=>isOn(p.id,M.id))||M.id===a.mod&&M.scope==='home'&&isOn(null,M.id)));
   out+=card('About',`<div class="muted">My tracker ${VERSION}. Works offline. Nothing you type is sent anywhere.</div><div style="margin-top:8px"><button class="btn ghost small" data-a="core.checkUpdate">Check for a new version</button></div>`+ab.map(a=>`<h3>${esc(a.title)}</h3><div class="muted">${a.html}</div>`).join(''));
   return out}
-const CORE_PAGES={people:vPeople,settings:vSettings,todayedit:vTodayEdit};
+/* Me: her own page from the bottom bar. Body card first (water, sleep, mood, habits), then her other pages as big tiles. */
+function vMe(){const me=mePerson(),ms=onMods(me.id).filter(M=>ME_MODS(M.id));let out=`<h1>${esc(me.name||'Me')}</h1>`;
+  if(isOn(me.id,'body')){try{out+=MODS.body.today(ctx('body',me.id))}catch(e){console.error(e)}}
+  const rest=ms.filter(M=>M.id!=='body');if(rest.length)out+=card('My pages',tiles(rest.map(M=>['core.open',M.id,me.id,M.icon,M.title])));
+  out+=card('',`<div class="row sp"><span class="muted">Change what is tracked</span><button class="btn ghost small" data-a="core.page" data-x="people">People and what to track</button></div>`);
+  return out}
+const CORE_PAGES={people:vPeople,settings:vSettings,todayedit:vTodayEdit,me:vMe};
 
 /* ==== core/80_actions.js ==== */
 /* ---------- core buttons ---------- */
@@ -1186,7 +1210,7 @@ function readPerson(prefix,old){const n=($('#'+prefix+'n')||{}).value,k=($('#'+p
   ['n','k','r','d'].forEach(s=>{delete DRAFTS[prefix+s]});
   return{name:strOf((n||'').trim(),60),kind:KINDS.some(x=>x[0]===k)?k:(old?old.kind:'adult'),role:ROLES.some(x=>x[0]===r)?r:(old?old.role:'child'),dob:isDate(d)?d:''}}
 const CORE_ACT={
-  nav(x){if(x==='today'){UI.page='today';UI.pid=S.me;UI.date=todayStr()}else if(x==='more')UI.page='more';else if(x.startsWith('mod:')){openMod(x.slice(4),S.me)}UI.enter=true;window.scrollTo(0,0)},
+  nav(x){if(x==='today'){UI.page='today';UI.pid=S.me;UI.date=todayStr()}else if(x==='more')UI.page='more';else if(x==='core:me'){UI.page='core:me';UI.pid=S.me}else if(x.startsWith('kid:')){if(person(x.slice(4)))openMod('baby',x.slice(4))}else if(x.startsWith('mod:')){openMod(x.slice(4),S.me)}UI.enter=true;window.scrollTo(0,0)},
   back(){if(HNAV.length>1)history.back();else{UI.page='today';UI.enter=true;render();histNav()}return 'norender'},
   undo(){doUndo();return 'norender'},
   open(x,e){if(!MODS[x])return 'norender';openMod(x,e.p||S.me)},
@@ -1195,7 +1219,7 @@ const CORE_ACT={
   modOn(x,e){const p=person(e.p);if(p&&MODS[x])p.on[x]=true},
   modToggle(x,e){const p=person(e.p);if(!p||!MODS[x])return 'norender';p.on[x]=!isOn(p.id,x)},
   homeToggle(x){if(!MODS[x])return 'norender';S.homeOn[x]=!isOn(null,x)},
-  pinToggle(x){let p=navPins();if(p.includes(x))p=p.filter(k=>k!==x);else if(p.length>=4){toast('Up to 4. Remove one first.');return 'norender'}else p.push(x);S.set.ui.pins=p},
+  pinToggle(x){if(!navOk().includes(x))return 'norender';let p=navPins();if(p.includes(x))p=p.filter(k=>k!==x);else if(p.length>=4){toast('Up to 4. Remove one first.');return 'norender'}else p.push(x);S.set.ui.pins=p},
   peopleEdit(x){UI.pedit=UI.pedit===x?null:x},
   personAdd(){const v=readPerson('pa');if(!v.name){toast('Type a name first');return 'norender'}
     const p=Object.assign({id:uid('p'),on:{}},v);if(p.role==='me')p.role='other';S.people.push(p);toast(p.name+' added')},
@@ -2262,7 +2286,7 @@ const M=App.def({
   tick(){if(UI.page!=='today'&&UI.page!=='mod:baby')return false;if(UI.date!==todayStr())return false;
     return S.people.some(p=>p.id!==S.me&&isOn(p.id,'baby')&&(lastFeed(mdata(p.id,'baby'))||openNap(mdata(p.id,'baby'))))},
   page(c){const sub=c.ui.sub||'today',d=c.d,pid=esc(c.pid),p={p:c.pid},age=ageText(c.p.dob);
-    let out=`<h1>${esc(nameOf(c.p))}</h1>${age?`<div class="muted">${esc(age)} old</div>`:''}<div class="segs">`+seg([['today','Today'],['log','Log'],['growth','Growth'],['firsts','Firsts'],['health','Health'],['care','Care']],sub,'baby.sub',p)+`</div>`;
+    let out=`<h1>${esc(nameOf(c.p))}</h1>${age?`<div class="muted">${esc(age)} old</div>`:''}`+seg2([['today','Today'],['log','Log'],['care','Care'],['health','Health']],[['growth','Growth'],['firsts','Firsts']],sub,'baby.sub',p);
     const dayBar=()=>`<div class="row sp" style="margin-top:10px"><button class="btn ghost small" data-a="core.dayshift" data-x="-1" aria-label="Day before">&lt;</button><b>${esc(fmtDate(c.date))}</b><div class="row">${c.date===todayStr()?'':'<button class="btn small" data-a="core.daytoday">Today</button>'}<button class="btn ghost small" data-a="core.dayshift" data-x="1" aria-label="Next day">&gt;</button></div></div>`;
     if(sub==='today'){
       return out+dayBar()+card('Now',quick(c)+healthLines(c))+card('Note for this day',`<input type="text" data-f="baby.days.${esc(c.date)}.note" data-p="${pid}" value="${esc((d.days[c.date]||{}).note||'')}" placeholder="A little moment, a worry, anything" aria-label="Note for this day">`)+weekBars(c)}
@@ -3582,7 +3606,7 @@ const M=App.def({
     return card('Focus',out)},
 
   page(c){const sub=c.ui.sub||'focus';
-    return `<h1>Goals and focus</h1><div class="gseg">`+seg([['focus','Focus'],['goals','Goals'],['chal','Challenges'],['reflect','Reflect'],['vision','Vision'],['aff','Affirmations']],sub,'goals.sub',{p:c.pid})+`</div>`+
+    return `<h1>Goals and focus</h1>`+seg2([['focus','Focus'],['goals','Goals'],['chal','Challenges'],['reflect','Reflect']],[['vision','Vision'],['aff','Affirmations']],sub,'goals.sub',{p:c.pid})+
       ({focus:M.focusPage,goals:M.goalsPage,chal:M.chalPage,reflect:M.reflectPage,vision:M.visionPage,aff:M.affPage}[sub]||M.focusPage)(c)},
 
   /* ---- focus ---- */
