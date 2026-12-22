@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p/CVnoMTCleT2SM8DWq1zpu5VPzTAo2zKrkYNDHCjLA='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a+acHTQUi47fUWwHYRZi5xc1KHp6y+tZ3GOZFGC1Ktw='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>My tracker</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -190,6 +190,7 @@ details summary{cursor:pointer;padding:6px 0}
 /* review 22 Dec 2026: long words wrap inside rows (F1); counts use lining figures so 0 never reads as "o" (F5) */
 .grow{overflow-wrap:anywhere;min-width:0}
 button,.btn,.chip{overflow-wrap:normal;flex-shrink:0}
+.row:not(.sp){flex-wrap:wrap}
 .big,.ring span,.hring .t,.wkstrip b,.stepper b,b{font-variant-numeric:lining-nums tabular-nums}
 .ring span,.hring .t,.big{font-family:system-ui,"Segoe UI",Roboto,sans-serif}
 
@@ -320,7 +321,7 @@ body[data-pal=lavender] .muted{color:color-mix(in srgb,var(--ink) 62%,transparen
 <script>
 /* ==== core/00_base.js ==== */
 /* My tracker v2 - base helpers. Plain JS, no libraries, nothing sent online. */
-const VERSION='2.0.3';
+const VERSION='2.0.4';
 const KEY='mytracker_v2',KEY1='planner2027_v1';
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -450,7 +451,7 @@ const KINDS=[['adult','Adult'],['student','Student'],['child','Child'],['baby','
 const ROLES=[['me','Me'],['spouse','Husband or wife'],['child','Son or daughter'],['other','Someone else']];
 function defaults(){return{
   v:2,created:todayStr(),setup:false,people:[],me:'',d:{home:{}},homeOn:{},cf:{},
-  set:{place:'chennai',lat:13.0827,lng:80.2707,tz:5.5,method:'karachi',asr:2,adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijriAdj:0,
+  set:{bkLock:false,place:'chennai',lat:13.0827,lng:80.2707,tz:5.5,method:'karachi',asr:2,adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijriAdj:0,
        sec:{on:false,lockApp:false,auto:60},share:{},
        ui:{pal:'lavender',accent:'',mode:'auto',fs:1,radius:'round',anim:'full',glass:true,pattern:true,confetti:true,haptics:true,h24:false,gentle:false,ws:1,pins:null,order:[],hide:{}}}}}
 let LOADFAIL=false,MIGRATED=false;
@@ -475,7 +476,7 @@ function save(){
 function sane(s){
   const d=defaults();if(!isPO(s))s={};
   s.v=2;s.setup=!!s.setup;s.created=isDate(s.created)?s.created:d.created;
-  const set=objOf(s.set);s.set=Object.assign(d.set,set,{adj:Object.assign(d.set.adj,objOf(set.adj)),sec:Object.assign(d.set.sec,objOf(set.sec)),share:objOf(set.share),ui:Object.assign(d.set.ui,objOf(set.ui))});
+  const set=objOf(s.set);s.set=Object.assign(d.set,set,{adj:Object.assign(d.set.adj,objOf(set.adj)),sec:Object.assign(d.set.sec,objOf(set.sec)),share:objOf(set.share),ui:Object.assign(d.set.ui,objOf(set.ui))});s.set.bkLock=s.set.bkLock===true;
   const u=s.set.ui;u.order=arrOf(u.order,x=>typeof x==='string');u.hide=objOf(u.hide);if(u.pins!=null)u.pins=arrOf(u.pins,x=>typeof x==='string').slice(0,4);
   const kinds=KINDS.map(k=>k[0]),roles=ROLES.map(r=>r[0]);
   s.people=withIds(s.people,'p').map(p=>({id:p.id,name:strOf(p.name,60),kind:kinds.includes(p.kind)?p.kind:'adult',role:roles.includes(p.role)?p.role:'other',dob:isDate(p.dob)?p.dob:'',on:objOf(p.on)}));
@@ -1078,11 +1079,14 @@ function prayerCard(){if(!S.people.some(p=>isOn(p.id,'faith')))return '';const s
   ${fieldL('Hijri date shift (moon sighting can differ by a day)',`<select data-f="$set.hijriAdj" data-n data-rr>${[-1,0,1].map(v=>`<option value="${v}" ${+st.hijriAdj===v?'selected':''}>${v>0?'+':''}${v} day</option>`).join('')}</select>`)}`)}
 function backupCard(){const last=S.lastBackup;return card('Backup',`<div class="muted">Everything, photos included, is stored only on this phone. Save a backup file now and then and keep it somewhere safe (for example send it to yourself). If the phone is lost or the app data is cleared, the backup brings it all back.</div>
   <div class="muted" style="margin-top:6px">${last?'Last backup: '+fmtDate(last):'No backup saved yet.'}</div>
-  <div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="export">Save to Downloads</button><button class="btn ghost small" data-a="import">Restore backup</button><input type="file" id="imp" accept=".json,.txt,application/json,text/plain" class="hide"></div>`)}
+  <div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="export">Save to Downloads</button><button class="btn ghost small" data-a="import">Restore backup</button><input type="file" id="imp" accept=".json,.txt,application/json,text/plain" class="hide"></div>${bkPwPanel()}
+  ${toggle(!!S.set.bkLock,'core.exportLock','','Lock backups with a password','The file you send or save can then be opened only with that password. Off: anyone who gets the file can read it, except the journal, cycle and zakat part, which stays locked by your PIN.')}`)}
+function bkPwPanel(){if(UI.bkLocked)return `<div class="line"><b>This backup is locked</b><div class="muted">Type the password it was saved with.</div><input type="password" id="bkr" autocomplete="off" placeholder="Backup password" style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="btn small" data-a="importOpen">Open backup</button><button class="btn ghost small" data-a="importCancel">Cancel</button></div></div>`;
+  if(!UI.bkAsk)return '';return `<div class="line"><b>Password for this backup</b><div class="muted">At least 8 characters. Write it down: without it this backup cannot be opened.</div><input type="password" id="bkp1" autocomplete="new-password" placeholder="Password" style="margin-top:6px"><input type="password" id="bkp2" autocomplete="new-password" placeholder="Type it again" style="margin-top:6px"><div class="row" style="margin-top:8px"><button class="btn small" data-a="exportPw">${UI.bkAsk==='save'?'Lock and save':'Lock and send'}</button><button class="btn ghost small" data-a="exportPwCancel">Cancel</button></div></div>`}
 function bkSendBtn(){return UI.bkFile?'<button class="btn small" data-a="exportSendNow">Send it now</button>':'<button class="btn small" data-a="exportSend">Send backup</button>'}
 /* Today: a gentle reminder when the last backup is 7 or more days old (Later = 3 days quiet) */
 function backupNag(){const t=todayStr(),last=S.lastBackup;if(S.bkSnooze&&S.bkSnooze>t)return '';const n=last?daysBetween(last,t):null;if(n!=null&&n<7)return '';
-  return card('Backup',`<div class="muted">${n==null?'No backup saved yet.':'Last backup '+n+' days ago.'} Everything lives only on this phone. Send a copy to Google Drive or to yourself on WhatsApp.</div><div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="exportLater">Later</button></div>`)}
+  return card('Backup',`<div class="muted">${n==null?'No backup saved yet.':'Last backup '+n+' days ago.'} Everything lives only on this phone. Send a copy to Google Drive or to yourself on WhatsApp.</div><div class="row" style="margin-top:8px">${bkSendBtn()}<button class="btn ghost small" data-a="exportLater">Later</button></div>${bkPwPanel()}`)}
 function vSettings(){let out=subHead('Settings','More')+undoCard()+privacyCard()+lookCard()+prayerCard()+backupCard()+gateCard();
   const ab=App.about.filter(a=>MOD_LIST.some(M=>M.id===a.mod&&S.people.some(p=>isOn(p.id,M.id))||M.id===a.mod&&M.scope==='home'&&isOn(null,M.id)));
   out+=card('About',`<div class="muted">My tracker ${VERSION}. Works offline. Nothing you type is sent anywhere.</div><div style="margin-top:8px"><button class="btn ghost small" data-a="core.checkUpdate">Check for a new version</button></div>`+ab.map(a=>`<h3>${esc(a.title)}</h3><div class="muted">${a.html}</div>`).join(''));
@@ -1163,8 +1167,15 @@ const CORE_ACT={
     if((prompt('Type ERASE to confirm')||'').trim()!=='ERASE')return 'norender';
     clearTimeout(privTimer);VK=null;P=null;vqRun(async()=>{await wipeEnc();localStorage.removeItem(VKEY);localStorage.removeItem(FKEY)}).then(()=>{UI.locked=false;S.set.sec.lockApp=false;save();render();toast('Erased')});return 'norender'},
   gateForget(){if(!confirm('Ask for the access code again on this phone?'))return 'norender';try{localStorage.setItem('planner2027_gate','forgotten')}catch(e){}location.reload();return 'norender'},
-  export(){exportBackup();return 'norender'},
-  exportSend(){sendBackup();return 'norender'},
+  export(){if(needPw('save'))return 'norender';exportBackup();return 'norender'},
+  exportSend(){if(needPw('send'))return 'norender';sendBackup();return 'norender'},
+  exportPw(){const a=take('bkp1'),b=take('bkp2'),k=UI.bkAsk;if(a.length<8){toast('Use at least 8 characters');return 'norender'}if(a!==b){toast('The two passwords are not the same');return 'norender'}
+    UI.bkPw=a;UI.bkAsk=null;toast('Locking the backup...');if(k==='save')exportBackup();else sendBackup();return 'norender'},
+  exportPwCancel(){UI.bkAsk=null;UI.bkPw=null},
+  exportLock(){S.set.bkLock=!S.set.bkLock;UI.bkAsk=null},
+  importOpen(){const o=UI.bkLocked,pw=take('bkr');if(!o)return 'norender';if(!pw){toast('Type the password');return 'norender'}
+    toast('Opening...');unlockText(o,pw).then(t=>{let x;try{x=JSON.parse(t,clean)}catch(e){x=null}if(!x){alert('That backup is damaged.');return}UI.bkLocked=null;restoreObj(x)},()=>{toast('Wrong password, or the file is damaged');render()});return 'norender'},
+  importCancel(){UI.bkLocked=null},
   exportSendNow(){if(UI.bkFile)shareBackupFile(UI.bkFile);else sendBackup();return 'norender'},
   exportLater(){S.bkSnooze=addDays(todayStr(),3);save();render();return 'norender'},
   import(){const f=$('#imp');if(f){f.value='';f.click()}return 'norender'}
@@ -1174,21 +1185,36 @@ const CORE_ACT={
 function blobToData(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
 function backupBlob(){return flushPriv().then(()=>PH.all()).then(async keys=>{const ph={};for(const k of keys){const b=await PH.get(k);if(b)ph[k]=await blobToData(b)}
     return new Blob([JSON.stringify(Object.assign({},S,{app:'mytracker',_photos:ph,_vault:localStorage.getItem(VKEY)||undefined}))],{type:'application/json'})})}
+/* Backup password (F13, user OK 23 Dec 2026): optional, off by default. The password is never stored; it is asked each time.
+   The whole backup file is locked with AES-256-GCM, key from the password (PBKDF2-SHA256, same rounds as the vault). */
+async function bkKey(pw,salt,it){const m=await crypto.subtle.importKey('raw',_enc.encode(String(pw).normalize('NFKC')),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockBlob(b,pw){const salt=rnd(16),iv=rnd(12),k=await bkKey(pw,salt,ITER),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,await b.arrayBuffer());
+  return new Blob([JSON.stringify({app:'mytracker',locked:1,v:1,it:ITER,salt:b64(salt),iv:b64(iv),d:b64(ct)})],{type:'application/json'})}
+async function unlockText(o,pw){const k=await bkKey(pw,unb64(o.salt),+o.it||ITER);return _dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},k,unb64(o.d)))}
+const isLockedFile=o=>isPO(o)&&o.app==='mytracker'&&o.locked===1&&typeof o.salt==='string'&&typeof o.iv==='string'&&typeof o.d==='string';
+/* asks for the password first when backups are locked; then runs the real save or send */
+function makeBackup(){const pw=UI.bkPw;UI.bkPw=null;return backupBlob().then(b=>S.set.bkLock?(pw?lockBlob(b,pw):Promise.reject(new Error('no password'))):b)}
+function needPw(kind){if(!S.set.bkLock)return false;UI.bkAsk=kind;render();return true}
 function backupDone(msg){S.lastBackup=todayStr();delete S.bkSnooze;UI.bkFile=null;save();toast(msg);render()}
-function exportBackup(){backupBlob().then(b=>{
-    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mytracker-backup-'+todayStr()+'.json';document.body.appendChild(a);a.click();a.remove();backupDone('Backup saved to Downloads')})
+function exportBackup(){makeBackup().then(b=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mytracker-backup-'+todayStr()+(S.set.bkLock?'-locked':'')+'.json';document.body.appendChild(a);a.click();a.remove();backupDone('Backup saved to Downloads')})
   .catch(()=>alert('The backup could not be made.'))}
 /* Send: the phone's share sheet (Google Drive, WhatsApp to herself). A .txt name, because Android Chrome does not share .json files; Restore reads both. */
 function shareBackupFile(f){return navigator.share({files:[f],title:'My tracker backup'}).then(()=>backupDone('Backup sent'),e=>{
     if(e&&e.name==='AbortError'){UI.bkFile=null;toast('Not sent');render();return}
     UI.bkFile=f;render();toast('Backup is ready. Tap "Send it now".')})}
-function sendBackup(){backupBlob().then(b=>{const f=new File([b],'mytracker-backup-'+todayStr()+'.txt',{type:'text/plain'});
+function sendBackup(){makeBackup().then(b=>{const f=new File([b],'mytracker-backup-'+todayStr()+(S.set.bkLock?'-locked':'')+'.txt',{type:'text/plain'});
     if(!(navigator.canShare&&navigator.canShare({files:[f]}))){exportBackup();toast('This phone cannot share files here, so the backup was saved to Downloads.');return}
     return shareBackupFile(f)}).catch(()=>alert('The backup could not be made.'))}
 function validV2(o){return isPO(o)&&o.v===2&&Array.isArray(o.people)&&isPO(o.d)&&isPO(o.set)}
 function validV1(o){if(!isPO(o)||o.v!==1)return false;const T={name:'string',habits:'array',goals:'array',days:'object',set:'object',baby:'object',create:'object',shop:'object'};
   for(const [k,t] of Object.entries(T)){const v=o[k];if(v===undefined)continue;if(t==='array'?!Array.isArray(v):t==='object'?!isPO(v):typeof v!==t)return false}return true}
 function importBackup(fl){if(!fl)return;const rd=new FileReader();rd.onload=()=>{let o;try{o=JSON.parse(rd.result,clean)}catch(x){alert('That file is not a backup from this app.');return}
+    if(isLockedFile(o)){UI.bkLocked=o;UI.page='core:settings';render();toast('This backup is locked. Type its password.');return}
+    restoreObj(o)};
+  rd.readAsText(fl)}
+function restoreObj(o){{
     const is2=validV2(o),is1=!is2&&validV1(o);if(!is2&&!is1){alert('That file is not a backup from this app.');return}
     const vt=o._vault;if(vt!==undefined&&!validVault(vt)){alert('The private part of that backup is damaged, so nothing was changed.');return}
     if(S.setup&&!confirm('Replace everything on this phone with the backup from that file?'))return;
@@ -1197,8 +1223,7 @@ function importBackup(fl){if(!fl)return;const rd=new FileReader();rd.onload=()=>
     try{localStorage.setItem(KEY+'_rescue',localStorage.getItem(KEY)||'');localStorage.setItem(VKEY+'_rescue',localStorage.getItem(VKEY)||'')}catch(x){}
     if(vt){localStorage.setItem(VKEY,vt);VK=null;P=null}
     S=ns;LOADFAIL=false;save();UNDO.length=0;
-    (vt?wipeEnc():Promise.resolve()).then(()=>Promise.all(Object.entries(ph).filter(([k,v])=>/^[pe]\d+$/.test(k)&&typeof v==='string'&&v.startsWith('data:image/')).map(([k,v])=>fetch(v).then(r=>r.blob()).then(b=>PH.put(k,b))))).catch(()=>alert('Some photos could not be restored.')).then(()=>{UI.page='today';UI.pid=S.me;toast('Backup restored');render()})};
-  rd.readAsText(fl)}
+    (vt?wipeEnc():Promise.resolve()).then(()=>Promise.all(Object.entries(ph).filter(([k,v])=>/^[pe]\d+$/.test(k)&&typeof v==='string'&&v.startsWith('data:image/')).map(([k,v])=>fetch(v).then(r=>r.blob()).then(b=>PH.put(k,b))))).catch(()=>alert('Some photos could not be restored.')).then(()=>{UI.page='today';UI.pid=S.me;toast('Backup restored');render()})}}
 
 /* ---------- new version: the phone is told, and one tap updates ---------- */
 let SWREG=null;
