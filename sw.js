@@ -1,5 +1,5 @@
 // Offline cache for My tracker v2. build_v2.py writes the version into CACHE.
-const CACHE='mytracker-202612222350';
+const CACHE='mytracker-202612231008';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 // coming from the old app (cache my2027-*): take over at once, no banner. Later updates wait for her tap.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>caches.keys()).then(k=>{if(k.some(n=>n.startsWith('my2027-')))return self.skipWaiting()}))});
